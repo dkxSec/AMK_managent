@@ -1,9 +1,8 @@
 [
-  "templater-obsidian",
+  "obsidian-git",
   "obsidian-linter",
   "omnisearch",
-  "text-extractor",
   "obsidian-tasks-plugin",
-  "obsidian-git"
+  "templater-obsidian",
+  "text-extractor"
 ]
-

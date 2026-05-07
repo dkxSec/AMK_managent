@@ -9,6 +9,7 @@ This is a local Obsidian vault designed to work directly with Codex.
 - `20-Projects`: active projects with outcomes, tasks, and decisions.
 - `30-Sources`: books, articles, videos, papers, clipped pages, references.
 - `40-Areas`: long-running domains of responsibility.
+- `70-Agent-Memory`: AI agent session logs, project snapshots, incidents, reusable skills, and confirmed personal context.
 - `80-Templates`: note templates.
 - `90-Archive`: inactive or completed material.
 
@@ -25,4 +26,3 @@ This is a local Obsidian vault designed to work directly with Codex.
 - `根据 30-Sources 里的这篇文章，生成一篇 10-Notes 原子笔记。`
 - `检查这个 vault 里有哪些孤立笔记，并建议链接。`
 - `为 20-Projects/项目名.md 生成下一步行动清单。`
-

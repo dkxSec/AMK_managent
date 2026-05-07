@@ -4,6 +4,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Optional
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -11,13 +12,25 @@ OBS_MEM = REPO_ROOT / ".codex" / "bin" / "obs-mem"
 
 
 class ObsMemCliTest(unittest.TestCase):
-    def run_obs_mem(self, vault: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    def run_obs_mem(
+        self,
+        vault: Path,
+        *args: str,
+        cwd: Optional[Path] = None,
+        env_extra: Optional[dict[str, str]] = None,
+        set_vault: bool = True,
+    ) -> subprocess.CompletedProcess[str]:
         env = os.environ.copy()
-        env["OBS_MEM_VAULT"] = str(vault)
+        env.pop("OBS_MEM_PROJECT", None)
+        env.pop("OBS_MEM_VAULT", None)
+        if set_vault:
+            env["OBS_MEM_VAULT"] = str(vault)
         env["OBS_MEM_NOW"] = "2026-05-08T10:11:12+08:00"
+        if env_extra:
+            env.update(env_extra)
         return subprocess.run(
             [str(OBS_MEM), *args],
-            cwd=REPO_ROOT,
+            cwd=cwd or REPO_ROOT,
             env=env,
             text=True,
             stdout=subprocess.PIPE,
@@ -47,7 +60,7 @@ class ObsMemCliTest(unittest.TestCase):
             )
 
             self.assertEqual(result.returncode, 0, result.stderr)
-            raw_log = vault / "70-Agent-Memory" / "Raw" / "2026-05-08.jsonl"
+            raw_log = vault / "70-Agent-Memory" / "Raw" / "workplace" / "2026-05-08.jsonl"
             self.assertTrue(raw_log.exists())
             event = json.loads(raw_log.read_text().strip())
             self.assertEqual(event["project"], "Workplace")
@@ -104,7 +117,7 @@ class ObsMemCliTest(unittest.TestCase):
             )
 
             self.assertEqual(result.returncode, 0, result.stderr)
-            note = vault / "70-Agent-Memory" / "Sessions" / "2026-05-08-agent-memory-script.md"
+            note = vault / "70-Agent-Memory" / "Sessions" / "workplace" / "2026-05-08-agent-memory-script.md"
             self.assertTrue(note.exists())
             content = note.read_text()
             self.assertIn("type: agent-session", content)
@@ -134,13 +147,13 @@ class ObsMemCliTest(unittest.TestCase):
             )
             self.assertEqual(snapshot.returncode, 0, snapshot.stderr)
 
-            status_note = vault / "70-Agent-Memory" / "Projects" / "Workplace Status.md"
+            status_note = vault / "70-Agent-Memory" / "Projects" / "workplace" / "Status.md"
             self.assertTrue(status_note.exists())
             self.assertIn("第二步 obs-mem 脚本开发中", status_note.read_text())
 
             search = self.run_obs_mem(vault, "search", "obs-mem")
             self.assertEqual(search.returncode, 0, search.stderr)
-            self.assertIn("Workplace Status.md", search.stdout)
+            self.assertIn("Projects/workplace/Status.md", search.stdout)
             self.assertIn("obs-mem", search.stdout)
 
     def test_distill_writes_candidates_without_promoting_them(self) -> None:
@@ -179,7 +192,7 @@ python3 .codex/tests/test_obs_mem.py: OK
 """,
                 encoding="utf-8",
             )
-            raw_dir = vault / "70-Agent-Memory" / "Raw"
+            raw_dir = vault / "70-Agent-Memory" / "Raw" / "workplace"
             raw_dir.mkdir(parents=True)
             raw_dir.joinpath("2026-05-08.jsonl").write_text(
                 "\n".join(
@@ -241,7 +254,7 @@ python3 .codex/tests/test_obs_mem.py: OK
             )
 
             self.assertEqual(result.returncode, 0, result.stderr)
-            note = vault / "70-Agent-Memory" / "Distilled" / "2026-05-08-workplace-candidates.md"
+            note = vault / "70-Agent-Memory" / "Distilled" / "workplace" / "2026-05-08-candidates.md"
             self.assertTrue(note.exists())
             content = note.read_text(encoding="utf-8")
             self.assertIn("type: agent-distillation", content)
@@ -254,6 +267,116 @@ python3 .codex/tests/test_obs_mem.py: OK
             self.assertIn("## Runbook Candidates", content)
             self.assertIn("python3 .codex/tests/test_obs_mem.py", content)
             self.assertFalse((vault / "70-Agent-Memory" / "Skills" / "非纯问答任务结束时默认写 session-end 和 snapshot.md").exists())
+
+    def test_project_resolution_from_env_and_config_writes_project_directories(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp) / "vault"
+            project_dir = Path(tmp) / "Alpha Project"
+            project_dir.mkdir()
+            project_dir.joinpath(".agent-memory.json").write_text(
+                json.dumps({"project": "Alpha Project", "vault": str(vault)}),
+                encoding="utf-8",
+            )
+
+            config_result = self.run_obs_mem(
+                vault,
+                "event",
+                "--type",
+                "note",
+                "--note",
+                "from config",
+                cwd=project_dir,
+                set_vault=False,
+            )
+            self.assertEqual(config_result.returncode, 0, config_result.stderr)
+            config_raw = vault / "70-Agent-Memory" / "Raw" / "alpha-project" / "2026-05-08.jsonl"
+            self.assertTrue(config_raw.exists())
+            config_event = json.loads(config_raw.read_text().strip())
+            self.assertEqual(config_event["project"], "Alpha Project")
+
+            env_result = self.run_obs_mem(
+                vault,
+                "event",
+                "--type",
+                "note",
+                "--note",
+                "from env",
+                cwd=project_dir,
+                env_extra={"OBS_MEM_PROJECT": "Beta Project"},
+            )
+            self.assertEqual(env_result.returncode, 0, env_result.stderr)
+            env_raw = vault / "70-Agent-Memory" / "Raw" / "beta-project" / "2026-05-08.jsonl"
+            self.assertTrue(env_raw.exists())
+            env_event = json.loads(env_raw.read_text().strip())
+            self.assertEqual(env_event["project"], "Beta Project")
+
+    def test_legacy_flat_paths_remain_readable(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            legacy_raw = vault / "70-Agent-Memory" / "Raw"
+            legacy_raw.mkdir(parents=True)
+            legacy_raw.joinpath("2026-05-08.jsonl").write_text(
+                json.dumps(
+                    {
+                        "project": "Workplace",
+                        "date": "2026-05-08",
+                        "type": "command",
+                        "category": "verification",
+                        "status": "ok",
+                        "command": "legacy test command",
+                        "file": "",
+                        "note": "",
+                    }
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            legacy_sessions = vault / "70-Agent-Memory" / "Sessions"
+            legacy_sessions.mkdir(parents=True)
+            legacy_sessions.joinpath("2026-05-08-legacy.md").write_text(
+                "project: Workplace\n\n# Legacy Session\n",
+                encoding="utf-8",
+            )
+
+            result = self.run_obs_mem(vault, "distill", "--project", "Workplace", "--date", "2026-05-08")
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            content = (vault / "70-Agent-Memory" / "Distilled" / "workplace" / "2026-05-08-candidates.md").read_text(
+                encoding="utf-8"
+            )
+            self.assertIn("legacy test command", content)
+            self.assertIn("[[70-Agent-Memory/Sessions/2026-05-08-legacy]]", content)
+
+    def test_malformed_project_config_fails_clearly(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp) / "vault"
+            project_dir = Path(tmp) / "Broken Project"
+            project_dir.mkdir()
+            project_dir.joinpath(".agent-memory.json").write_text("{not valid json", encoding="utf-8")
+
+            result = self.run_obs_mem(vault, "event", "--type", "note", "--note", "bad", cwd=project_dir, set_vault=False)
+
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("invalid .agent-memory.json", result.stderr)
+
+    def test_search_uses_vault_from_project_config(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp) / "vault"
+            project_dir = Path(tmp) / "Search Project"
+            project_dir.mkdir()
+            project_dir.joinpath(".agent-memory.json").write_text(
+                json.dumps({"project": "Search Project", "vault": str(vault)}),
+                encoding="utf-8",
+            )
+            note = vault / "70-Agent-Memory" / "Projects" / "search-project" / "Status.md"
+            note.parent.mkdir(parents=True)
+            note.write_text("needle from configured vault\n", encoding="utf-8")
+
+            result = self.run_obs_mem(vault, "search", "needle", cwd=project_dir, set_vault=False)
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("70-Agent-Memory/Projects/search-project/Status.md", result.stdout)
+            self.assertNotIn("vault/70-Agent-Memory", result.stdout)
 
 
 if __name__ == "__main__":

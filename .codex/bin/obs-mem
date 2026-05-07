@@ -10,6 +10,10 @@ from pathlib import Path
 from typing import Any, Iterable, Optional
 
 
+DEFAULT_VAULT = Path("/Users/dkx/Documents/Workplace/Knowledge")
+PROJECT_CONFIG = ".agent-memory.json"
+
+
 SECRET_PATTERNS = [
     re.compile(r"(?i)(api[_-]?key|token|secret|password)=([^\s]+)"),
     re.compile(r"sk-[A-Za-z0-9_-]{12,}"),
@@ -28,6 +32,57 @@ def vault_root() -> Path:
     if configured:
         return Path(configured).expanduser().resolve()
     return Path.cwd().resolve()
+
+
+def find_project_config(start: Path) -> Optional[dict[str, Any]]:
+    for path in [start.resolve(), *start.resolve().parents]:
+        config_path = path / PROJECT_CONFIG
+        if not config_path.exists():
+            continue
+        try:
+            data = json.loads(config_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise SystemExit(f"invalid {PROJECT_CONFIG}: {config_path}: {exc}")
+        if not isinstance(data, dict):
+            raise SystemExit(f"invalid {PROJECT_CONFIG}: {config_path}: expected JSON object")
+        return data
+    return None
+
+
+def git_root_name(cwd: Path) -> str:
+    root = git_value(cwd, "rev-parse", "--show-toplevel")
+    return Path(root).name if root else ""
+
+
+def resolve_vault(args: argparse.Namespace, config: Optional[dict[str, Any]]) -> Path:
+    explicit = getattr(args, "vault", None)
+    if explicit:
+        return Path(explicit).expanduser().resolve()
+    configured = os.environ.get("OBS_MEM_VAULT")
+    if configured:
+        return Path(configured).expanduser().resolve()
+    if config and config.get("vault"):
+        return Path(str(config["vault"])).expanduser().resolve()
+    return DEFAULT_VAULT.resolve()
+
+
+def resolve_project(args: argparse.Namespace, config: Optional[dict[str, Any]]) -> str:
+    explicit = getattr(args, "project", None)
+    if explicit:
+        return explicit
+    configured = os.environ.get("OBS_MEM_PROJECT")
+    if configured:
+        return configured
+    if config and config.get("project"):
+        return str(config["project"])
+    return git_root_name(Path.cwd()) or "Workplace"
+
+
+def resolve_context(args: argparse.Namespace) -> tuple[Path, str, str]:
+    config = find_project_config(Path.cwd())
+    vault = resolve_vault(args, config)
+    project = resolve_project(args, config)
+    return vault, project, safe_slug(project)
 
 
 def ensure_inside_vault(vault: Path, path: Path) -> Path:
@@ -79,29 +134,20 @@ def append_jsonl(vault: Path, relative_path: str, event: dict[str, Any]) -> Path
     return path
 
 
-def read_events(vault: Path, date: str, project: str) -> list[dict[str, Any]]:
-    path = vault / "70-Agent-Memory" / "Raw" / f"{date}.jsonl"
-    if not path.exists():
-        return []
-    events: list[dict[str, Any]] = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        event = json.loads(line)
-        if event.get("project") == project:
-            events.append(event)
-    return events
-
-
-def read_all_events(vault: Path, project: str, date: Optional[str] = None) -> list[dict[str, Any]]:
+def raw_event_paths(vault: Path, project_slug: str, date: Optional[str] = None) -> list[Path]:
     raw_dir = vault / "70-Agent-Memory" / "Raw"
-    if not raw_dir.exists():
-        return []
-    paths = [raw_dir / f"{date}.jsonl"] if date else sorted(raw_dir.glob("*.jsonl"))
+    if date:
+        return [raw_dir / project_slug / f"{date}.jsonl", raw_dir / f"{date}.jsonl"]
+    return [*sorted((raw_dir / project_slug).glob("*.jsonl")), *sorted(raw_dir.glob("*.jsonl"))]
+
+
+def read_jsonl_events(paths: Iterable[Path], project: str) -> list[dict[str, Any]]:
     events: list[dict[str, Any]] = []
+    seen: set[Path] = set()
     for path in paths:
-        if not path.exists():
+        if path in seen or not path.exists():
             continue
+        seen.add(path)
         for line in path.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
@@ -111,12 +157,25 @@ def read_all_events(vault: Path, project: str, date: Optional[str] = None) -> li
     return events
 
 
-def read_session_notes(vault: Path, project: str, date: Optional[str] = None) -> list[tuple[Path, str]]:
+def read_events(vault: Path, date: str, project: str, project_slug: str) -> list[dict[str, Any]]:
+    return read_jsonl_events(raw_event_paths(vault, project_slug, date), project)
+
+
+def read_all_events(vault: Path, project: str, project_slug: str, date: Optional[str] = None) -> list[dict[str, Any]]:
+    return read_jsonl_events(raw_event_paths(vault, project_slug, date), project)
+
+
+def read_session_notes(vault: Path, project: str, project_slug: str, date: Optional[str] = None) -> list[tuple[Path, str]]:
     sessions_dir = vault / "70-Agent-Memory" / "Sessions"
     if not sessions_dir.exists():
         return []
     notes: list[tuple[Path, str]] = []
-    for path in sorted(sessions_dir.glob("*.md")):
+    paths = [*sorted((sessions_dir / project_slug).glob("*.md")), *sorted(sessions_dir.glob("*.md"))]
+    seen: set[Path] = set()
+    for path in paths:
+        if path in seen:
+            continue
+        seen.add(path)
         if path.name == "README.md":
             continue
         if date and not path.name.startswith(date):
@@ -217,11 +276,11 @@ def markdown_links(paths: Iterable[Path], vault: Path) -> str:
 
 def cmd_event(args: argparse.Namespace) -> int:
     current = now()
-    vault = vault_root()
+    vault, project, project_slug = resolve_context(args)
     event = {
         "timestamp": current.isoformat(),
         "date": current.date().isoformat(),
-        "project": args.project,
+        "project": project,
         "type": args.type,
         "category": args.category or args.type,
         "status": args.status,
@@ -231,17 +290,17 @@ def cmd_event(args: argparse.Namespace) -> int:
         "cwd": str(Path.cwd()),
         "agent": args.agent,
     }
-    path = append_jsonl(vault, f"70-Agent-Memory/Raw/{current.date().isoformat()}.jsonl", event)
+    path = append_jsonl(vault, f"70-Agent-Memory/Raw/{project_slug}/{current.date().isoformat()}.jsonl", event)
     print(path.relative_to(vault))
     return 0
 
 
 def cmd_session_end(args: argparse.Namespace) -> int:
     current = now()
-    vault = vault_root()
+    vault, project, project_slug = resolve_context(args)
     date = current.date().isoformat()
-    slug = safe_slug(args.slug or args.goal or args.project)
-    events = read_events(vault, date, args.project)
+    slug = safe_slug(args.slug or args.goal or project)
+    events = read_events(vault, date, project, project_slug)
     commands = [event.get("command", "") for event in events if event.get("command")]
     files = [event.get("file", "") for event in events if event.get("file")]
     failures = [
@@ -259,14 +318,14 @@ status: active
 tags:
   - agent-memory
   - session
-project: {args.project}
+project: {project}
 agent: {args.agent}
 branch: {branch}
 commit_before:
 commit_after: {commit}
 ---
 
-# {date} {args.project} Session
+# {date} {project} Session
 
 ## 目标
 
@@ -310,17 +369,17 @@ commit_after: {commit}
 
 ## 关联
 
-- 项目状态：[[70-Agent-Memory/Projects/{args.project} Status]]
-- Raw events: [[70-Agent-Memory/Raw/{date}.jsonl]]
+- 项目状态：[[70-Agent-Memory/Projects/{project_slug}/Status]]
+- Raw events: [[70-Agent-Memory/Raw/{project_slug}/{date}.jsonl]]
 """
-    path = write_text(vault, f"70-Agent-Memory/Sessions/{date}-{slug}.md", content)
+    path = write_text(vault, f"70-Agent-Memory/Sessions/{project_slug}/{date}-{slug}.md", content)
     print(path.relative_to(vault))
     return 0
 
 
 def cmd_snapshot(args: argparse.Namespace) -> int:
     current = now()
-    vault = vault_root()
+    vault, project, project_slug = resolve_context(args)
     date = current.date().isoformat()
     next_items = args.next or []
     command_items = args.command or []
@@ -332,10 +391,10 @@ status: active
 tags:
   - agent-memory
   - project-status
-project: {args.project}
+project: {project}
 ---
 
-# {args.project} Status
+# {project} Status
 
 ## 项目范围
 
@@ -361,20 +420,20 @@ project: {args.project}
 
 ## 近期日志
 
-- [[70-Agent-Memory/Sessions]]
-- [[70-Agent-Memory/Raw/{date}.jsonl]]
+- [[70-Agent-Memory/Sessions/{project_slug}]]
+- [[70-Agent-Memory/Raw/{project_slug}/{date}.jsonl]]
 """
-    path = write_text(vault, f"70-Agent-Memory/Projects/{args.project} Status.md", content)
+    path = write_text(vault, f"70-Agent-Memory/Projects/{project_slug}/Status.md", content)
     print(path.relative_to(vault))
     return 0
 
 
 def cmd_distill(args: argparse.Namespace) -> int:
     current = now()
-    vault = vault_root()
+    vault, project, project_slug = resolve_context(args)
     date = args.date or current.date().isoformat()
-    events = read_all_events(vault, args.project, args.date)
-    sessions = read_session_notes(vault, args.project, args.date)
+    events = read_all_events(vault, project, project_slug, args.date)
+    sessions = read_session_notes(vault, project, project_slug, args.date)
 
     issue_events = [
         event_label(event)
@@ -432,10 +491,10 @@ status: active
 tags:
   - agent-memory
   - distillation
-project: {args.project}
+project: {project}
 ---
 
-# {date} {args.project} Distillation Candidates
+# {date} {project} Distillation Candidates
 
 {sample_warning}
 ## Source Summary
@@ -467,7 +526,7 @@ project: {args.project}
 - [ ] 将可复用流程提升到 `70-Agent-Memory/Skills`。
 - [ ] 更新项目状态中的下一步。
 """
-    path = write_text(vault, f"70-Agent-Memory/Distilled/{date}-{safe_slug(args.project)}-candidates.md", content)
+    path = write_text(vault, f"70-Agent-Memory/Distilled/{project_slug}/{date}-candidates.md", content)
     index = vault / "70-Agent-Memory" / "Distilled" / "README.md"
     if not index.exists():
         write_text(
@@ -501,7 +560,7 @@ def iter_markdown_files(vault: Path) -> Iterable[Path]:
 
 
 def cmd_search(args: argparse.Namespace) -> int:
-    vault = vault_root()
+    vault, _, _ = resolve_context(args)
     query = args.query.lower()
     matches: list[str] = []
     for path in iter_markdown_files(vault):
@@ -524,7 +583,7 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     event = subparsers.add_parser("event", help="Append one raw memory event as JSONL.")
-    event.add_argument("--project", default="Workplace")
+    event.add_argument("--project")
     event.add_argument("--type", required=True, choices=["command", "file", "decision", "failure", "verification", "note"])
     event.add_argument("--category", help="Memory category, for example project-status, issue, config, code-change, verification, skill-candidate.")
     event.add_argument("--status", default="ok")
@@ -535,7 +594,7 @@ def build_parser() -> argparse.ArgumentParser:
     event.set_defaults(func=cmd_event)
 
     session_end = subparsers.add_parser("session-end", help="Create a session Markdown note from today's raw events.")
-    session_end.add_argument("--project", default="Workplace")
+    session_end.add_argument("--project")
     session_end.add_argument("--goal")
     session_end.add_argument("--summary")
     session_end.add_argument("--context")
@@ -547,7 +606,7 @@ def build_parser() -> argparse.ArgumentParser:
     session_end.set_defaults(func=cmd_session_end)
 
     snapshot = subparsers.add_parser("snapshot", help="Update a project status snapshot note.")
-    snapshot.add_argument("--project", default="Workplace")
+    snapshot.add_argument("--project")
     snapshot.add_argument("--state")
     snapshot.add_argument("--next", action="append", default=[])
     snapshot.add_argument("--issue", action="append", default=[])
@@ -556,7 +615,7 @@ def build_parser() -> argparse.ArgumentParser:
     snapshot.set_defaults(func=cmd_snapshot)
 
     distill = subparsers.add_parser("distill", help="Create candidate Skills/Incidents/Runbook notes from Raw and Sessions.")
-    distill.add_argument("--project", default="Workplace")
+    distill.add_argument("--project")
     distill.add_argument("--date", help="Limit distillation to one YYYY-MM-DD date.")
     distill.add_argument("--min-sessions", type=int, default=3)
     distill.set_defaults(func=cmd_distill)

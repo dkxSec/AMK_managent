@@ -10,7 +10,12 @@ tags:
 
 # Projects
 
-项目级状态快照放在这里。每个项目建议保留一个当前状态文件，例如 [[70-Agent-Memory/Projects/Workplace Status|Workplace Status]]。
+项目级状态快照放在这里。新记录使用项目子目录，每个项目保留一个当前状态文件：
+
+- `Projects/<project>/Status.md`
+- 例：`Projects/Workplace/Status.md`
+
+现有扁平 Workplace 状态 [[70-Agent-Memory/Projects/Workplace Status|Workplace Status]] 保留为历史记录，不移动、不重命名。新 agent 可以读取它理解旧状态，但后续多项目写入应使用项目子目录。
 
 状态快照应回答：
 
@@ -20,3 +25,8 @@ tags:
 - 已知阻塞点和下一步行动。
 - 需要新线程或新 agent 优先读取哪些笔记。
 
+## 导航示例
+
+- 当前 Workplace 状态：`Projects/Workplace/Status.md`。
+- 历史 Workplace 状态：[[70-Agent-Memory/Projects/Workplace Status|Workplace Status]]。
+- 其他项目状态：`Projects/<project>/Status.md`。

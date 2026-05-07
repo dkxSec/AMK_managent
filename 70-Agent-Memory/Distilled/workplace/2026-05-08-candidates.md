@@ -45,10 +45,10 @@ project: Workplace
 
 - [[70-Agent-Memory/Sessions/workplace/2026-05-08-multiproject-agent-memory-routing]]
 - [[70-Agent-Memory/Sessions/2026-05-08-agent-memory-coupling-and-root-agents]]
-- [[70-Agent-Memory/Sessions/2026-05-08-claude-session-other]]
-- [[70-Agent-Memory/Sessions/2026-05-08-deepen-agent-memory-classification]]
-- [[70-Agent-Memory/Sessions/2026-05-08-distill-agent-memory-candidates]]
-- [[70-Agent-Memory/Sessions/2026-05-08-obs-mem-local-script]]
+- [[2026-05-08-claude-session-other]]
+- [[2026-05-08-deepen-agent-memory-classification]]
+- [[2026-05-08-distill-agent-memory-candidates]]
+- [[2026-05-08-obs-mem-local-script]]
 
 ## Review Checklist
 

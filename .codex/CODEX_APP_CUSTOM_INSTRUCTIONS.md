@@ -19,7 +19,7 @@ OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge OBS_MEM_AGENT=codex /User
 - 每个项目根目录添加 .agent-memory.json，供 agent 自动识别项目名。
 - 模板：{"project":"ProjectName","vault":"/Users/dkx/Documents/Workplace/Knowledge"}
 - 配置存在后 obs-mem 会自动识别项目；只有临时覆盖项目名时才传 --project。
-- 如果项目还没有 .agent-memory.json 且 git 仓库名不明显适合作为项目名，先询问是否创建，不要硬编码项目名。
+- 如果一级子目录项目还没有 .agent-memory.json，obs-mem 会临时使用目录名分流，仍建议补 .agent-memory.json 保持命名稳定；不要硬编码项目名。
 
 需要记录的内容：
 - 项目状态：当前进度、阻塞点、下一步、验证方式。

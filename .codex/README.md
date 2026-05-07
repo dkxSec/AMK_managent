@@ -48,6 +48,7 @@ Environment:
 Notes:
 
 - Project config is read from the nearest `.agent-memory.json`, for example `{"project":"ProjectName","vault":"/Users/dkx/Documents/Workplace/Knowledge"}`.
+- Unconfigured first-level child directories under `/Users/dkx/Documents/Workplace` fall back to the directory name instead of `Workplace`.
 - Raw events are appended to `70-Agent-Memory/Raw/<project>/YYYY-MM-DD.jsonl`.
 - Session notes are written to `70-Agent-Memory/Sessions/<project>/YYYY-MM-DD-<slug>.md`.
 - Project snapshots overwrite `70-Agent-Memory/Projects/<project>/Status.md`.

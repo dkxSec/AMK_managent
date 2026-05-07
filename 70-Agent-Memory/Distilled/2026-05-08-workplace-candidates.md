@@ -39,9 +39,9 @@ project: Workplace
 ## Source Sessions
 
 - [[70-Agent-Memory/Sessions/2026-05-08-agent-memory-coupling-and-root-agents]]
-- [[70-Agent-Memory/Sessions/2026-05-08-claude-session-other]]
-- [[70-Agent-Memory/Sessions/2026-05-08-deepen-agent-memory-classification]]
-- [[70-Agent-Memory/Sessions/2026-05-08-obs-mem-local-script]]
+- [[2026-05-08-claude-session-other]]
+- [[2026-05-08-deepen-agent-memory-classification]]
+- [[2026-05-08-obs-mem-local-script]]
 
 ## Review Checklist
 

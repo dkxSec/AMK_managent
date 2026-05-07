@@ -11,6 +11,7 @@ from typing import Any, Iterable, Optional
 
 
 DEFAULT_VAULT = Path("/Users/dkx/Documents/Workplace/Knowledge")
+DEFAULT_WORKSPACE = DEFAULT_VAULT.parent
 PROJECT_CONFIG = ".agent-memory.json"
 
 
@@ -34,7 +35,7 @@ def vault_root() -> Path:
     return Path.cwd().resolve()
 
 
-def find_project_config(start: Path) -> Optional[dict[str, Any]]:
+def find_project_config(start: Path) -> Optional[tuple[dict[str, Any], Path]]:
     for path in [start.resolve(), *start.resolve().parents]:
         config_path = path / PROJECT_CONFIG
         if not config_path.exists():
@@ -45,7 +46,7 @@ def find_project_config(start: Path) -> Optional[dict[str, Any]]:
             raise SystemExit(f"invalid {PROJECT_CONFIG}: {config_path}: {exc}")
         if not isinstance(data, dict):
             raise SystemExit(f"invalid {PROJECT_CONFIG}: {config_path}: expected JSON object")
-        return data
+        return data, config_path
     return None
 
 
@@ -54,34 +55,59 @@ def git_root_name(cwd: Path) -> str:
     return Path(root).name if root else ""
 
 
-def resolve_vault(args: argparse.Namespace, config: Optional[dict[str, Any]]) -> Path:
+def workspace_child_project(cwd: Path, workspace: Path, vault: Path) -> str:
+    resolved = cwd.resolve()
+    try:
+        resolved.relative_to(vault.resolve())
+        return ""
+    except ValueError:
+        pass
+    try:
+        relative = resolved.relative_to(workspace.resolve())
+    except ValueError:
+        return ""
+    if not relative.parts:
+        return ""
+    return relative.parts[0]
+
+
+def resolve_vault(args: argparse.Namespace, config_entry: Optional[tuple[dict[str, Any], Path]]) -> Path:
     explicit = getattr(args, "vault", None)
     if explicit:
         return Path(explicit).expanduser().resolve()
     configured = os.environ.get("OBS_MEM_VAULT")
     if configured:
         return Path(configured).expanduser().resolve()
+    config = config_entry[0] if config_entry else None
     if config and config.get("vault"):
         return Path(str(config["vault"])).expanduser().resolve()
     return DEFAULT_VAULT.resolve()
 
 
-def resolve_project(args: argparse.Namespace, config: Optional[dict[str, Any]]) -> str:
+def resolve_project(args: argparse.Namespace, config_entry: Optional[tuple[dict[str, Any], Path]], vault: Path) -> str:
     explicit = getattr(args, "project", None)
     if explicit:
         return explicit
     configured = os.environ.get("OBS_MEM_PROJECT")
     if configured:
         return configured
+    cwd = Path.cwd()
+    config = config_entry[0] if config_entry else None
+    config_path = config_entry[1] if config_entry else None
+    child_project = workspace_child_project(cwd, DEFAULT_WORKSPACE, vault)
+    if config_path and config_path.parent.resolve() == DEFAULT_WORKSPACE.resolve() and child_project:
+        return child_project
     if config and config.get("project"):
         return str(config["project"])
-    return git_root_name(Path.cwd()) or "Workplace"
+    if child_project:
+        return child_project
+    return git_root_name(cwd) or "Workplace"
 
 
 def resolve_context(args: argparse.Namespace) -> tuple[Path, str, str]:
     config = find_project_config(Path.cwd())
     vault = resolve_vault(args, config)
-    project = resolve_project(args, config)
+    project = resolve_project(args, config, vault)
     return vault, project, safe_slug(project)
 
 

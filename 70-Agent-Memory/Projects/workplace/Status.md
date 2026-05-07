@@ -19,14 +19,14 @@ project: Workplace
 
 ## 当前状态
 
-E step completed: retained ProjectAlpha/ProjectBeta samples exist, projectalpha/projectbeta Agent Memory outputs were generated via manual obs-mem and Claude hook simulation, and old Workplace compatibility was verified.
+多项目 Agent Memory 已优化：显式 .agent-memory.json 仍优先；无配置的 Workplace 一级子项目会自动按目录名分流；Knowledge/vault 内调用仍归入 Workplace；Claude hook 行为一致。
 
 ## 运行和验证
 
-- `python3 Knowledge/.codex/tests/test_obs_mem.py`
-- `python3 -m py_compile Knowledge/.codex/bin/obs-mem .claude/hooks/agent-memory.py`
-- `python3 -m json.tool .claude/settings.local.json`
-- `git -C Knowledge diff --check`
+- `python3 Knowledge/.codex/tests/test_obs_mem.py (9 tests OK)`
+- `py_compile obs-mem + Claude hook`
+- `NoConfig obs-mem smoke test`
+- `NoConfig Claude hook smoke test`
 
 ## 已知问题
 
@@ -34,7 +34,7 @@ E step completed: retained ProjectAlpha/ProjectBeta samples exist, projectalpha/
 
 ## 下一步行动
 
-- [ ] Use retained Alpha/Beta sample directories and vault outputs as future regression fixtures.
+- [ ] 新真实项目可以先不建配置试运行，但建议补 .agent-memory.json 锁定长期项目名。
 
 ## 近期日志
 

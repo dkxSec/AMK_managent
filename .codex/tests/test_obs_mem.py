@@ -378,6 +378,29 @@ python3 .codex/tests/test_obs_mem.py: OK
             self.assertIn("70-Agent-Memory/Projects/search-project/Status.md", result.stdout)
             self.assertNotIn("vault/70-Agent-Memory", result.stdout)
 
+    def test_unconfigured_workspace_child_uses_directory_name_instead_of_workspace_project(self) -> None:
+        with tempfile.TemporaryDirectory(dir=REPO_ROOT.parent) as project_tmp, tempfile.TemporaryDirectory() as vault_tmp:
+            project_dir = Path(project_tmp)
+            vault = Path(vault_tmp)
+
+            result = self.run_obs_mem(
+                vault,
+                "event",
+                "--type",
+                "note",
+                "--note",
+                "child fallback",
+                cwd=project_dir,
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            expected_slug = project_dir.name.lower()
+            raw_log = vault / "70-Agent-Memory" / "Raw" / expected_slug / "2026-05-08.jsonl"
+            self.assertTrue(raw_log.exists())
+            event = json.loads(raw_log.read_text(encoding="utf-8").strip())
+            self.assertEqual(event["project"], project_dir.name)
+            self.assertNotEqual(event["project"], "Workplace")
+
 
 if __name__ == "__main__":
     unittest.main()

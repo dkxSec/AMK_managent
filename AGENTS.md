@@ -44,8 +44,8 @@ This directory is an Obsidian vault and a Git repository. Treat Markdown files a
   ```json
   {"project":"ProjectName","vault":"/Users/dkx/Documents/Workplace/Knowledge"}
   ```
-- After `.agent-memory.json` exists, `obs-mem` detects the project automatically. Use `--project` only for an explicit one-off override.
-- If no project config exists and the inferred git repository name is not clearly the desired memory project, ask the user whether to create `.agent-memory.json` for that project.
+- After `.agent-memory.json` exists, `obs-mem` detects the project automatically. For unconfigured first-level child directories under `/Users/dkx/Documents/Workplace`, `obs-mem` falls back to the directory name instead of `Workplace`; still prefer adding `.agent-memory.json` for stable naming.
+- Use `--project` only for an explicit one-off override.
 - For non-trivial tasks, record Agent Memory by default. Pure Q&A can skip recording unless it creates reusable knowledge.
 - Before or after important shell commands, record the intent or result when it helps future recovery:
   - `.codex/bin/obs-mem event --type command --category verification --cmd "<command>" --status ok`

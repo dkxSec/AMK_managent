@@ -3,7 +3,7 @@
 ## obs-mem
 
 `obs-mem` writes agent memory events, session notes, project snapshots, and
-search results into this Obsidian vault.
+search/distillation results into this Obsidian vault.
 
 Default vault:
 
@@ -17,6 +17,7 @@ Typical calls:
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem event --project Workplace --type command --cmd "pnpm test" --status failed --note "缺少依赖"
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem session-end --project Workplace --goal "实现自动记忆脚本" --summary "补齐 event/session-end/snapshot/search"
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem snapshot --project Workplace --state "obs-mem 已可记录事件和生成快照" --next "接入 AGENTS.md 和 Claude hooks"
+OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem distill --project Workplace --date 2026-05-08 --min-sessions 3
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem search "obs-mem"
 ```
 
@@ -48,4 +49,5 @@ Notes:
 - Raw events are appended to `70-Agent-Memory/Raw/YYYY-MM-DD.jsonl`.
 - Session notes are written to `70-Agent-Memory/Sessions/YYYY-MM-DD-<slug>.md`.
 - Project snapshots overwrite `70-Agent-Memory/Projects/<Project> Status.md`.
+- Distillation candidate reports are written to `70-Agent-Memory/Distilled/YYYY-MM-DD-<project>-candidates.md`.
 - Sensitive values matching common `api_key`, `token`, `secret`, `password`, or `sk-*` patterns are redacted before writing.

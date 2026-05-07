@@ -20,6 +20,7 @@ tags:
 - [[70-Agent-Memory/Skills/README|Skills]]
 - [[70-Agent-Memory/Personal/README|Personal]]
 - [[70-Agent-Memory/Raw/README|Raw]]
+- [[70-Agent-Memory/Distilled/README|Distilled]]
 
 ## 写入原则
 
@@ -29,6 +30,7 @@ tags:
 - `Skills` 只保存可复用流程，不把一次性的任务日志直接升级为长期技能。
 - `Personal` 只保存明确有用、低敏感度、经过确认的个人偏好或背景。
 - `Raw` 保存短期原始事件索引或说明，长期记忆应以整理后的 Markdown 为准。
+- `Distilled` 保存从日志自动提取的候选报告，复核后再提升为正式 skill、incident 或 runbook。
 
 ## 长期化规则
 
@@ -38,4 +40,3 @@ tags:
 - 记录能显著减少下一次排障时间。
 - 用户明确要求保存为偏好、知识或操作流程。
 - 该信息不包含密钥、隐私数据、客户敏感信息或大段源码。
-

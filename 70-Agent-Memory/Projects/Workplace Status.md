@@ -19,13 +19,13 @@ project: Workplace
 
 ## 当前状态
 
-Agent Memory 已深化：obs-mem 支持 category 分类摘要，Claude hook 会记录任务入口/命令/文件/失败/结束状态，Codex 和 Claude 根目录指令均要求非纯问答任务默认记录。
+第4步已落地：obs-mem 支持 distill，可从 Raw/Sessions 生成 Distilled 候选报告；已用 2026-05-08 真实日志生成 workplace candidates，当前只作为候选不自动晋升 Skills/Incidents。
 
 ## 运行和验证
 
-- `python3 /Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py`
-- `python3 -m json.tool /Users/dkx/Documents/Workplace/.claude/settings.local.json`
-- `python3 -m py_compile /Users/dkx/Documents/Workplace/.claude/hooks/agent-memory.py /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem`
+- `python3 -m py_compile .codex/bin/obs-mem`
+- `python3 .codex/tests/test_obs_mem.py`
+- `obs-mem distill --project Workplace --date 2026-05-08 --min-sessions 3`
 
 ## 已知问题
 
@@ -33,7 +33,7 @@ Agent Memory 已深化：obs-mem 支持 category 分类摘要，Claude hook 会�
 
 ## 下一步行动
 
-- [ ] 将 Codex.app 自定义指令更新为 Knowledge/.codex/CODEX_APP_CUSTOM_INSTRUCTIONS.md 中的内容；跑 3-5 次真实任务后评估分类噪音和沉淀质量。
+- [ ] 人工或 agent 复核 Distilled 报告，删除噪音后再将稳定流程提升到 Skills 或 runbook。
 
 ## 近期日志
 

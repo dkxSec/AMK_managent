@@ -93,6 +93,40 @@ def read_events(vault: Path, date: str, project: str) -> list[dict[str, Any]]:
     return events
 
 
+def read_all_events(vault: Path, project: str, date: Optional[str] = None) -> list[dict[str, Any]]:
+    raw_dir = vault / "70-Agent-Memory" / "Raw"
+    if not raw_dir.exists():
+        return []
+    paths = [raw_dir / f"{date}.jsonl"] if date else sorted(raw_dir.glob("*.jsonl"))
+    events: list[dict[str, Any]] = []
+    for path in paths:
+        if not path.exists():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            event = json.loads(line)
+            if event.get("project") == project:
+                events.append(event)
+    return events
+
+
+def read_session_notes(vault: Path, project: str, date: Optional[str] = None) -> list[tuple[Path, str]]:
+    sessions_dir = vault / "70-Agent-Memory" / "Sessions"
+    if not sessions_dir.exists():
+        return []
+    notes: list[tuple[Path, str]] = []
+    for path in sorted(sessions_dir.glob("*.md")):
+        if path.name == "README.md":
+            continue
+        if date and not path.name.startswith(date):
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        if f"project: {project}" in text or project.lower() in text.lower():
+            notes.append((path, text))
+    return notes
+
+
 def git_value(cwd: Path, *args: str) -> str:
     try:
         result = subprocess.run(
@@ -132,6 +166,53 @@ def fenced_command_lines(commands: Iterable[str]) -> str:
     if not values:
         return "```bash\n# none\n```"
     return "```bash\n" + "\n".join(values) + "\n```"
+
+
+def event_label(event: dict[str, Any]) -> str:
+    if event.get("category") == "verification" and event.get("command"):
+        return str(event["command"])
+    pieces = [
+        event.get("note", ""),
+        event.get("command", ""),
+        event.get("file", ""),
+    ]
+    for piece in pieces:
+        if piece:
+            return str(piece)
+    return f"{event.get('type', 'event')} on {event.get('date', 'unknown-date')}"
+
+
+def unique_lines(items: Iterable[str], limit: int = 12) -> list[str]:
+    seen: set[str] = set()
+    values: list[str] = []
+    for item in items:
+        value = item.strip()
+        if not value or value in seen:
+            continue
+        seen.add(value)
+        values.append(value)
+        if len(values) >= limit:
+            break
+    return values
+
+
+def candidate_line(line: str) -> str:
+    value = line.strip().strip("- ").strip()
+    if value.startswith("[ ]"):
+        value = value[3:].strip()
+    if value.startswith("#") or not value:
+        return ""
+    if value in {"none", "无", "未记录"}:
+        return ""
+    return value
+
+
+def markdown_links(paths: Iterable[Path], vault: Path) -> str:
+    links = []
+    for path in paths:
+        relative = path.relative_to(vault).with_suffix("")
+        links.append(f"- [[{relative.as_posix()}]]")
+    return "\n".join(links) if links else "- none"
 
 
 def cmd_event(args: argparse.Namespace) -> int:
@@ -288,6 +369,129 @@ project: {args.project}
     return 0
 
 
+def cmd_distill(args: argparse.Namespace) -> int:
+    current = now()
+    vault = vault_root()
+    date = args.date or current.date().isoformat()
+    events = read_all_events(vault, args.project, args.date)
+    sessions = read_session_notes(vault, args.project, args.date)
+
+    issue_events = [
+        event_label(event)
+        for event in events
+        if event.get("category") == "issue" or event.get("type") == "failure" or event.get("status") in {"failed", "error", "fixed"}
+    ]
+    skill_events = [
+        event_label(event)
+        for event in events
+        if event.get("category") == "skill-candidate"
+    ]
+    decision_events = [
+        event_label(event)
+        for event in events
+        if event.get("category") == "decision" or event.get("type") == "decision"
+    ]
+    verification_events = [
+        event_label(event)
+        for event in events
+        if event.get("category") == "verification"
+    ]
+    config_events = [
+        event_label(event)
+        for event in events
+        if event.get("category") in {"config", "agent-config", "environment"}
+    ]
+
+    session_skill_clues = [
+        candidate
+        for _, text in sessions
+        for line in text.splitlines()
+        for candidate in [candidate_line(line)]
+        if candidate and any(keyword in candidate.lower() for keyword in ("skill", "runbook", "提炼", "沉淀", "可复用"))
+    ]
+    session_runbook_clues = [
+        candidate
+        for _, text in sessions
+        for line in text.splitlines()
+        for candidate in [candidate_line(line)]
+        if candidate and any(keyword in candidate.lower() for keyword in ("obs_mem_vault", "自定义指令", "验证", "py_compile", "json.tool", "从 workspace 根目录"))
+    ]
+
+    skill_candidates = unique_lines([*skill_events, *session_skill_clues, *decision_events])
+    incident_candidates = unique_lines(issue_events)
+    runbook_candidates = unique_lines([*verification_events, *config_events, *session_runbook_clues])
+    sample_warning = ""
+    if len(sessions) < args.min_sessions:
+        sample_warning = f"\n> 样本不足：Sessions reviewed: {len(sessions)}，低于建议阈值 {args.min_sessions}。先作为候选报告，不自动提升为正式 Skills/Incidents。\n"
+
+    content = f"""---
+created: {date}
+updated: {date}
+type: agent-distillation
+status: active
+tags:
+  - agent-memory
+  - distillation
+project: {args.project}
+---
+
+# {date} {args.project} Distillation Candidates
+
+{sample_warning}
+## Source Summary
+
+- Sessions reviewed: {len(sessions)}
+- Raw events reviewed: {len(events)}
+- Output policy: candidate-only; do not promote to `Skills` or `Incidents` until reviewed.
+
+## Skill Candidates
+
+{bullet_lines(skill_candidates, "- none")}
+
+## Incident Candidates
+
+{bullet_lines(incident_candidates, "- none")}
+
+## Runbook Candidates
+
+{bullet_lines(runbook_candidates, "- none")}
+
+## Source Sessions
+
+{markdown_links((path for path, _ in sessions), vault)}
+
+## Review Checklist
+
+- [ ] 删除噪音或重复项。
+- [ ] 将可复现问题提升到 `70-Agent-Memory/Incidents`。
+- [ ] 将可复用流程提升到 `70-Agent-Memory/Skills`。
+- [ ] 更新项目状态中的下一步。
+"""
+    path = write_text(vault, f"70-Agent-Memory/Distilled/{date}-{safe_slug(args.project)}-candidates.md", content)
+    index = vault / "70-Agent-Memory" / "Distilled" / "README.md"
+    if not index.exists():
+        write_text(
+            vault,
+            "70-Agent-Memory/Distilled/README.md",
+            f"""---
+created: {date}
+updated: {date}
+type: note
+status: active
+tags:
+  - agent-memory
+  - distillation
+---
+
+# Distilled
+
+这里保存从 Raw 和 Sessions 自动提取的候选报告。候选报告不是长期知识，需人工或 agent 复核后再提升到 Skills、Incidents 或项目状态。
+""",
+        )
+    print(path.relative_to(vault))
+    return 0
+
+
 def iter_markdown_files(vault: Path) -> Iterable[Path]:
     ignored_parts = {".git", ".obsidian"}
     for path in vault.rglob("*.md"):
@@ -350,6 +554,12 @@ def build_parser() -> argparse.ArgumentParser:
     snapshot.add_argument("--command", action="append", default=[])
     snapshot.add_argument("--workspace")
     snapshot.set_defaults(func=cmd_snapshot)
+
+    distill = subparsers.add_parser("distill", help="Create candidate Skills/Incidents/Runbook notes from Raw and Sessions.")
+    distill.add_argument("--project", default="Workplace")
+    distill.add_argument("--date", help="Limit distillation to one YYYY-MM-DD date.")
+    distill.add_argument("--min-sessions", type=int, default=3)
+    distill.set_defaults(func=cmd_distill)
 
     search = subparsers.add_parser("search", help="Search Markdown notes in the vault.")
     search.add_argument("query")

@@ -143,6 +143,118 @@ class ObsMemCliTest(unittest.TestCase):
             self.assertIn("Workplace Status.md", search.stdout)
             self.assertIn("obs-mem", search.stdout)
 
+    def test_distill_writes_candidates_without_promoting_them(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            sessions = vault / "70-Agent-Memory" / "Sessions"
+            sessions.mkdir(parents=True)
+            (sessions / "2026-05-08-debug-agent-memory.md").write_text(
+                """---
+created: 2026-05-08
+type: agent-session
+project: Workplace
+---
+
+# 2026-05-08 Workplace Session
+
+## 目标
+
+修复 agent memory 记录
+
+## 改动摘要
+
+- 增加 Claude hooks 和 Codex 规则。
+
+## 失败和修复
+
+- hooks 从错误 cwd 写入；通过固定 OBS_MEM_VAULT 修复。
+
+## 验证结果
+
+python3 .codex/tests/test_obs_mem.py: OK
+
+## 后续行动
+
+- [ ] 将稳定流程提炼为 skill。
+""",
+                encoding="utf-8",
+            )
+            raw_dir = vault / "70-Agent-Memory" / "Raw"
+            raw_dir.mkdir(parents=True)
+            raw_dir.joinpath("2026-05-08.jsonl").write_text(
+                "\n".join(
+                    [
+                        json.dumps(
+                            {
+                                "project": "Workplace",
+                                "date": "2026-05-08",
+                                "type": "failure",
+                                "category": "issue",
+                                "status": "failed",
+                                "command": "obs-mem event",
+                                "file": "",
+                                "note": "未设置 OBS_MEM_VAULT 导致写入错误目录，修复为强制设置 vault",
+                            },
+                            ensure_ascii=False,
+                        ),
+                        json.dumps(
+                            {
+                                "project": "Workplace",
+                                "date": "2026-05-08",
+                                "type": "decision",
+                                "category": "skill-candidate",
+                                "status": "ok",
+                                "command": "",
+                                "file": "AGENTS.md",
+                                "note": "非纯问答任务结束时默认写 session-end 和 snapshot",
+                            },
+                            ensure_ascii=False,
+                        ),
+                        json.dumps(
+                            {
+                                "project": "Workplace",
+                                "date": "2026-05-08",
+                                "type": "command",
+                                "category": "verification",
+                                "status": "ok",
+                                "command": "python3 .codex/tests/test_obs_mem.py",
+                                "file": "",
+                                "note": "测试通过",
+                            },
+                            ensure_ascii=False,
+                        ),
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+            result = self.run_obs_mem(
+                vault,
+                "distill",
+                "--project",
+                "Workplace",
+                "--date",
+                "2026-05-08",
+                "--min-sessions",
+                "3",
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            note = vault / "70-Agent-Memory" / "Distilled" / "2026-05-08-workplace-candidates.md"
+            self.assertTrue(note.exists())
+            content = note.read_text(encoding="utf-8")
+            self.assertIn("type: agent-distillation", content)
+            self.assertIn("Sessions reviewed: 1", content)
+            self.assertIn("样本不足", content)
+            self.assertIn("## Skill Candidates", content)
+            self.assertIn("非纯问答任务结束时默认写 session-end 和 snapshot", content)
+            self.assertIn("## Incident Candidates", content)
+            self.assertIn("未设置 OBS_MEM_VAULT", content)
+            self.assertIn("## Runbook Candidates", content)
+            self.assertIn("python3 .codex/tests/test_obs_mem.py", content)
+            self.assertFalse((vault / "70-Agent-Memory" / "Skills" / "非纯问答任务结束时默认写 session-end 和 snapshot.md").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -40,11 +40,14 @@ This directory is an Obsidian vault and a Git repository. Treat Markdown files a
 
 - Use `.codex/bin/obs-mem` to record meaningful agent work into `70-Agent-Memory`.
 - When running from outside the vault directory, set `OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge` and use the absolute script path `/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem`.
+- For non-trivial tasks, record Agent Memory by default. Pure Q&A can skip recording unless it creates reusable knowledge.
 - Before or after important shell commands, record the intent or result when it helps future recovery:
-  - `.codex/bin/obs-mem event --project Workplace --type command --cmd "<command>" --status ok`
+  - `.codex/bin/obs-mem event --project Workplace --type command --category verification --cmd "<command>" --status ok`
   - Use `--status failed` and `--note "<symptom / fix>"` when a command fails or exposes a useful troubleshooting path.
 - When changing files, record only paths and a short reason; do not copy large file contents into memory:
-  - `.codex/bin/obs-mem event --project Workplace --type file --file "<path>" --status changed --note "<why>"`
+  - `.codex/bin/obs-mem event --project Workplace --type file --category code-change --file "<path>" --status changed --note "<why>"`
+- Use categories consistently: `project-status`, `command`, `verification`, `environment`, `config`, `code-change`, `issue`, `decision`, `skill-candidate`.
+- Record issues with symptom, root cause, fix, and verification. If a fix is likely reusable, also record a `skill-candidate` event.
 - At task end, create a session note:
   - `.codex/bin/obs-mem session-end --project Workplace --goal "<goal>" --summary "<what changed>" --verification "<checks run>"`
 - Update the project snapshot when the current state or next actions changed:

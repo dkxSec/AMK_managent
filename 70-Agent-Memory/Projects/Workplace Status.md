@@ -19,7 +19,7 @@ project: Workplace
 
 ## 当前状态
 
-obs-mem 已存在，AGENTS.md 已加入 Agent Memory 工作流，Claude Code 项目级 hooks 已接入 /Users/dkx/Documents/Workplace/.claude/settings.local.json。
+Agent Memory 已深化：obs-mem 支持 category 分类摘要，Claude hook 会记录任务入口/命令/文件/失败/结束状态，Codex 和 Claude 根目录指令均要求非纯问答任务默认记录。
 
 ## 运行和验证
 
@@ -33,7 +33,7 @@ obs-mem 已存在，AGENTS.md 已加入 Agent Memory 工作流，Claude Code 项
 
 ## 下一步行动
 
-- [ ] 跑 3-5 次真实任务后，评估日志质量并开始提炼 Skills/Incidents/Runbook。
+- [ ] 将 Codex.app 自定义指令更新为 Knowledge/.codex/CODEX_APP_CUSTOM_INSTRUCTIONS.md 中的内容；跑 3-5 次真实任务后评估分类噪音和沉淀质量。
 
 ## 近期日志
 

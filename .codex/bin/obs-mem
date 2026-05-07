@@ -117,6 +117,16 @@ def bullet_lines(items: Iterable[str], fallback: str = "- none") -> str:
     return "\n".join(f"- {item}" for item in values)
 
 
+def classified_lines(events: Iterable[dict[str, Any]]) -> str:
+    counts: dict[str, int] = {}
+    for event in events:
+        key = event.get("category") or event.get("type") or "uncategorized"
+        counts[key] = counts.get(key, 0) + 1
+    if not counts:
+        return "- none"
+    return "\n".join(f"- {key}: {counts[key]}" for key in sorted(counts))
+
+
 def fenced_command_lines(commands: Iterable[str]) -> str:
     values = [command for command in commands if command]
     if not values:
@@ -132,6 +142,7 @@ def cmd_event(args: argparse.Namespace) -> int:
         "date": current.date().isoformat(),
         "project": args.project,
         "type": args.type,
+        "category": args.category or args.type,
         "status": args.status,
         "command": args.cmd or "",
         "file": args.file or "",
@@ -183,6 +194,10 @@ commit_after: {commit}
 ## 背景
 
 {args.context or "自动生成的 agent session 记录。"}
+
+## 分类摘要
+
+{classified_lines(events)}
 
 ## 改动摘要
 
@@ -307,6 +322,7 @@ def build_parser() -> argparse.ArgumentParser:
     event = subparsers.add_parser("event", help="Append one raw memory event as JSONL.")
     event.add_argument("--project", default="Workplace")
     event.add_argument("--type", required=True, choices=["command", "file", "decision", "failure", "verification", "note"])
+    event.add_argument("--category", help="Memory category, for example project-status, issue, config, code-change, verification, skill-candidate.")
     event.add_argument("--status", default="ok")
     event.add_argument("--cmd")
     event.add_argument("--file")

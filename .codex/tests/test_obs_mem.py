@@ -36,6 +36,8 @@ class ObsMemCliTest(unittest.TestCase):
                 "Workplace",
                 "--type",
                 "command",
+                "--category",
+                "verification",
                 "--cmd",
                 "OPENAI_API_KEY=sk-test1234567890abcdef pnpm test",
                 "--status",
@@ -50,6 +52,7 @@ class ObsMemCliTest(unittest.TestCase):
             event = json.loads(raw_log.read_text().strip())
             self.assertEqual(event["project"], "Workplace")
             self.assertEqual(event["type"], "command")
+            self.assertEqual(event["category"], "verification")
             self.assertEqual(event["status"], "failed")
             self.assertIn("[REDACTED]", event["command"])
             self.assertNotIn("sk-test", event["command"])
@@ -65,6 +68,8 @@ class ObsMemCliTest(unittest.TestCase):
                 "Workplace",
                 "--type",
                 "command",
+                "--category",
+                "verification",
                 "--cmd",
                 "pnpm test",
                 "--status",
@@ -104,6 +109,9 @@ class ObsMemCliTest(unittest.TestCase):
             content = note.read_text()
             self.assertIn("type: agent-session", content)
             self.assertIn("实现 agent memory 记录脚本", content)
+            self.assertIn("## 分类摘要", content)
+            self.assertIn("- file: 1", content)
+            self.assertIn("- verification: 1", content)
             self.assertIn("pnpm test", content)
             self.assertIn("src/app.ts", content)
             self.assertIn("缺少依赖", content)

@@ -14,8 +14,8 @@ project: Workplace
 
 ## Source Summary
 
-- Sessions reviewed: 5
-- Raw events reviewed: 15
+- Sessions reviewed: 6
+- Raw events reviewed: 16
 - Output policy: candidate-only; do not promote to `Skills` or `Incidents` until reviewed.
 
 ## Skill Candidates
@@ -25,7 +25,7 @@ project: Workplace
 
 ## Incident Candidates
 
-- none
+- search 子命令补齐 project/vault 解析，避免从 workspace 根目录搜索时把 cwd 当 vault
 
 ## Runbook Candidates
 
@@ -34,6 +34,7 @@ project: Workplace
 - 深化 Codex 默认记忆策略和分类规则
 - 新增 Claude 根目录记忆规则，覆盖非 hook 和人工入口
 - Claude hook 增加任务入口、分类记录和 SessionEnd snapshot
+- 7 个 obs-mem 测试通过；py_compile obs-mem 和 Claude hook 通过；settings.local.json 校验通过；Alpha/Beta 临时项目端到端烟测通过；损坏 .agent-memory.json hook 跳过验证通过。
 - json.tool settings.local.json；py_compile hook 和 obs-mem；python3 .codex/tests/test_obs_mem.py；从 workspace 根目录 OBS_MEM_VAULT 调用 obs-mem search；确认未生成根目录 70-Agent-Memory。
 - 新增 obs-mem category 分类摘要；增强 Claude hooks 记录任务入口、分类命令/文件/失败、SessionEnd snapshot；新增 CLAUDE.md；增强 AGENTS.md；增加 Codex.app 自定义指令模板。
 - python3 .codex/tests/test_obs_mem.py: OK；json.tool settings.local.json: OK；py_compile hook 和 obs-mem: OK；临时 vault hook 烟测生成 Raw、Session、Snapshot。
@@ -42,6 +43,7 @@ project: Workplace
 
 ## Source Sessions
 
+- [[70-Agent-Memory/Sessions/workplace/2026-05-08-multiproject-agent-memory-routing]]
 - [[70-Agent-Memory/Sessions/2026-05-08-agent-memory-coupling-and-root-agents]]
 - [[70-Agent-Memory/Sessions/2026-05-08-claude-session-other]]
 - [[70-Agent-Memory/Sessions/2026-05-08-deepen-agent-memory-classification]]

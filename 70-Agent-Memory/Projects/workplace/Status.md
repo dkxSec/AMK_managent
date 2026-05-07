@@ -19,14 +19,14 @@ project: Workplace
 
 ## 当前状态
 
-多项目 Agent Memory 分流已实现并补齐 search 解析：event/session-end/snapshot/distill/search 均使用统一 project/vault 解析；新记录按项目目录写入，旧 Workplace 扁平记录兼容读取。
+E step completed: retained ProjectAlpha/ProjectBeta samples exist, projectalpha/projectbeta Agent Memory outputs were generated via manual obs-mem and Claude hook simulation, and old Workplace compatibility was verified.
 
 ## 运行和验证
 
-- `python3 Knowledge/.codex/tests/test_obs_mem.py (8 tests OK)`
-- `py_compile obs-mem + Claude hook`
-- `json.tool settings.local.json`
-- `Alpha/Beta temp project smoke test`
+- `python3 Knowledge/.codex/tests/test_obs_mem.py`
+- `python3 -m py_compile Knowledge/.codex/bin/obs-mem .claude/hooks/agent-memory.py`
+- `python3 -m json.tool .claude/settings.local.json`
+- `git -C Knowledge diff --check`
 
 ## 已知问题
 
@@ -34,7 +34,7 @@ project: Workplace
 
 ## 下一步行动
 
-- [ ] 把 .agent-memory.json 放到其他真实项目根目录，运行真实任务观察 project 分流和 distill 质量。
+- [ ] Use retained Alpha/Beta sample directories and vault outputs as future regression fixtures.
 
 ## 近期日志
 

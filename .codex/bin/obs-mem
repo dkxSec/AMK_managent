@@ -1,0 +1,353 @@
+#!/usr/bin/env python3
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Iterable, Optional
+
+
+SECRET_PATTERNS = [
+    re.compile(r"(?i)(api[_-]?key|token|secret|password)=([^\s]+)"),
+    re.compile(r"sk-[A-Za-z0-9_-]{12,}"),
+]
+
+
+def now() -> datetime:
+    override = os.environ.get("OBS_MEM_NOW")
+    if override:
+        return datetime.fromisoformat(override)
+    return datetime.now().astimezone()
+
+
+def vault_root() -> Path:
+    configured = os.environ.get("OBS_MEM_VAULT")
+    if configured:
+        return Path(configured).expanduser().resolve()
+    return Path.cwd().resolve()
+
+
+def ensure_inside_vault(vault: Path, path: Path) -> Path:
+    resolved = path.resolve()
+    try:
+        resolved.relative_to(vault)
+    except ValueError:
+        raise SystemExit(f"refusing to write outside vault: {resolved}")
+    return resolved
+
+
+def redact(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {key: redact(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [redact(item) for item in value]
+    if not isinstance(value, str):
+        return value
+    redacted = value
+    for pattern in SECRET_PATTERNS:
+        if pattern.pattern.startswith("(?i)"):
+            redacted = pattern.sub(lambda match: f"{match.group(1)}=[REDACTED]", redacted)
+        else:
+            redacted = pattern.sub("[REDACTED]", redacted)
+    return redacted
+
+
+def safe_slug(value: str) -> str:
+    value = value.strip().lower()
+    value = re.sub(r"\s+", "-", value)
+    value = re.sub(r"[^a-z0-9._\-\u4e00-\u9fff]+", "-", value)
+    value = re.sub(r"-+", "-", value).strip("-")
+    return value or "agent-session"
+
+
+def write_text(vault: Path, relative_path: str, content: str) -> Path:
+    path = ensure_inside_vault(vault, vault / relative_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    return path
+
+
+def append_jsonl(vault: Path, relative_path: str, event: dict[str, Any]) -> Path:
+    path = ensure_inside_vault(vault, vault / relative_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(redact(event), ensure_ascii=False, sort_keys=True))
+        handle.write("\n")
+    return path
+
+
+def read_events(vault: Path, date: str, project: str) -> list[dict[str, Any]]:
+    path = vault / "70-Agent-Memory" / "Raw" / f"{date}.jsonl"
+    if not path.exists():
+        return []
+    events: list[dict[str, Any]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        event = json.loads(line)
+        if event.get("project") == project:
+            events.append(event)
+    return events
+
+
+def git_value(cwd: Path, *args: str) -> str:
+    try:
+        result = subprocess.run(
+            ["git", *args],
+            cwd=cwd,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+    except FileNotFoundError:
+        return ""
+    if result.returncode != 0:
+        return ""
+    return result.stdout.strip()
+
+
+def bullet_lines(items: Iterable[str], fallback: str = "- none") -> str:
+    values = [item for item in items if item]
+    if not values:
+        return fallback
+    return "\n".join(f"- {item}" for item in values)
+
+
+def fenced_command_lines(commands: Iterable[str]) -> str:
+    values = [command for command in commands if command]
+    if not values:
+        return "```bash\n# none\n```"
+    return "```bash\n" + "\n".join(values) + "\n```"
+
+
+def cmd_event(args: argparse.Namespace) -> int:
+    current = now()
+    vault = vault_root()
+    event = {
+        "timestamp": current.isoformat(),
+        "date": current.date().isoformat(),
+        "project": args.project,
+        "type": args.type,
+        "status": args.status,
+        "command": args.cmd or "",
+        "file": args.file or "",
+        "note": args.note or "",
+        "cwd": str(Path.cwd()),
+        "agent": args.agent,
+    }
+    path = append_jsonl(vault, f"70-Agent-Memory/Raw/{current.date().isoformat()}.jsonl", event)
+    print(path.relative_to(vault))
+    return 0
+
+
+def cmd_session_end(args: argparse.Namespace) -> int:
+    current = now()
+    vault = vault_root()
+    date = current.date().isoformat()
+    slug = safe_slug(args.slug or args.goal or args.project)
+    events = read_events(vault, date, args.project)
+    commands = [event.get("command", "") for event in events if event.get("command")]
+    files = [event.get("file", "") for event in events if event.get("file")]
+    failures = [
+        event.get("note", "") or event.get("command", "") or event.get("file", "")
+        for event in events
+        if event.get("status") in {"failed", "error", "fixed"}
+    ]
+    branch = git_value(vault, "branch", "--show-current")
+    commit = git_value(vault, "rev-parse", "--short", "HEAD")
+    content = f"""---
+created: {date}
+updated: {date}
+type: agent-session
+status: active
+tags:
+  - agent-memory
+  - session
+project: {args.project}
+agent: {args.agent}
+branch: {branch}
+commit_before:
+commit_after: {commit}
+---
+
+# {date} {args.project} Session
+
+## 目标
+
+{args.goal or "未记录"}
+
+## 背景
+
+{args.context or "自动生成的 agent session 记录。"}
+
+## 改动摘要
+
+{bullet_lines([args.summary] if args.summary else [])}
+
+## 为什么这样改
+
+{args.why or "未记录"}
+
+## 命令记录
+
+{fenced_command_lines(commands)}
+
+## 文件变更
+
+{bullet_lines(files)}
+
+## 失败和修复
+
+{bullet_lines(failures)}
+
+## 验证结果
+
+{args.verification or "未记录"}
+
+## 后续行动
+
+{bullet_lines([f"[ ] {item}" for item in args.next], "- [ ] 无")}
+
+## 关联
+
+- 项目状态：[[70-Agent-Memory/Projects/{args.project} Status]]
+- Raw events: [[70-Agent-Memory/Raw/{date}.jsonl]]
+"""
+    path = write_text(vault, f"70-Agent-Memory/Sessions/{date}-{slug}.md", content)
+    print(path.relative_to(vault))
+    return 0
+
+
+def cmd_snapshot(args: argparse.Namespace) -> int:
+    current = now()
+    vault = vault_root()
+    date = current.date().isoformat()
+    next_items = args.next or []
+    command_items = args.command or []
+    content = f"""---
+created: {date}
+updated: {date}
+type: project
+status: active
+tags:
+  - agent-memory
+  - project-status
+project: {args.project}
+---
+
+# {args.project} Status
+
+## 项目范围
+
+- Workspace: `{args.workspace or str(vault.parent)}`
+- Vault: `{vault}`
+- Agent memory index: [[70-Agent-Memory/Agent Memory]]
+
+## 当前状态
+
+{args.state or "未记录"}
+
+## 运行和验证
+
+{bullet_lines([f"`{command}`" for command in command_items], "- 未记录")}
+
+## 已知问题
+
+{bullet_lines(args.issue, "- 无")}
+
+## 下一步行动
+
+{bullet_lines([f"[ ] {item}" for item in next_items], "- [ ] 无")}
+
+## 近期日志
+
+- [[70-Agent-Memory/Sessions]]
+- [[70-Agent-Memory/Raw/{date}.jsonl]]
+"""
+    path = write_text(vault, f"70-Agent-Memory/Projects/{args.project} Status.md", content)
+    print(path.relative_to(vault))
+    return 0
+
+
+def iter_markdown_files(vault: Path) -> Iterable[Path]:
+    ignored_parts = {".git", ".obsidian"}
+    for path in vault.rglob("*.md"):
+        if any(part in ignored_parts for part in path.parts):
+            continue
+        yield path
+
+
+def cmd_search(args: argparse.Namespace) -> int:
+    vault = vault_root()
+    query = args.query.lower()
+    matches: list[str] = []
+    for path in iter_markdown_files(vault):
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for line_number, line in enumerate(text.splitlines(), start=1):
+            if query in line.lower():
+                relative = path.relative_to(vault)
+                matches.append(f"{relative}:{line_number}: {line.strip()}")
+                break
+    print("\n".join(matches))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="obs-mem",
+        description="Write agent memory events, sessions, and project snapshots into an Obsidian vault.",
+    )
+    parser.add_argument("--vault", help="Obsidian vault path. Overrides OBS_MEM_VAULT.")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    event = subparsers.add_parser("event", help="Append one raw memory event as JSONL.")
+    event.add_argument("--project", default="Workplace")
+    event.add_argument("--type", required=True, choices=["command", "file", "decision", "failure", "verification", "note"])
+    event.add_argument("--status", default="ok")
+    event.add_argument("--cmd")
+    event.add_argument("--file")
+    event.add_argument("--note")
+    event.add_argument("--agent", default=os.environ.get("OBS_MEM_AGENT", "codex"))
+    event.set_defaults(func=cmd_event)
+
+    session_end = subparsers.add_parser("session-end", help="Create a session Markdown note from today's raw events.")
+    session_end.add_argument("--project", default="Workplace")
+    session_end.add_argument("--goal")
+    session_end.add_argument("--summary")
+    session_end.add_argument("--context")
+    session_end.add_argument("--why")
+    session_end.add_argument("--verification")
+    session_end.add_argument("--next", action="append", default=[])
+    session_end.add_argument("--slug")
+    session_end.add_argument("--agent", default=os.environ.get("OBS_MEM_AGENT", "codex"))
+    session_end.set_defaults(func=cmd_session_end)
+
+    snapshot = subparsers.add_parser("snapshot", help="Update a project status snapshot note.")
+    snapshot.add_argument("--project", default="Workplace")
+    snapshot.add_argument("--state")
+    snapshot.add_argument("--next", action="append", default=[])
+    snapshot.add_argument("--issue", action="append", default=[])
+    snapshot.add_argument("--command", action="append", default=[])
+    snapshot.add_argument("--workspace")
+    snapshot.set_defaults(func=cmd_snapshot)
+
+    search = subparsers.add_parser("search", help="Search Markdown notes in the vault.")
+    search.add_argument("query")
+    search.set_defaults(func=cmd_search)
+    return parser
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.vault:
+        os.environ["OBS_MEM_VAULT"] = args.vault
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -5,8 +5,8 @@ type: project
 status: active
 tags:
   - agent-memory
-  - workplace
-  - status
+  - project-status
+project: Workplace
 ---
 
 # Workplace Status
@@ -19,21 +19,23 @@ tags:
 
 ## 当前状态
 
-- 已建立 Agent Memory 目录规范和基础模板。
-- 自动写入脚本、AGENTS.md 接入、Claude hooks 接入尚未实现。
+obs-mem 已存在，AGENTS.md 已加入 Agent Memory 工作流，Claude Code 项目级 hooks 已接入 /Users/dkx/Documents/Workplace/.claude/settings.local.json。
 
 ## 运行和验证
 
-- Vault 检索：`rg --files /Users/dkx/Documents/Workplace/Knowledge`
-- Git 状态：`git status --short`
+- `python3 /Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py`
+- `python3 -m json.tool /Users/dkx/Documents/Workplace/.claude/settings.local.json`
+- `python3 -m py_compile /Users/dkx/Documents/Workplace/.claude/hooks/agent-memory.py /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem`
+
+## 已知问题
+
+- 无
 
 ## 下一步行动
 
-- [ ] 写一个 `obs-mem` 本地脚本，支持 `event`、`session-end`、`snapshot`、`search`。
-- [ ] 在 AGENTS.md 和 Claude hooks 中接入 `obs-mem`。
-- [ ] 用 3-5 次真实任务验证日志结构，再提炼长期技能和 runbook。
+- [ ] 跑 3-5 次真实任务后，评估日志质量并开始提炼 Skills/Incidents/Runbook。
 
 ## 近期日志
 
-- [[70-Agent-Memory/Agent Memory]]
-
+- [[70-Agent-Memory/Sessions]]
+- [[70-Agent-Memory/Raw/2026-05-08.jsonl]]

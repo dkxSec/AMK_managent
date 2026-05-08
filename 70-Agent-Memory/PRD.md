@@ -10,24 +10,25 @@ tags:
   - claude
 ---
 
-# Agent Memory 自动记录与跨项目接入 PRD
+# 本地 Agent 知识库自动记录与整理 PRD
 
 ## 背景
 
 当前 `70-Agent-Memory` 已经具备基础能力：`obs-mem` CLI 可以写入 Raw 事件、Session 笔记、Project Snapshot 和 Distilled 候选报告；Claude Code 也已经配置了 hook，能在 `UserPromptSubmit`、`PostToolUse`、`Stop`、`SessionEnd` 等事件中调用 `obs-mem`。
 
-但用户的真实目标不是“有一个可手动调用的 CLI”，而是：在 `/Users/dkx/Documents/Workplace` 以及其他项目中完成一次 agent 对话后，知识库应稳定出现对应记录，并能按项目检索、复盘和沉淀长期知识。
+但用户的真实目标不是“有一个可手动调用的 CLI”，而是：在本机任意项目中完成一次 agent 对话后，统一的本地 agent 知识库应稳定出现对应记录，并能按分类、项目、agent、时间、关键词检索、复盘和沉淀长期知识。
 
 当前实际体验与目标存在偏差：在 Workplace 或其他项目里结束对话后，`70-Agent-Memory` 未必出现相关记录。
 
 ## 新产品定位
 
-`/Users/dkx/Documents/Workplace/Knowledge` 的定位从“个人知识库 + Agent Memory 子模块”调整为“AI 交互记录与沉淀库”。这个库不再承担个人 PKM、资料库、通用项目笔记、原子笔记或长期领域管理职责，而是专门保存人与 AI agent 协作过程中产生的记录、结论、配置、错误修复、项目变化、想法碰撞和学习沉淀。
+`/Users/dkx/Documents/Workplace/Knowledge` 的定位从“个人知识库 + Agent Memory 子模块”调整为“本地 Agent 知识库”。这个库不再承担个人 PKM、资料库、通用项目笔记、原子笔记或长期领域管理职责，而是专门保存本机所有项目中人与 AI agent 协作产生的记录、结论、配置、错误修复、项目变化、想法碰撞和学习沉淀。
 
 新的边界是：
 
 - 进入 Knowledge 的内容必须来自 AI 协作，或能直接帮助 AI 在后续任务中恢复上下文、减少重复排障、复用配置、延续项目决策。
 - 信息架构按“用户未来怎么找”分类，而不是按 agent 怎么生成分类；目录名要直观，例如“报错解决”“工具配置”“项目变更记录”“想法碰撞”“学习记录”。
+- 项目不是顶层信息架构，而是每条记录的元数据、筛选维度和局部视图；跨项目共用的经验应沉淀为全局记录。
 - `70-Agent-Memory` 不再作为未来可见主结构；它应被视为历史实现目录，后续通过迁移或兼容层逐步收敛到新的分类结构。
 - `Raw`、`Sessions`、`Distilled` 是证据链和后台数据，不再作为用户主要浏览入口。
 - Obsidian 仍可作为美观浏览和人工复核界面，但目录结构应服务快速检索和复盘，而不是传统 PKM 方法论。
@@ -74,13 +75,14 @@ tags:
 
 ## 目标
 
-1. 推掉 Knowledge 当前 PKM 和 `70-Agent-Memory` 技术目录主导的结构，改成 AI 交互记录与沉淀库。
-2. Codex、Claude 在 Workplace 内完成非纯问答任务后，默认生成可读 session note。
-3. Workplace 外的项目只要配置 `.agent-memory.json`，也能写入同一个 Obsidian vault。
+1. 推掉 Knowledge 当前 PKM 和 `70-Agent-Memory` 技术目录主导的结构，改成本机所有项目共享的 Agent 知识库。
+2. Codex、Claude 在本机任意已接入项目内完成非纯问答任务后，默认生成可读记录。
+3. 项目只要配置 `.agent-memory.json`，都能写入同一个本地 Knowledge vault。
 4. 自动记录失败时必须可见、可诊断、可补偿。
-5. 用户能用一个命令确认当前项目的 Agent Memory 写入目标和健康状态。
+5. 用户能用一个命令确认当前目录会归属哪个项目、写入哪个本地知识库、最近写入是否正常。
 6. 新记录按“报错解决、工具配置、项目变更记录、想法碰撞、学习记录”等人类可理解分类落位。
 7. 旧结构只做兼容和迁移来源，不再作为后续主结构。
+8. 支持全局复用：一个项目里解决的问题、配置出的工具、总结出的手册，可以被其它项目检索和复用。
 
 ## 非目标
 
@@ -92,10 +94,11 @@ tags:
 ## 用户故事
 
 - 作为用户，我希望 Codex 完成一次代码或文档任务后，Knowledge 中自动出现可读记录；如果解决了报错，就进入 `20-报错解决`，如果改了配置，就进入 `30-工具配置`，如果只是证据链，就进入 `99-系统记录/Sessions`。
-- 作为用户，我希望在 Workspace 外的项目里也能通过 `.agent-memory.json` 写入同一个 vault，而不是散落在项目目录里。
+- 作为用户，我希望所有项目的 agent 记录都写入同一个本地 Knowledge vault，而不是散落在各项目目录里。
+- 作为用户，我希望可以按项目过滤，也可以跨项目查看所有报错、工具配置、学习记录和复用手册。
 - 作为用户，我希望如果 hook 没有写入，能看到失败原因，而不是以为 agent 忘了记录。
 - 作为用户，我希望能运行一个检查命令，知道当前目录会归属哪个 project、写入哪个 vault、最近写入时间是什么。
-- 作为未来 agent，我希望能搜索历史任务，快速理解项目状态、失败修复和下一步。
+- 作为未来 agent，我希望能从全局知识库搜索历史任务，快速理解当前项目状态，也能复用其它项目中已经验证过的解决方案。
 
 ## 功能需求
 
@@ -110,8 +113,9 @@ tags:
 1. 分类写入模型
    - 新增面向 AI 交互产物的主分类：`项目状态`、`报错解决`、`工具配置`、`项目变更记录`、`想法碰撞`、`学习记录`、`复用手册`、`协作上下文`。
    - `obs-mem session-end` 必须能根据参数或自动分类规则写入对应分类。
-   - 每条记录应同时保留 `project`、`agent`、`source_session`、`created`、`updated` 等元数据，保证跨分类检索。
+   - 每条记录应同时保留 `project`、`workspace`、`repo`、`agent`、`source_session`、`created`、`updated` 等元数据，保证跨分类、跨项目检索。
    - 暂时无法判断分类的内容进入 `待整理`，而不是随意放入长期分类。
+   - 对多个项目通用的内容，`project` 可标为 `global`，并用 `applies_to` 记录适用范围。
 
 2. Codex 结束前记录协议
    - 在 Codex 适用指令中明确：非纯问答任务进入 final answer 前必须调用 `obs-mem session-end`。
@@ -128,13 +132,15 @@ tags:
    - `obs-mem` 调用失败时记录命令、cwd、project、vault、退出码和精简错误。
    - 日志必须经过敏感信息过滤。
 
-5. 跨项目配置
+5. 全局项目接入
    - `.agent-memory.json` 作为跨项目标准入口：
      ```json
      {"project":"ProjectName","vault":"/Users/dkx/Documents/Workplace/Knowledge"}
      ```
-   - Workplace 内一级子目录没有配置时，可继续按目录名 fallback。
+   - Workplace 内一级子目录没有配置时，可继续按目录名 fallback，但长期项目应补 `.agent-memory.json`。
    - Workplace 外项目必须显式配置 `.agent-memory.json`，否则不自动写入该 vault。
+   - 支持把同一项目在不同路径或 worktree 下归并到同一个 `project`。
+   - 全局知识库记录的是所有项目的 agent 经验；项目目录只提供归属和筛选，不决定顶层分类。
 
 ### P1：健康检查与可维护性
 
@@ -145,7 +151,8 @@ tags:
    - 对常见问题给出明确修复建议。
 
 2. 新增 `obs-mem status`
-   - 只读展示当前项目状态文件路径、最近 session note、最近 raw event。
+   - 默认展示当前项目状态文件路径、最近人工语义笔记、最近 session 证据、最近 raw event。
+   - 支持 `--global` 展示全局最近记录、全局待整理候选、最近报错和高频复用手册。
    - 支持 `--project` 和自动 project 解析。
 
 3. 新增版本信息
@@ -163,6 +170,7 @@ tags:
    - `obs-mem search` 默认只搜索人工语义层目录。
    - 如需搜索历史残留或全 vault，新增显式参数，例如 `--all-vault`。
    - 搜索输出应标明匹配属于项目、报错、工具、变更、想法、学习、手册、上下文还是待整理。
+   - 支持 `--project <name>` 按项目过滤，支持 `--global` 搜索跨项目通用知识。
 
 ### P2：提炼与长期知识升级
 
@@ -170,12 +178,19 @@ tags:
 2. 为高价值 issue 自动生成 `20-报错解决` 候选。
 3. 为重复出现的命令、排障流程生成 `70-复用手册` 候选。
 4. 提供 Obsidian 首页索引，显示最近项目状态、最近解决问题、最近工具配置、待整理候选和高频手册。
+5. 自动发现跨项目重复问题：同类错误在多个项目出现时，提示提升为全局复用手册。
 
 ## 信息架构迁移策略
 
 ### 目标结构
 
 新定位下，Knowledge 的主结构应分为“人工语义层”和“系统后台层”。人工语义层是用户日常浏览入口，按未来检索心智分类；系统后台层保存 Raw、Sessions、Distilled、诊断日志等证据链和机器数据。
+
+项目不作为顶层目录。所有分类默认是全局分类，每条笔记通过 frontmatter 标注 `project`、`workspace`、`repo`、`applies_to`。这样可以同时支持：
+
+- 按分类全局浏览：例如查看所有项目中的报错解决。
+- 按项目过滤：例如只看 ProjectAlpha 相关记录。
+- 跨项目复用：例如把某个项目中验证过的 hook 配置沉淀为全局手册。
 
 目录名优先中文、短句、可直接理解；数字前缀只用于稳定排序，不表达 PARA 或 PKM 层级。
 
@@ -202,8 +217,8 @@ Knowledge/
 
 其中：
 
-- `00-总览/` 保存 dashboard、索引、分类说明和项目总览。
-- `10-项目状态/` 保存每个项目的当前状态、路径、运行方式、最近进展和下一步。
+- `00-总览/` 保存全局 dashboard、分类说明、项目索引和跨项目视图。
+- `10-项目状态/` 保存每个项目的当前状态、路径、运行方式、最近进展和下一步；这是项目视图，不是其它分类的父目录。
 - `20-报错解决/` 保存错误、故障、失败命令、根因、修复和验证。
 - `30-工具配置/` 保存 Codex、Claude、hooks、MCP、CLI、环境变量、项目配置等工具接入记录。
 - `40-项目变更记录/` 保存项目层面的变更摘要、状态快照、发布/迁移/重构记录。
@@ -221,10 +236,10 @@ Knowledge/
 
 | 分类 | 适合记录 | 不适合记录 |
 | --- | --- | --- |
-| 项目状态 | 项目路径、当前状态、运行方式、最近进展、下一步 | 单次命令流水 |
-| 报错解决 | 报错、失败命令、复现步骤、根因、修复、验证 | 单纯成功执行的命令流水 |
-| 工具配置 | agent 指令、hook、CLI、MCP、环境、权限、项目配置 | 与工具无关的业务讨论 |
-| 项目变更记录 | 文件变更原因、架构调整、迁移、状态快照、发布记录 | 每个小命令的原始日志 |
+| 项目状态 | 各项目路径、当前状态、运行方式、最近进展、下一步 | 单次命令流水 |
+| 报错解决 | 所有项目中的报错、失败命令、复现步骤、根因、修复、验证 | 单纯成功执行的命令流水 |
+| 工具配置 | 全局或项目级 agent 指令、hook、CLI、MCP、环境、权限、项目配置 | 与工具无关的业务讨论 |
+| 项目变更记录 | 各项目文件变更原因、架构调整、迁移、状态快照、发布记录 | 每个小命令的原始日志 |
 | 想法碰撞 | 需求澄清、方案比较、PRD、设计决策、开放问题 | 已经成为确定操作手册的流程 |
 | 学习记录 | 新概念、新框架、新命令、踩坑经验、解释型总结 | 项目私有状态 |
 | 复用手册 | 可重复使用的流程、检查清单、skill 候选、排障 SOP | 只对单次任务有用的上下文 |
@@ -240,7 +255,7 @@ Knowledge/
 YYYY-MM-DD--简短主题--项目.md
 ```
 
-项目相关内容优先放入项目子目录：
+记录归属通过 frontmatter 表达，默认不按项目建立一级入口。项目很多或单项目记录很密集时，允许在分类下建立项目子目录作为局部视图：
 
 ```text
 40-项目变更记录/<project>/YYYY-MM-DD--主题--项目.md
@@ -252,6 +267,18 @@ YYYY-MM-DD--简短主题--项目.md
 ```text
 30-工具配置/YYYY-MM-DD--codex-memory-hook.md
 70-复用手册/obs-mem-跨项目接入检查清单.md
+```
+
+frontmatter 示例：
+
+```yaml
+project: ProjectAlpha
+workspace: /Users/dkx/Documents/Workplace/ProjectAlpha
+repo: ProjectAlpha
+applies_to:
+  - ProjectAlpha
+  - ProjectBeta
+scope: project | global
 ```
 
 系统后台文件可以保持机器友好命名：
@@ -319,7 +346,7 @@ Raw event -> Session evidence -> Distill candidate -> 人工语义分类笔记
 - `协作上下文模板`
 - `待整理候选模板`
 
-模板必填字段至少包括 `created`、`updated`、`type`、`category`、`project`、`agent`、`source`、`source_session`、`status`、`tags`。通用 PKM 模板不应出现在默认模板入口中。
+模板必填字段至少包括 `created`、`updated`、`type`、`category`、`project`、`workspace`、`repo`、`scope`、`applies_to`、`agent`、`source`、`source_session`、`status`、`tags`。通用 PKM 模板不应出现在默认模板入口中。
 
 ## 数据模型
 
@@ -327,7 +354,7 @@ Raw event -> Session evidence -> Distill candidate -> 人工语义分类笔记
 
 必须包含：
 
-- frontmatter：`created`、`updated`、`type`、`category`、`project`、`agent`、`source`、`source_session`、`status`、`tags`
+- frontmatter：`created`、`updated`、`type`、`category`、`project`、`workspace`、`repo`、`scope`、`applies_to`、`agent`、`source`、`source_session`、`status`、`tags`
 - 结论摘要
 - 背景或触发原因
 - 关键过程
@@ -343,6 +370,8 @@ Raw event -> Session evidence -> Distill candidate -> 人工语义分类笔记
 - `timestamp`
 - `date`
 - `project`
+- `workspace`
+- `repo`
 - `agent`
 - `type`
 - `category`
@@ -359,7 +388,7 @@ Raw event -> Session evidence -> Distill candidate -> 人工语义分类笔记
 
 必须包含：
 
-- frontmatter：`created`、`updated`、`type: agent-session`、`status`、`tags`、`project`、`agent`
+- frontmatter：`created`、`updated`、`type: agent-session`、`status`、`tags`、`project`、`workspace`、`repo`、`agent`
 - 目标
 - 背景
 - 分类摘要
@@ -372,7 +401,7 @@ Raw event -> Session evidence -> Distill candidate -> 人工语义分类笔记
 - Raw events 链接
 - 已提升到哪些人工语义分类
 
-### Project snapshot
+### 项目状态笔记
 
 必须包含：
 
@@ -388,7 +417,8 @@ Raw event -> Session evidence -> Distill candidate -> 人工语义分类笔记
 
 1. 如果内容来自 agent 的任务、命令、文件变更、错误、验证、决策或会话总结，可以写入 Knowledge。
 2. 如果内容是个人摘录、读书笔记、网页剪藏、普通灵感或非 agent 项目资料，默认不写入 Knowledge。
-3. 如果非 agent 内容对 agent 后续行为有直接作用，必须转化为 agent-memory 格式，例如 decision、incident、skill-candidate 或 personal-context。
+3. 如果非 agent 内容对 agent 后续行为有直接作用，必须转化为人工语义分类笔记，例如 `想法碰撞`、`学习记录`、`复用手册` 或 `协作上下文`。
+4. 如果记录只适用于某个项目，标记 `scope: project`；如果可跨项目复用，标记 `scope: global` 并维护 `applies_to`。
 
 ### Codex 非纯问答任务
 
@@ -411,41 +441,47 @@ Raw event -> Session evidence -> Distill candidate -> 人工语义分类笔记
 
 1. 项目根目录创建 `.agent-memory.json`。
 2. Codex/Claude/手动命令从项目目录解析 vault 和 project。
-3. 所有写入进入 `/Users/dkx/Documents/Workplace/Knowledge/70-Agent-Memory/<area>/<project>/`。
+3. 人工可读写入进入 `/Users/dkx/Documents/Workplace/Knowledge/<分类>/`，用 frontmatter 标记项目归属；机器证据链进入 `99-系统记录/`。
 
 ## 验收标准
 
 1. 在 `/Users/dkx/Documents/Workplace` 运行一次 Codex 非纯问答任务后，生成：
-   - `70-Agent-Memory/Sessions/workplace/YYYY-MM-DD-*.md`
-   - 必要时更新 `70-Agent-Memory/Projects/workplace/Status.md`
+   - `99-系统记录/Sessions/workplace/YYYY-MM-DD-*.md`
+   - 至少一条人工语义分类笔记，按内容进入 `20-报错解决`、`30-工具配置`、`40-项目变更记录`、`50-想法碰撞`、`60-学习记录`、`70-复用手册` 或 `90-待整理`
+   - 必要时更新 `10-项目状态/workplace/Status.md`
 
 2. 在 `/Users/dkx/Documents/Workplace/ProjectAlpha` 运行一次任务后，生成：
-   - `70-Agent-Memory/Sessions/projectalpha/YYYY-MM-DD-*.md`
-   - Raw event 中 `project` 为 `ProjectAlpha`
+   - `99-系统记录/Sessions/projectalpha/YYYY-MM-DD-*.md`
+   - 人工语义分类笔记 frontmatter 中 `project` 为 `ProjectAlpha`
+   - Raw event 中 `project` 为 `ProjectAlpha`，并存入 `99-系统记录/Raw/projectalpha/`
 
-3. 在 Workplace 外部新项目配置 `.agent-memory.json` 后，运行：
+3. 在两个不同项目中出现同类报错或同类工具配置时，可以在全局分类下形成一条 `scope: global` 的 `20-报错解决` 或 `70-复用手册` 记录，并用 `applies_to` 标明适用项目。
+
+4. `00-总览` 能按全局视角展示最近记录，也能按项目筛选查看 ProjectAlpha、ProjectBeta、Workplace 等项目的状态和历史。
+
+5. 在 Workplace 外部新项目配置 `.agent-memory.json` 后，运行：
    ```bash
    /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem doctor
    ```
    应显示 vault 为 `/Users/dkx/Documents/Workplace/Knowledge`，project 为配置值。
 
-4. 模拟 Claude hook 失败时，诊断日志中能看到失败事件，且不泄露 token、secret、password、`sk-*`。
+6. 模拟 Claude hook 失败时，诊断日志中能看到失败事件，且不泄露 token、secret、password、`sk-*`。
 
-5. Codex 漏记补偿工具能从最近本地会话生成一条 session note，并能 dry-run 预览。
+7. Codex 漏记补偿工具能从最近本地会话生成一条 session note，并能 dry-run 预览。
 
-6. `python3 /Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py` 通过。
+8. `python3 /Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py` 通过。
 
-7. `python3 -m py_compile` 对 `obs-mem` 和 Claude hook 通过。
+9. `python3 -m py_compile` 对 `obs-mem` 和 Claude hook 通过。
 
-8. `python3 -m json.tool /Users/dkx/Documents/Workplace/.claude/settings.local.json` 通过。
+10. `python3 -m json.tool /Users/dkx/Documents/Workplace/.claude/settings.local.json` 通过。
 
-9. `README.md`、`AGENTS.md`、`Home.md` 不再把 `00-Inbox`、`10-Notes`、`20-Projects`、`30-Sources`、`40-Areas` 作为当前主工作流。
+11. `README.md`、`AGENTS.md`、`Home.md` 不再把 `00-Inbox`、`10-Notes`、`20-Projects`、`30-Sources`、`40-Areas` 作为当前主工作流。
 
-10. `80-Templates` 默认可用模板只包含 agent-memory 模板；PKM 模板已归档、迁出或明确标记为历史。
+12. `95-模板` 默认可用模板只包含新分类模板；PKM 模板已归档、迁出或明确标记为历史。
 
-11. `obs-mem search` 默认搜索范围与 agent-memory 专用 vault 定位一致，不把历史 PKM 内容混入默认结果。
+13. `obs-mem search` 默认搜索人工语义层，不把 `99-系统记录`、历史 PKM 内容混入默认结果；需要时可用显式参数搜索系统记录或全库。
 
-12. 对现有非 agent 顶层目录有一份迁移清单，列明保留、归档、迁出或转写策略。
+14. 对现有非 agent 顶层目录有一份迁移清单，列明保留、归档、迁出或转写策略。
 
 ## 风险与约束
 
@@ -453,17 +489,19 @@ Raw event -> Session evidence -> Distill candidate -> 人工语义分类笔记
 - 如果 agent 忽略 final answer 前记录协议，仍可能漏记；补偿导入是必要兜底。
 - hook 诊断日志不能记录完整 prompt、完整源码或敏感信息。
 - 外部项目若没有 `.agent-memory.json`，不应猜测写入用户 vault，避免误写。
-- 将 Knowledge 从 PKM 改为 agent-memory 专用 vault 会影响既有 Obsidian 入口和模板习惯；迁移前必须先确认历史内容处理策略。
+- 将 Knowledge 从 PKM 改为 AI 交互记录与沉淀库会影响既有 Obsidian 入口和模板习惯；迁移前必须先确认历史内容处理策略。
 - 如果保留历史 PKM 目录但不调整搜索范围，agent 可能把旧个人资料误当成当前行为记忆。
+- 如果过度按项目建目录，知识会重新碎片化；实现时必须让分类是主入口，项目是筛选维度。
 
 ## 后续实现建议
 
-1. 先确认非 agent 历史目录的处理策略：归档、迁出、转写或保留只读。
-2. 更新 `README.md`、`AGENTS.md`、`Home.md`，把 Knowledge 明确改成 Agent Memory 专用 vault。
-3. 收敛 `80-Templates`，只保留 agent-memory 模板作为默认模板。
+1. 先确认最终分类目录和命名：`00-总览`、`10-项目状态`、`20-报错解决`、`30-工具配置`、`40-项目变更记录`、`50-想法碰撞`、`60-学习记录`、`70-复用手册`、`80-协作上下文`、`90-待整理`、`95-模板`、`99-系统记录`。
+2. 更新 `README.md`、`AGENTS.md`、`Home.md`，把 Knowledge 明确改成 AI 交互记录与沉淀库。
+3. 收敛 `80-Templates`，只保留新分类模板作为默认模板。
 4. 实现 `obs-mem doctor/status/--version`，让问题可诊断。
-5. 调整 `obs-mem search` 默认范围为 `70-Agent-Memory`，必要时提供 `--all-vault`。
+5. 调整 `obs-mem search` 默认范围为人工语义层，必要时提供 `--system` 和 `--all-vault`。
 6. 增强 Claude hook 日志，消除静默失败。
 7. 更新 Codex 指令，把 session-end 作为 final answer 前的硬性步骤。
 8. 调研并实现 Codex 漏记补偿导入。
-9. 最后补齐跨项目文档和端到端测试。
+9. 补齐全局索引、项目筛选视图和跨项目复用手册生成逻辑。
+10. 最后补齐跨项目文档和端到端测试。

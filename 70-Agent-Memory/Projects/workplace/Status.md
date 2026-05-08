@@ -19,11 +19,11 @@ project: Workplace
 
 ## 当前状态
 
-Agent Memory PRD 已补充 Knowledge 新定位：该 vault 将从个人 PKM 转为 Agent Memory 专用模块；现有 README/AGENTS/Home/模板/搜索范围仍需后续按 PRD 收敛。
+PRD 已更新为本地统一 Agent 知识库定位：服务本机所有项目，分类是主入口，project/workspace/repo/scope/applies_to 是元数据和筛选维度，支持跨项目复用。
 
 ## 运行和验证
 
-- `rg -n 新产品定位 信息架构迁移策略 Knowledge 内容写入判定 70-Agent-Memory/PRD.md`
+- `rg -n '本地 Agent 知识库|本机所有项目|全局|跨项目|项目不是顶层|scope: global|applies_to' 70-Agent-Memory/PRD.md`
 
 ## 已知问题
 
@@ -31,7 +31,7 @@ Agent Memory PRD 已补充 Knowledge 新定位：该 vault 将从个人 PKM 转�
 
 ## 下一步行动
 
-- [ ] 先确认非 agent 历史目录处理策略，然后更新 README、AGENTS、Home、80-Templates，并调整 obs-mem search 默认范围。
+- [ ] 按 PRD 实施全局索引、项目筛选视图、新分类模板、obs-mem 分类写入和 search --project/--global。
 
 ## 近期日志
 

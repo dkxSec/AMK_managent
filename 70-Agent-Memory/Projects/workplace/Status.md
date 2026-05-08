@@ -19,11 +19,11 @@ project: Workplace
 
 ## 当前状态
 
-PRD 已更新为本地统一 Agent 知识库定位：服务本机所有项目，分类是主入口，project/workspace/repo/scope/applies_to 是元数据和筛选维度，支持跨项目复用。
+已新增 70-Agent-Memory/design-document.md，作为后续新线程实现本地 Agent 知识库的开发设计文档。
 
 ## 运行和验证
 
-- `rg -n '本地 Agent 知识库|本机所有项目|全局|跨项目|项目不是顶层|scope: global|applies_to' 70-Agent-Memory/PRD.md`
+- `rg -n 'obs-mem|99-系统记录|doctor|status|codex-import|验收|迁移' 70-Agent-Memory/design-document.md`
 
 ## 已知问题
 
@@ -31,7 +31,7 @@ PRD 已更新为本地统一 Agent 知识库定位：服务本机所有项目，
 
 ## 下一步行动
 
-- [ ] 按 PRD 实施全局索引、项目筛选视图、新分类模板、obs-mem 分类写入和 search --project/--global。
+- [ ] 新线程可按 design-document.md 的推荐实施顺序，从新目录/README/AGENTS/Home/模板开始，再改 obs-mem 写入路径、search、doctor/status、Claude hook 日志和 codex-import。
 
 ## 近期日志
 

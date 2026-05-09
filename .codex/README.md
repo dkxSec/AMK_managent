@@ -2,8 +2,7 @@
 
 ## obs-mem
 
-`obs-mem` writes agent memory events, session notes, project snapshots, and
-search/distillation results into this Obsidian vault.
+`obs-mem` writes local Agent memory into this Obsidian vault.
 
 Default vault:
 
@@ -14,23 +13,22 @@ OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge
 Typical calls:
 
 ```bash
+OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem doctor
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem event --type command --cmd "pnpm test" --status failed --note "缺少依赖"
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem session-end --goal "实现自动记忆脚本" --summary "补齐 event/session-end/snapshot/search"
-OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem snapshot --state "obs-mem 已可记录事件和生成快照" --next "接入 AGENTS.md 和 Claude hooks"
-OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem distill --date 2026-05-08 --min-sessions 3
+OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem snapshot --state "obs-mem 已切换到新信息架构" --next "复核迁移清单"
+OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem distill --date 2026-05-09 --min-sessions 3
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem search "obs-mem"
 ```
 
-From outside the vault, use the absolute script path and keep `OBS_MEM_VAULT`
-set:
+From outside the vault, use the absolute script path and keep `OBS_MEM_VAULT` set:
 
 ```bash
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge \
-/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem search "obs-mem"
+/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem status
 ```
 
-The `--vault` option is also supported, but it is a global option and must
-come before the subcommand:
+The `--vault` option is a global option and must come before the subcommand:
 
 ```bash
 /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem \
@@ -45,12 +43,12 @@ Environment:
 - `OBS_MEM_AGENT`: agent name written into events and session notes. Defaults to `codex`.
 - `OBS_MEM_NOW`: deterministic timestamp override for tests.
 
-Notes:
+Paths:
 
-- Project config is read from the nearest `.agent-memory.json`, for example `{"project":"ProjectName","vault":"/Users/dkx/Documents/Workplace/Knowledge"}`.
-- Unconfigured first-level child directories under `/Users/dkx/Documents/Workplace` fall back to the directory name instead of `Workplace`.
-- Raw events are appended to `70-Agent-Memory/Raw/<project>/YYYY-MM-DD.jsonl`.
-- Session notes are written to `70-Agent-Memory/Sessions/<project>/YYYY-MM-DD-<slug>.md`.
-- Project snapshots overwrite `70-Agent-Memory/Projects/<project>/Status.md`.
-- Distillation candidate reports are written to `70-Agent-Memory/Distilled/<project>/YYYY-MM-DD-candidates.md`.
-- Sensitive values matching common `api_key`, `token`, `secret`, `password`, or `sk-*` patterns are redacted before writing.
+- Raw events: `99-系统记录/Raw/<project>/YYYY-MM-DD.jsonl`.
+- Session notes: `99-系统记录/Sessions/<project>/YYYY-MM-DD-<slug>.md`.
+- Project snapshots: `10-项目状态/<project>/Status.md`.
+- Distillation candidates: `90-待整理/Distill-Candidates/<project>/YYYY-MM-DD-candidates.md`.
+- Semantic notes: generated under the human category directories.
+
+`70-Agent-Memory` remains readable for compatibility, but new writes use the current structure.

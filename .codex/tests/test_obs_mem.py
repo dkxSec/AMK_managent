@@ -60,10 +60,12 @@ class ObsMemCliTest(unittest.TestCase):
             )
 
             self.assertEqual(result.returncode, 0, result.stderr)
-            raw_log = vault / "70-Agent-Memory" / "Raw" / "workplace" / "2026-05-08.jsonl"
+            raw_log = vault / "99-系统记录" / "Raw" / "workplace" / "2026-05-08.jsonl"
             self.assertTrue(raw_log.exists())
             event = json.loads(raw_log.read_text().strip())
             self.assertEqual(event["project"], "Workplace")
+            self.assertEqual(event["workspace"], str(REPO_ROOT.parent))
+            self.assertEqual(event["repo"], "Knowledge")
             self.assertEqual(event["type"], "command")
             self.assertEqual(event["category"], "verification")
             self.assertEqual(event["status"], "failed")
@@ -117,10 +119,11 @@ class ObsMemCliTest(unittest.TestCase):
             )
 
             self.assertEqual(result.returncode, 0, result.stderr)
-            note = vault / "70-Agent-Memory" / "Sessions" / "workplace" / "2026-05-08-agent-memory-script.md"
+            note = vault / "99-系统记录" / "Sessions" / "workplace" / "2026-05-08-agent-memory-script.md"
             self.assertTrue(note.exists())
             content = note.read_text()
             self.assertIn("type: agent-session", content)
+            self.assertIn(f"workspace: {REPO_ROOT.parent}", content)
             self.assertIn("实现 agent memory 记录脚本", content)
             self.assertIn("## 分类摘要", content)
             self.assertIn("- file: 1", content)
@@ -128,6 +131,11 @@ class ObsMemCliTest(unittest.TestCase):
             self.assertIn("pnpm test", content)
             self.assertIn("src/app.ts", content)
             self.assertIn("缺少依赖", content)
+            semantic_note = vault / "20-报错解决" / "workplace" / "2026-05-08--agent-memory-script--workplace.md"
+            self.assertTrue(semantic_note.exists())
+            semantic_content = semantic_note.read_text(encoding="utf-8")
+            self.assertIn("category: 报错解决", semantic_content)
+            self.assertIn("source_session: 99-系统记录/Sessions/workplace/2026-05-08-agent-memory-script.md", semantic_content)
 
     def test_snapshot_updates_project_status_and_search_finds_it(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -147,19 +155,19 @@ class ObsMemCliTest(unittest.TestCase):
             )
             self.assertEqual(snapshot.returncode, 0, snapshot.stderr)
 
-            status_note = vault / "70-Agent-Memory" / "Projects" / "workplace" / "Status.md"
+            status_note = vault / "10-项目状态" / "workplace" / "Status.md"
             self.assertTrue(status_note.exists())
             self.assertIn("第二步 obs-mem 脚本开发中", status_note.read_text())
 
             search = self.run_obs_mem(vault, "search", "obs-mem")
             self.assertEqual(search.returncode, 0, search.stderr)
-            self.assertIn("Projects/workplace/Status.md", search.stdout)
+            self.assertIn("10-项目状态/workplace/Status.md", search.stdout)
             self.assertIn("obs-mem", search.stdout)
 
     def test_distill_writes_candidates_without_promoting_them(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             vault = Path(tmp)
-            sessions = vault / "70-Agent-Memory" / "Sessions"
+            sessions = vault / "99-系统记录" / "Sessions" / "workplace"
             sessions.mkdir(parents=True)
             (sessions / "2026-05-08-debug-agent-memory.md").write_text(
                 """---
@@ -192,7 +200,7 @@ python3 .codex/tests/test_obs_mem.py: OK
 """,
                 encoding="utf-8",
             )
-            raw_dir = vault / "70-Agent-Memory" / "Raw" / "workplace"
+            raw_dir = vault / "99-系统记录" / "Raw" / "workplace"
             raw_dir.mkdir(parents=True)
             raw_dir.joinpath("2026-05-08.jsonl").write_text(
                 "\n".join(
@@ -254,7 +262,7 @@ python3 .codex/tests/test_obs_mem.py: OK
             )
 
             self.assertEqual(result.returncode, 0, result.stderr)
-            note = vault / "70-Agent-Memory" / "Distilled" / "workplace" / "2026-05-08-candidates.md"
+            note = vault / "90-待整理" / "Distill-Candidates" / "workplace" / "2026-05-08-candidates.md"
             self.assertTrue(note.exists())
             content = note.read_text(encoding="utf-8")
             self.assertIn("type: agent-distillation", content)
@@ -266,7 +274,7 @@ python3 .codex/tests/test_obs_mem.py: OK
             self.assertIn("未设置 OBS_MEM_VAULT", content)
             self.assertIn("## Runbook Candidates", content)
             self.assertIn("python3 .codex/tests/test_obs_mem.py", content)
-            self.assertFalse((vault / "70-Agent-Memory" / "Skills" / "非纯问答任务结束时默认写 session-end 和 snapshot.md").exists())
+            self.assertFalse((vault / "70-复用手册" / "非纯问答任务结束时默认写 session-end 和 snapshot.md").exists())
 
     def test_project_resolution_from_env_and_config_writes_project_directories(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -289,7 +297,7 @@ python3 .codex/tests/test_obs_mem.py: OK
                 set_vault=False,
             )
             self.assertEqual(config_result.returncode, 0, config_result.stderr)
-            config_raw = vault / "70-Agent-Memory" / "Raw" / "alpha-project" / "2026-05-08.jsonl"
+            config_raw = vault / "99-系统记录" / "Raw" / "alpha-project" / "2026-05-08.jsonl"
             self.assertTrue(config_raw.exists())
             config_event = json.loads(config_raw.read_text().strip())
             self.assertEqual(config_event["project"], "Alpha Project")
@@ -305,7 +313,7 @@ python3 .codex/tests/test_obs_mem.py: OK
                 env_extra={"OBS_MEM_PROJECT": "Beta Project"},
             )
             self.assertEqual(env_result.returncode, 0, env_result.stderr)
-            env_raw = vault / "70-Agent-Memory" / "Raw" / "beta-project" / "2026-05-08.jsonl"
+            env_raw = vault / "99-系统记录" / "Raw" / "beta-project" / "2026-05-08.jsonl"
             self.assertTrue(env_raw.exists())
             env_event = json.loads(env_raw.read_text().strip())
             self.assertEqual(env_event["project"], "Beta Project")
@@ -341,7 +349,7 @@ python3 .codex/tests/test_obs_mem.py: OK
             result = self.run_obs_mem(vault, "distill", "--project", "Workplace", "--date", "2026-05-08")
 
             self.assertEqual(result.returncode, 0, result.stderr)
-            content = (vault / "70-Agent-Memory" / "Distilled" / "workplace" / "2026-05-08-candidates.md").read_text(
+            content = (vault / "90-待整理" / "Distill-Candidates" / "workplace" / "2026-05-08-candidates.md").read_text(
                 encoding="utf-8"
             )
             self.assertIn("legacy test command", content)
@@ -368,15 +376,15 @@ python3 .codex/tests/test_obs_mem.py: OK
                 json.dumps({"project": "Search Project", "vault": str(vault)}),
                 encoding="utf-8",
             )
-            note = vault / "70-Agent-Memory" / "Projects" / "search-project" / "Status.md"
+            note = vault / "10-项目状态" / "search-project" / "Status.md"
             note.parent.mkdir(parents=True)
             note.write_text("needle from configured vault\n", encoding="utf-8")
 
             result = self.run_obs_mem(vault, "search", "needle", cwd=project_dir, set_vault=False)
 
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("70-Agent-Memory/Projects/search-project/Status.md", result.stdout)
-            self.assertNotIn("vault/70-Agent-Memory", result.stdout)
+            self.assertIn("10-项目状态/search-project/Status.md", result.stdout)
+            self.assertNotIn("vault/10-项目状态", result.stdout)
 
     def test_unconfigured_workspace_child_uses_directory_name_instead_of_workspace_project(self) -> None:
         with tempfile.TemporaryDirectory(dir=REPO_ROOT.parent) as project_tmp, tempfile.TemporaryDirectory() as vault_tmp:
@@ -395,11 +403,74 @@ python3 .codex/tests/test_obs_mem.py: OK
 
             self.assertEqual(result.returncode, 0, result.stderr)
             expected_slug = project_dir.name.lower()
-            raw_log = vault / "70-Agent-Memory" / "Raw" / expected_slug / "2026-05-08.jsonl"
+            raw_log = vault / "99-系统记录" / "Raw" / expected_slug / "2026-05-08.jsonl"
             self.assertTrue(raw_log.exists())
             event = json.loads(raw_log.read_text(encoding="utf-8").strip())
             self.assertEqual(event["project"], project_dir.name)
             self.assertNotEqual(event["project"], "Workplace")
+
+    def test_search_defaults_to_semantic_layer_and_can_include_system_layer(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            semantic = vault / "30-工具配置" / "workplace" / "2026-05-08--tooling--workplace.md"
+            semantic.parent.mkdir(parents=True)
+            semantic.write_text(
+                "---\nproject: Workplace\nscope: project\n---\nneedle semantic\n",
+                encoding="utf-8",
+            )
+            system = vault / "99-系统记录" / "Sessions" / "workplace" / "2026-05-08-system.md"
+            system.parent.mkdir(parents=True)
+            system.write_text("needle system\n", encoding="utf-8")
+            legacy = vault / "70-Agent-Memory" / "Sessions" / "2026-05-08-legacy.md"
+            legacy.parent.mkdir(parents=True)
+            legacy.write_text("needle legacy\n", encoding="utf-8")
+
+            default = self.run_obs_mem(vault, "search", "needle")
+            self.assertEqual(default.returncode, 0, default.stderr)
+            self.assertIn("30-工具配置/workplace/2026-05-08--tooling--workplace.md", default.stdout)
+            self.assertNotIn("99-系统记录", default.stdout)
+            self.assertNotIn("70-Agent-Memory", default.stdout)
+
+            system_result = self.run_obs_mem(vault, "search", "needle", "--system")
+            self.assertEqual(system_result.returncode, 0, system_result.stderr)
+            self.assertIn("99-系统记录/Sessions/workplace/2026-05-08-system.md", system_result.stdout)
+            self.assertIn("70-Agent-Memory/Sessions/2026-05-08-legacy.md", system_result.stdout)
+
+    def test_doctor_status_and_version_report_new_context(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            self.run_obs_mem(vault, "event", "--project", "Workplace", "--type", "note", "--note", "doctor raw")
+            self.run_obs_mem(
+                vault,
+                "snapshot",
+                "--project",
+                "Workplace",
+                "--state",
+                "doctor status state",
+            )
+
+            doctor = self.run_obs_mem(vault, "doctor", "--project", "Workplace")
+            self.assertEqual(doctor.returncode, 0, doctor.stderr)
+            self.assertIn("resolved vault:", doctor.stdout)
+            self.assertIn("resolved project: Workplace", doctor.stdout)
+            self.assertIn("project slug: workplace", doctor.stdout)
+            self.assertIn("99-系统记录/Raw/workplace/2026-05-08.jsonl", doctor.stdout)
+
+            status = self.run_obs_mem(vault, "status", "--project", "Workplace")
+            self.assertEqual(status.returncode, 0, status.stderr)
+            self.assertIn("10-项目状态/workplace/Status.md", status.stdout)
+            self.assertIn("99-系统记录/Raw/workplace/2026-05-08.jsonl", status.stdout)
+
+            version = subprocess.run(
+                [str(OBS_MEM), "--version"],
+                cwd=REPO_ROOT,
+                text=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                check=False,
+            )
+            self.assertEqual(version.returncode, 0, version.stderr)
+            self.assertRegex(version.stdout, r"obs-mem 0\.2\.0")
 
 
 if __name__ == "__main__":

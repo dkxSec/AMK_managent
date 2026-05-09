@@ -15,8 +15,8 @@
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge OBS_MEM_AGENT=codex /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem <command>
 
 非纯问答任务：
-- 重要命令、失败、文件变更、验证和决策，用 obs-mem event 记录。
-- final answer 前调用 obs-mem session-end。
+- Codex Stop hook 会在每轮响应结束时自动写 session-end 和一条 turn-summary Raw event。
+- 重要命令、失败、文件变更、验证和决策，仍应在过程中用 obs-mem event 记录。
 - 项目状态、已知问题或下一步变化时调用 obs-mem snapshot。
 - 如果记录失败，在 final answer 中说明失败命令和原因。
 
@@ -38,6 +38,12 @@ OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge OBS_MEM_AGENT=codex /User
 - obs-mem status --global
 - obs-mem search "<关键词>"
 - obs-mem search "<关键词>" --system
+
+Codex hook 配置：
+- /Users/dkx/.codex/config.toml 中 [features].codex_hooks = true
+- /Users/dkx/.codex/hooks.json 注册 Stop hook
+- /Users/dkx/.codex/hooks/obs_mem_session_end.py 负责写入本 vault
+- hook 日志：99-系统记录/Logs/YYYY-MM-DD-codex-hook.log
 
 不要记录密钥、token、cookie、私钥、客户敏感信息或大段源码。
 ```

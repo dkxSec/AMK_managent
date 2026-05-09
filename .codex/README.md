@@ -4,6 +4,46 @@
 
 `obs-mem` writes local Agent memory into this Obsidian vault.
 
+## Codex Stop Hook
+
+Codex automatic memory is configured outside this vault:
+
+```text
+/Users/dkx/.codex/config.toml
+/Users/dkx/.codex/hooks.json
+/Users/dkx/.codex/hooks/obs_mem_session_end.py
+```
+
+Required settings:
+
+```toml
+[features]
+codex_hooks = true
+```
+
+`hooks.json` registers a `Stop` hook:
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 /Users/dkx/.codex/hooks/obs_mem_session_end.py",
+            "timeoutSec": 30,
+            "statusMessage": "Recording session to Obsidian"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+The hook writes Raw, Session, semantic note and diagnostics into the current Agent knowledge-base structure. Hook diagnostics are stored in `99-系统记录/Logs/YYYY-MM-DD-codex-hook.log`.
+
 Default vault:
 
 ```bash

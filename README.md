@@ -29,6 +29,14 @@ OBS_MEM_AGENT=codex \
 /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem doctor
 ```
 
+Codex 自动记忆通过 Stop hook 触发：
+
+- `/Users/dkx/.codex/config.toml` 开启 `[features].codex_hooks = true`
+- `/Users/dkx/.codex/hooks.json` 注册 Stop hook
+- `/Users/dkx/.codex/hooks/obs_mem_session_end.py` 将 Stop payload 写入本 vault
+
+每轮 Codex 响应结束时，hook 会写 Raw、Session、人工语义笔记和 `99-系统记录/Logs/YYYY-MM-DD-codex-hook.log` 诊断日志。
+
 常用命令：
 
 - `obs-mem event`: 写 Raw 事件到 `99-系统记录/Raw`。

@@ -4,6 +4,7 @@ import fcntl
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -909,6 +910,238 @@ def ensure_project_dirs(vault: Path, project_slug: str, project_name: str, works
     return [project_dir, changes_dir, *created]
 
 
+MIGRATION_SOURCE_DIRS = [
+    "20-报错解决",
+    "30-工具配置",
+    "40-项目变更记录",
+    "50-想法碰撞",
+    "60-学习记录",
+    "70-复用手册",
+    "80-协作上下文",
+]
+
+
+def project_migration_pairs(vault: Path, project_slug: str) -> list[tuple[Path, Path]]:
+    pairs: list[tuple[Path, Path]] = []
+    for directory in MIGRATION_SOURCE_DIRS:
+        source_dir = vault / directory / project_slug
+        if not source_dir.exists():
+            continue
+        for source_path in sorted(source_dir.glob("*.md")):
+            if source_path.name == "README.md":
+                continue
+            target_path = vault / PROJECTS_DIR / project_slug / "changes" / source_path.name
+            pairs.append((source_path, target_path))
+    return pairs
+
+
+def parse_frontmatter(content: str) -> tuple[dict[str, str], str]:
+    lines = content.splitlines()
+    if not lines or lines[0] != "---":
+        return {}, content
+    try:
+        end = lines.index("---", 1)
+    except ValueError:
+        return {}, content
+    metadata: dict[str, str] = {}
+    for line in lines[1:end]:
+        if ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        metadata[key.strip()] = value.strip()
+    return metadata, "\n".join(lines[end + 1:])
+
+
+def markdown_section(content: str, heading: str) -> str:
+    pattern = re.compile(rf"^##\s+{re.escape(heading)}\s*$", re.MULTILINE)
+    match = pattern.search(content)
+    if not match:
+        return ""
+    start = match.end()
+    next_heading = re.search(r"^##\s+", content[start:], re.MULTILINE)
+    end = start + next_heading.start() if next_heading else len(content)
+    return content[start:end].strip()
+
+
+def section_text(content: str, heading: str, fallback: str = "") -> str:
+    section = markdown_section(content, heading)
+    lines = []
+    for line in section.splitlines():
+        cleaned = line.strip()
+        if not cleaned:
+            continue
+        cleaned = re.sub(r"^[-*]\s+", "", cleaned)
+        cleaned = re.sub(r"^\[[ xX]\]\s+", "", cleaned)
+        lines.append(cleaned)
+    return " ".join(lines).strip() or fallback
+
+
+def session_timestamp(metadata: dict[str, str], session_path: Path) -> str:
+    created = metadata.get("created", "").strip()
+    if created:
+        try:
+            parsed = datetime.fromisoformat(created.replace("Z", "+00:00"))
+            return parsed.strftime("%Y-%m-%d %H:%M")
+        except ValueError:
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", created):
+                return f"{created} 00:00"
+    date_match = re.match(r"^(\d{4}-\d{2}-\d{2})", session_path.name)
+    if date_match:
+        return f"{date_match.group(1)} 00:00"
+    return now().strftime("%Y-%m-%d %H:%M")
+
+
+def matching_change_link(
+    session_content: str,
+    migration_map: dict[str, str],
+    project_slug: str,
+) -> str:
+    for old_target, new_target in migration_map.items():
+        old_path = f"{old_target}.md"
+        new_name = Path(new_target).name
+        if old_target in session_content or old_path in session_content or new_name in session_content:
+            return f"[[{new_target}]]"
+    return f"[[{PROJECTS_DIR}/{project_slug}/changes]]"
+
+
+def update_wiki_links(vault: Path, migration_map: dict[str, str], dry_run: bool) -> list[Path]:
+    changed: list[Path] = []
+    if not migration_map:
+        return changed
+    replacements = [(old, new) for old, new in sorted(migration_map.items(), key=lambda item: len(item[0]), reverse=True)]
+    for note_path in sorted(vault.rglob("*.md")):
+        try:
+            content = note_path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        updated = content
+        for old, new in replacements:
+            pattern = re.compile(rf"\[\[{re.escape(old)}(\|[^\]]+)?\]\]")
+            updated = pattern.sub(lambda match: f"[[{new}{match.group(1) or ''}]]", updated)
+        if updated == content:
+            continue
+        changed.append(note_path)
+        if not dry_run:
+            note_path.write_text(updated, encoding="utf-8")
+    return changed
+
+
+def backfill_progress_from_sessions(
+    vault: Path,
+    project_slug: str,
+    project_name: str,
+    migration_map: dict[str, str],
+    dry_run: bool,
+) -> list[Path]:
+    sessions_dir = vault / "99-系统记录" / "Sessions" / project_slug
+    if not sessions_dir.exists():
+        return []
+    if not dry_run:
+        ensure_project_dirs(vault, project_slug, project_name)
+    progress_path = vault / PROJECTS_DIR / project_slug / "progress.md"
+    existing = progress_path.read_text(encoding="utf-8") if progress_path.exists() else ""
+    session_entries: list[tuple[str, Path, str, str, str, str, list[str], str]] = []
+    for session_path in sorted(sessions_dir.glob("*.md")):
+        content = session_path.read_text(encoding="utf-8")
+        metadata, body = parse_frontmatter(content)
+        session_relative = session_path.relative_to(vault).as_posix()
+        session_link = f"[[{wiki_link_target(session_relative)}]]"
+        if session_link in existing:
+            continue
+        timestamp = session_timestamp(metadata, session_path)
+        title = section_text(body, "目标", session_path.stem)
+        summary = section_text(body, "改动摘要", "历史 session 迁移回填。")
+        files_section = markdown_section(body, "文件变更")
+        files = [
+            re.sub(r"^[-*]\s+", "", line.strip())
+            for line in files_section.splitlines()
+            if line.strip() and line.strip() not in {"无", "- none"}
+        ]
+        agent = metadata.get("agent") or "unknown"
+        change_link = matching_change_link(content, migration_map, project_slug)
+        session_entries.append((timestamp, session_path, title, summary, agent, change_link, files, session_link))
+    session_entries.sort(key=lambda item: item[0])
+    if dry_run:
+        return [entry[1] for entry in session_entries]
+    for timestamp, _session_path, title, summary, agent, change_link, files, session_link in session_entries:
+        append_progress_entry(
+            vault,
+            project_slug,
+            timestamp,
+            title,
+            summary,
+            files,
+            change_link,
+            session_link,
+            agent,
+            "history",
+        )
+    return [entry[1] for entry in session_entries]
+
+
+def cmd_migrate_project(args: argparse.Namespace) -> int:
+    context = resolve_context(args)
+    project_name = args.name
+    project_slug = safe_slug(project_name)
+    pairs = project_migration_pairs(context.vault, project_slug)
+    if not args.dry_run:
+        ensure_project_dirs(context.vault, project_slug, project_name, context.workspace)
+    migration_map = {
+        wiki_link_target(source.relative_to(context.vault)): wiki_link_target(target.relative_to(context.vault))
+        for source, target in pairs
+    }
+
+    for source, target in pairs:
+        print(f"{source.relative_to(context.vault)} -> {target.relative_to(context.vault)}")
+
+    if args.dry_run:
+        if not args.skip_links:
+            changed_links = update_wiki_links(context.vault, migration_map, dry_run=True)
+            for path in changed_links:
+                print(f"would update links: {path.relative_to(context.vault)}")
+        sessions = backfill_progress_from_sessions(
+            context.vault,
+            project_slug,
+            project_name,
+            migration_map,
+            dry_run=True,
+        )
+        for path in sessions:
+            print(f"would backfill progress: {path.relative_to(context.vault)}")
+        print(f"dry-run: {len(pairs)} files")
+        return 0
+
+    migrated = 0
+    skipped = 0
+    for source, target in pairs:
+        target = ensure_inside_vault(context.vault, target)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists():
+            skipped += 1
+            print(f"skip existing: {target.relative_to(context.vault)}")
+            continue
+        shutil.copy2(source, target)
+        migrated += 1
+        print(f"copied: {target.relative_to(context.vault)}")
+    changed_links: list[Path] = []
+    if not args.skip_links:
+        changed_links = update_wiki_links(context.vault, migration_map, dry_run=False)
+        for path in changed_links:
+            print(f"updated links: {path.relative_to(context.vault)}")
+    sessions = backfill_progress_from_sessions(
+        context.vault,
+        project_slug,
+        project_name,
+        migration_map,
+        dry_run=False,
+    )
+    print(f"migrated: {migrated} files")
+    print(f"skipped: {skipped} files")
+    print(f"updated links: {len(changed_links)} files")
+    print(f"backfilled progress: {len(sessions)} sessions")
+    return 0
+
+
 def cmd_init_project(args: argparse.Namespace) -> int:
     context = resolve_context(args)
     project_name = args.name
@@ -1586,6 +1819,12 @@ def build_parser() -> argparse.ArgumentParser:
     status.add_argument("--project")
     status.add_argument("--global", dest="global_view", action="store_true")
     status.set_defaults(func=cmd_status)
+
+    migrate_project = subparsers.add_parser("migrate-project", help="Migrate legacy project notes into projects/<project>/changes.")
+    migrate_project.add_argument("name", help="Project name.")
+    migrate_project.add_argument("--dry-run", action="store_true", help="List planned migration without copying or rewriting notes.")
+    migrate_project.add_argument("--skip-links", action="store_true", help="Do not update legacy wiki-links.")
+    migrate_project.set_defaults(func=cmd_migrate_project)
 
     codex_import = subparsers.add_parser("codex-import", help="Import a Codex archived session into agent memory.")
     codex_import.add_argument("--project")

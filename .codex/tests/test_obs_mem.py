@@ -932,6 +932,92 @@ project: Workplace
         self.assertEqual(len(session_commands), 1)
         self.assertIn("--capture-diff", session_commands[0])
 
+    def test_migrate_project_dry_run_lists_legacy_project_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            legacy_note = vault / "20-报错解决" / "workplace" / "2026-05-08--fix--workplace.md"
+            legacy_note.parent.mkdir(parents=True)
+            legacy_note.write_text("legacy fix\n", encoding="utf-8")
+            readme = legacy_note.parent / "README.md"
+            readme.write_text("ignore me\n", encoding="utf-8")
+
+            result = self.run_obs_mem(vault, "migrate-project", "Workplace", "--dry-run")
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(
+                "20-报错解决/workplace/2026-05-08--fix--workplace.md -> "
+                "projects/workplace/changes/2026-05-08--fix--workplace.md",
+                result.stdout,
+            )
+            self.assertNotIn("README.md", result.stdout)
+            self.assertFalse((vault / "projects" / "workplace" / "changes" / legacy_note.name).exists())
+
+    def test_migrate_project_full_copies_files_updates_links_and_backfills_progress(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            legacy_note = vault / "30-工具配置" / "alpha-project" / "2026-05-08--tooling--alpha-project.md"
+            legacy_note.parent.mkdir(parents=True)
+            legacy_note.write_text(
+                "---\nproject: Alpha Project\n---\n# Legacy tooling\n",
+                encoding="utf-8",
+            )
+            linked_note = vault / "80-协作上下文" / "alpha-project" / "links.md"
+            linked_note.parent.mkdir(parents=True)
+            linked_note.write_text(
+                "[[30-工具配置/alpha-project/2026-05-08--tooling--alpha-project]]\n",
+                encoding="utf-8",
+            )
+            session = vault / "99-系统记录" / "Sessions" / "alpha-project" / "2026-05-08-alpha-session.md"
+            session.parent.mkdir(parents=True)
+            session.write_text(
+                """---
+created: 2026-05-08
+project: Alpha Project
+agent: codex
+---
+
+# Alpha Session
+
+## 目标
+
+迁移旧记录
+
+## 改动摘要
+
+- 搬迁工具配置记录。
+
+## 文件变更
+
+- 30-工具配置/alpha-project/2026-05-08--tooling--alpha-project.md
+""",
+                encoding="utf-8",
+            )
+
+            result = self.run_obs_mem(vault, "migrate-project", "Alpha Project")
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            migrated = vault / "projects" / "alpha-project" / "changes" / legacy_note.name
+            self.assertTrue(migrated.exists())
+            self.assertEqual(migrated.read_text(encoding="utf-8"), legacy_note.read_text(encoding="utf-8"))
+            self.assertIn(
+                "[[projects/alpha-project/changes/2026-05-08--tooling--alpha-project]]",
+                linked_note.read_text(encoding="utf-8"),
+            )
+            progress = vault / "projects" / "alpha-project" / "progress.md"
+            self.assertTrue(progress.exists())
+            progress_content = progress.read_text(encoding="utf-8")
+            self.assertIn("## 2026-05-08 00:00 — 迁移旧记录", progress_content)
+            self.assertIn("- **变更**: 搬迁工具配置记录。", progress_content)
+            self.assertIn(
+                "- **详情**: [[projects/alpha-project/changes/2026-05-08--tooling--alpha-project]]",
+                progress_content,
+            )
+            self.assertIn(
+                "- **Session**: [[99-系统记录/Sessions/alpha-project/2026-05-08-alpha-session]]",
+                progress_content,
+            )
+            self.assertIn("migrated: 2 files", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

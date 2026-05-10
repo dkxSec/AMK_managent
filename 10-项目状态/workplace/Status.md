@@ -8,7 +8,7 @@ tags:
   - project-status
 project: Workplace
 workspace: /Users/dkx/Documents/Workplace
-repo: Workplace
+repo: Knowledge
 ---
 
 # Workplace Status
@@ -21,7 +21,7 @@ repo: Workplace
 
 ## 当前状态
 
-Agent Knowledge Base v0.3 Phase 1 T-1.1 到 T-1.8 已完成：projects/ 与 library/ 骨架和 6 个模板文件已创建并通过字段/章节验收。
+Agent Knowledge Base v0.3 Phase 1 integration verification passed; ready for Phase 1 commit.
 
 ## 运行和验证
 
@@ -33,7 +33,7 @@ Agent Knowledge Base v0.3 Phase 1 T-1.1 到 T-1.8 已完成：projects/ 与 libr
 
 ## 下一步行动
 
-- [ ] 继续 Phase 1 T-1.9：obs-mem CLI 版本号升级到 0.3.0，并推进 init-project 相关实现。
+- [ ] After committing Phase 1, continue Phase 2 write-path migration.
 
 ## 近期日志
 

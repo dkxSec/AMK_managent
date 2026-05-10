@@ -6,7 +6,7 @@
 /Users/dkx/Documents/Workplace/Knowledge
 ```
 
-它保存 Codex、Claude 和其它 AI agent 协作产生的记录、结论、配置、错误修复、项目变化、想法碰撞、学习沉淀和复用手册。它不再以个人 PKM 的 Inbox、Notes、Projects、Sources、Areas 作为当前工作流；项目只是元数据和筛选维度，主入口按“以后怎么找”分类。
+它保存 Codex、Claude 和其它 AI agent 协作产生的记录、结论、配置、错误修复、项目变化、想法碰撞、学习沉淀和复用手册。v0.3 起采用“项目优先 + 跨项目经验库 + 系统证据层”的三层模型：项目当前状态先落在 `projects/`，可复用经验沉淀到 `library/`，Raw 和 Session 保留在 `99-系统记录/`。
 
 新线程接管本项目时，优先阅读本文件，然后运行：
 
@@ -22,29 +22,32 @@ OBS_MEM_AGENT=codex \
 
 ## 当前状态
 
-- `obs-mem 0.2.0` 已切换到新信息架构。
+- `obs-mem 0.3.0` 已切换到 project-first 信息架构。
 - 新 Raw 写入 `99-系统记录/Raw/<project>/YYYY-MM-DD.jsonl`。
 - 新 Session 写入 `99-系统记录/Sessions/<project>/YYYY-MM-DD-<slug>.md`。
-- `session-end` 会同步生成一条人工语义分类笔记。
-- `snapshot` 写入 `10-项目状态/<project>/Status.md`。
-- `search` 默认只搜人工语义层；系统记录需显式 `--system` 或 `--all-vault`。
-- 旧 `70-Agent-Memory` 只作为历史兼容读取和迁移来源，不再作为新记录主入口。
+- `session-end` 会生成 `projects/<project>/changes/` 变更记录，并追加 `projects/<project>/progress.md`。
+- `snapshot` 写入 `projects/<project>/status.md`。
+- `distill` 可输出跨项目候选经验到 `library/`。
+- `search` 默认包含 `projects/`、`library/` 和过渡期编号语义目录；系统记录需显式 `--system` 或 `--all-vault`。
+- 旧编号目录和 `70-Agent-Memory` 只作为过渡兼容、全局笔记或迁移来源，不再作为项目级新记录主入口。
 - Codex Stop hook 和 Claude hooks 都已接入本 vault。
 
 ## 目录结构
 
 | 路径 | 作用 |
 | --- | --- |
+| `projects` | 项目优先层；每个项目包含 `status.md`、`progress.md`、`rules.md`、`changes/` |
+| `library` | 跨项目经验库；沉淀 errors、patterns、playbooks、tooling、decisions |
 | `00-总览` | dashboard、分类说明、项目索引、跨项目视图 |
-| `10-项目状态` | 每个项目的当前状态、路径、运行方式、最近进展、下一步 |
-| `20-报错解决` | 报错、失败命令、复现、根因、修复、验证 |
-| `30-工具配置` | Codex、Claude、hooks、MCP、CLI、环境变量和项目配置 |
-| `40-项目变更记录` | 文件变更原因、架构调整、迁移、发布、重要状态变化 |
-| `50-想法碰撞` | 需求澄清、方案讨论、PRD、设计取舍和开放问题 |
-| `60-学习记录` | AI 协作中学到的概念、命令、模式和库用法 |
-| `70-复用手册` | 可重复执行的 SOP、检查清单、排障手册和 skill 候选 |
-| `80-协作上下文` | 经确认的用户偏好、项目约定、长期背景和 agent 行为规则 |
-| `90-待整理` | 暂不确定分类的候选、distill 结果和待人工复核内容 |
+| `10-项目状态` | 过渡期旧项目快照和全局项目状态笔记 |
+| `20-报错解决` | 过渡期 / 全局报错、失败命令、复现、根因、修复、验证 |
+| `30-工具配置` | 过渡期 / 全局 Codex、Claude、hooks、MCP、CLI、环境变量和项目配置 |
+| `40-项目变更记录` | 过渡期 / 全局文件变更、架构调整、迁移、发布、重要状态变化 |
+| `50-想法碰撞` | 过渡期 / 全局需求澄清、方案讨论、PRD、设计取舍和开放问题 |
+| `60-学习记录` | 过渡期 / 全局 AI 协作中学到的概念、命令、模式和库用法 |
+| `70-复用手册` | 过渡期 / 全局 SOP、检查清单、排障手册和 skill 候选 |
+| `80-协作上下文` | 过渡期 / 全局经确认的用户偏好、项目约定、长期背景和 agent 行为规则 |
+| `90-待整理` | 过渡期 / 全局暂不确定分类的候选、distill 结果和待人工复核内容 |
 | `95-模板` | 新分类模板 |
 | `99-系统记录` | Raw、Sessions、Logs、迁移索引和历史兼容数据 |
 | `70-Agent-Memory` | 历史实现目录，只读兼容和迁移来源 |
@@ -84,6 +87,7 @@ OBS_MEM_AGENT=codex \
 
 ```bash
 obs-mem doctor
+obs-mem init-project <ProjectName>
 obs-mem status
 obs-mem status --global
 obs-mem search "<关键词>"
@@ -93,15 +97,18 @@ obs-mem event --type command --category verification --cmd "<command>" --status 
 obs-mem session-end --goal "<goal>" --summary "<summary>" --verification "<checks>"
 obs-mem snapshot --state "<state>" --next "<next action>"
 obs-mem distill --date YYYY-MM-DD --min-sessions 3
+obs-mem migrate-project <ProjectName> --dry-run
 obs-mem codex-import --dry-run --latest
 ```
 
 写入行为：
 
 - `event`: 追加 Raw JSONL 到 `99-系统记录/Raw/<project>/YYYY-MM-DD.jsonl`。
-- `session-end`: 写完整 Session note 到 `99-系统记录/Sessions/<project>/`，并按分类规则生成一条人工语义笔记。
-- `snapshot`: 覆盖更新 `10-项目状态/<project>/Status.md`。
-- `distill`: 生成候选报告到 `90-待整理/Distill-Candidates/<project>/`。
+- `init-project`: 初始化 `projects/<project>/status.md`、`progress.md`、`rules.md` 和 `changes/`。
+- `session-end`: 写完整 Session note 到 `99-系统记录/Sessions/<project>/`，生成 `projects/<project>/changes/` 变更记录，并在 `progress.md` 追加索引条目；需要旧编号语义笔记时显式加 `--legacy-semantic`。
+- `snapshot`: 覆盖更新 `projects/<project>/status.md`。
+- `distill`: 生成候选报告到 `90-待整理/Distill-Candidates/<project>/`，并输出候选经验条目到 `library/`。
+- `migrate-project`: 将旧编号目录下的项目记录迁移到 `projects/<project>/changes/`，建议先用 `--dry-run`。
 - `codex-import`: 从 Codex 本地会话做漏记补偿；先用 `--dry-run`。
 
 ## 项目解析
@@ -211,14 +218,22 @@ Claude hook 会记录命令、文件变更、失败、最终回复摘要和 sess
 
 ## 搜索与接管流程
 
-新线程接管时建议按顺序执行：
+新线程接管时建议按三层模型执行：
 
 ```bash
 cd /Users/dkx/Documents/Workplace
 
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge \
 /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem doctor
+```
 
+1. HOT：先读 `projects/<project>/status.md`，确认当前状态、问题和下一步。
+2. WARM：按需读 `projects/<project>/progress.md` 最近条目、对应 `changes/` 变更记录，并检索 `library/`。
+3. COLD：需要审计细节时再读 `99-系统记录/Sessions/<project>/` 和 Raw JSONL。
+
+辅助命令：
+
+```bash
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge \
 /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem status --global
 
@@ -228,9 +243,10 @@ OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge \
 
 常用检索范围：
 
-- 默认：只搜 `10-项目状态` 到 `90-待整理` 的人工语义层。
+- 默认：搜 `projects/`、`library/`，并保留过渡期编号语义目录。
 - `--system`: 搜 `99-系统记录` 和旧 `70-Agent-Memory`。
-- `--all-vault`: 搜整个 vault，包括历史 PKM 目录。
+- `--legacy`: 只搜旧编号语义目录。
+- `--all-vault`: 搜整个 vault。
 - `--project <name>`: 按项目过滤。
 - `--global`: 只看 `scope: global` 记录。
 

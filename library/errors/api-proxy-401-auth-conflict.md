@@ -37,5 +37,4 @@ Codex.app 已经用官方 ChatGPT 账号登录，但请求仍然被发往 API �
 
 ## 来源
 
-- [[30-工具配置/workplace/2026-05-10--codex-dual-track-config--workplace]]
 - [[projects/workplace/changes/2026-05-10--codex-dual-track-config--workplace]]

@@ -158,10 +158,7 @@ class ObsMemCliTest(unittest.TestCase):
             self.assertIn("src/app.ts", content)
             self.assertIn("缺少依赖", content)
             semantic_note = vault / "20-报错解决" / "workplace" / "2026-05-08--agent-memory-script--workplace.md"
-            self.assertTrue(semantic_note.exists())
-            semantic_content = semantic_note.read_text(encoding="utf-8")
-            self.assertIn("category: 报错解决", semantic_content)
-            self.assertIn("source_session: 99-系统记录/Sessions/workplace/2026-05-08-agent-memory-script.md", semantic_content)
+            self.assertFalse(semantic_note.exists())
             change_note = vault / "projects" / "workplace" / "changes" / "2026-05-08--agent-memory-script--workplace.md"
             self.assertTrue(change_note.exists())
             change_content = change_note.read_text(encoding="utf-8")
@@ -186,6 +183,45 @@ class ObsMemCliTest(unittest.TestCase):
             self.assertIn("- **Agent**: codex | **分类**: fix", progress_content)
             self.assertIn("- 项目状态：[[projects/workplace/status]]", content)
             self.assertIn("- 变更记录：[[projects/workplace/changes/2026-05-08--agent-memory-script--workplace]]", content)
+
+    def test_session_end_can_write_legacy_semantic_note_when_requested(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            self.run_obs_mem(
+                vault,
+                "event",
+                "--project",
+                "Workplace",
+                "--type",
+                "command",
+                "--category",
+                "verification",
+                "--cmd",
+                "pnpm test",
+                "--status",
+                "failed",
+            )
+
+            result = self.run_obs_mem(
+                vault,
+                "session-end",
+                "--project",
+                "Workplace",
+                "--goal",
+                "legacy semantic compatibility",
+                "--summary",
+                "按需写旧编号语义笔记。",
+                "--slug",
+                "legacy-semantic",
+                "--legacy-semantic",
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            semantic_note = vault / "20-报错解决" / "workplace" / "2026-05-08--legacy-semantic--workplace.md"
+            self.assertTrue(semantic_note.exists())
+            semantic_content = semantic_note.read_text(encoding="utf-8")
+            self.assertIn("category: 报错解决", semantic_content)
+            self.assertIn("source_session: 99-系统记录/Sessions/workplace/2026-05-08-legacy-semantic.md", semantic_content)
 
     def test_change_record_with_diff(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -329,8 +365,7 @@ class ObsMemCliTest(unittest.TestCase):
             self.assertIn("第二步 obs-mem 脚本开发中", project_status_content)
 
             legacy_status = vault / "10-项目状态" / "workplace" / "Status.md"
-            self.assertTrue(legacy_status.exists())
-            self.assertIn("第二步 obs-mem 脚本开发中", legacy_status.read_text(encoding="utf-8"))
+            self.assertFalse(legacy_status.exists())
 
             search = self.run_obs_mem(vault, "search", "obs-mem")
             self.assertEqual(search.returncode, 0, search.stderr)
@@ -896,7 +931,7 @@ project: Workplace
             status = self.run_obs_mem(vault, "status", "--project", "Workplace")
             self.assertEqual(status.returncode, 0, status.stderr)
             self.assertIn("projects/workplace/status.md", status.stdout)
-            self.assertIn("10-项目状态/workplace/Status.md", status.stdout)
+            self.assertIn("legacy project status: none", status.stdout)
             self.assertIn("99-系统记录/Raw/workplace/2026-05-08.jsonl", status.stdout)
             self.assertIn("recent changes:", status.stdout)
             self.assertIn("- 2026-05-08 10:11 — doctor recent change", status.stdout)

@@ -1354,14 +1354,13 @@ commit_after: {commit}
 ## 关联
 
 - 项目状态：[[projects/{context.project_slug}/status]]
-- 项目状态（旧路径）：[[10-项目状态/{context.project_slug}/Status]]
 - 变更记录：{change_link}
 - Raw events: [[99-系统记录/Raw/{context.project_slug}/{date}.jsonl]]
 """
     path = write_text(context.vault, session_relative, content)
     session_relative = path.relative_to(context.vault).as_posix()
     semantic_path: Optional[Path] = None
-    if getattr(args, "legacy_semantic", True):
+    if getattr(args, "legacy_semantic", False):
         semantic_path = write_semantic_note(
             context,
             date,
@@ -1471,9 +1470,7 @@ health: unknown
 - 待补充
 """
     project_path = write_text(context.vault, f"{PROJECTS_DIR}/{context.project_slug}/status.md", content)
-    legacy_path = write_text(context.vault, f"10-项目状态/{context.project_slug}/Status.md", content)
     print(project_path.relative_to(context.vault))
-    print(legacy_path.relative_to(context.vault))
     return 0
 
 
@@ -1987,7 +1984,7 @@ def build_parser() -> argparse.ArgumentParser:
     session_end.add_argument("--scope", choices=["project", "global"], default="project")
     session_end.add_argument("--applies-to", action="append", dest="applies_to", default=[])
     session_end.add_argument("--agent", default=os.environ.get("OBS_MEM_AGENT", "codex"))
-    session_end.add_argument("--legacy-semantic", dest="legacy_semantic", action="store_true", default=True)
+    session_end.add_argument("--legacy-semantic", dest="legacy_semantic", action="store_true", default=False)
     session_end.add_argument("--no-legacy-semantic", dest="legacy_semantic", action="store_false")
     session_end.add_argument("--capture-diff", action="store_true", help="Capture git diff HEAD into the change record.")
     session_end.add_argument("--before-files", help="JSON file containing before-change snapshots.")

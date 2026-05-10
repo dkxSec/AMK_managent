@@ -1,6 +1,6 @@
 ---
 created: 2026-05-07
-updated: 2026-05-09
+updated: 2026-05-10
 type: note
 status: active
 tags:
@@ -18,6 +18,10 @@ tags:
 
 ## 快速入口
 
+- [[projects/README|Projects]]
+- [[projects/workplace/status|Workplace status]]
+- [[projects/workplace/progress|Workplace progress]]
+- [[library/README|Library]]
 - [[10-项目状态]]
 - [[20-报错解决]]
 - [[30-工具配置]]
@@ -33,8 +37,10 @@ tags:
 
 ```bash
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem doctor
+OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem init-project <ProjectName>
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem status --global
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem search "<关键词>"
+OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem migrate-project <ProjectName> --dry-run
 ```
 
 ## 待处理

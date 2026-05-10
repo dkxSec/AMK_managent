@@ -46,5 +46,5 @@ OBS_MEM_AGENT=codex \
 
 - [[AGENTS]]
 - [[Knowledge/AGENTS]]
-- [[30-工具配置/workplace/2026-05-10--phase4-hook-adaptation--workplace]]
+- [[projects/workplace/changes/2026-05-10--phase4-hook-adaptation--workplace]]
 - [[projects/workplace/changes/2026-05-10--agent-memory-readme-handoff-guide--workplace]]

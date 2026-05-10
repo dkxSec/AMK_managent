@@ -136,6 +136,30 @@ class ObsMemCliTest(unittest.TestCase):
             semantic_content = semantic_note.read_text(encoding="utf-8")
             self.assertIn("category: 报错解决", semantic_content)
             self.assertIn("source_session: 99-系统记录/Sessions/workplace/2026-05-08-agent-memory-script.md", semantic_content)
+            change_note = vault / "projects" / "workplace" / "changes" / "2026-05-08--agent-memory-script--workplace.md"
+            self.assertTrue(change_note.exists())
+            change_content = change_note.read_text(encoding="utf-8")
+            self.assertIn("type: change-record", change_content)
+            self.assertIn("project: Workplace", change_content)
+            self.assertIn("source_session: 99-系统记录/Sessions/workplace/2026-05-08-agent-memory-script.md", change_content)
+            self.assertIn("# 实现 agent memory 记录脚本 — 2026-05-08", change_content)
+            self.assertIn("暂未捕获修改前内容；Phase 3 将通过 --capture-diff 写入。", change_content)
+            self.assertIn("src/app.ts", change_content)
+            self.assertIn("pnpm test", change_content)
+
+            progress = vault / "projects" / "workplace" / "progress.md"
+            self.assertTrue(progress.exists())
+            progress_content = progress.read_text(encoding="utf-8")
+            marker = "<!-- 新条目追加到此行下方 -->"
+            self.assertIn("updated: 2026-05-08", progress_content)
+            self.assertLess(progress_content.index(marker), progress_content.index("## 2026-05-08 10:11 — 实现 agent memory 记录脚本"))
+            self.assertIn("- **变更**: 补齐事件记录和会话总结写入。", progress_content)
+            self.assertIn("- **文件**: `src/app.ts`", progress_content)
+            self.assertIn("- **详情**: [[projects/workplace/changes/2026-05-08--agent-memory-script--workplace]]", progress_content)
+            self.assertIn("- **Session**: [[99-系统记录/Sessions/workplace/2026-05-08-agent-memory-script]]", progress_content)
+            self.assertIn("- **Agent**: codex | **分类**: fix", progress_content)
+            self.assertIn("- 项目状态：[[projects/workplace/status]]", content)
+            self.assertIn("- 变更记录：[[projects/workplace/changes/2026-05-08--agent-memory-script--workplace]]", content)
 
     def test_snapshot_updates_project_status_and_search_finds_it(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -155,13 +179,23 @@ class ObsMemCliTest(unittest.TestCase):
             )
             self.assertEqual(snapshot.returncode, 0, snapshot.stderr)
 
-            status_note = vault / "10-项目状态" / "workplace" / "Status.md"
-            self.assertTrue(status_note.exists())
-            self.assertIn("第二步 obs-mem 脚本开发中", status_note.read_text())
+            project_status = vault / "projects" / "workplace" / "status.md"
+            self.assertTrue(project_status.exists())
+            project_status_content = project_status.read_text(encoding="utf-8")
+            self.assertIn("type: project-status", project_status_content)
+            self.assertIn("last_agent:", project_status_content)
+            self.assertIn("health:", project_status_content)
+            for heading in ["## 概述", "## 技术栈", "## 关键路径", "## 依赖与接口"]:
+                self.assertIn(heading, project_status_content)
+            self.assertIn("第二步 obs-mem 脚本开发中", project_status_content)
+
+            legacy_status = vault / "10-项目状态" / "workplace" / "Status.md"
+            self.assertTrue(legacy_status.exists())
+            self.assertIn("第二步 obs-mem 脚本开发中", legacy_status.read_text(encoding="utf-8"))
 
             search = self.run_obs_mem(vault, "search", "obs-mem")
             self.assertEqual(search.returncode, 0, search.stderr)
-            self.assertIn("10-项目状态/workplace/Status.md", search.stdout)
+            self.assertIn("projects/workplace/status.md", search.stdout)
             self.assertIn("obs-mem", search.stdout)
 
     def test_distill_writes_candidates_without_promoting_them(self) -> None:
@@ -379,10 +413,14 @@ python3 .codex/tests/test_obs_mem.py: OK
             note = vault / "10-项目状态" / "search-project" / "Status.md"
             note.parent.mkdir(parents=True)
             note.write_text("needle from configured vault\n", encoding="utf-8")
+            project_note = vault / "projects" / "search-project" / "changes" / "2026-05-08--needle--search-project.md"
+            project_note.parent.mkdir(parents=True)
+            project_note.write_text("---\nproject: Search Project\n---\nneedle from project layer\n", encoding="utf-8")
 
             result = self.run_obs_mem(vault, "search", "needle", cwd=project_dir, set_vault=False)
 
             self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("projects/search-project/changes/2026-05-08--needle--search-project.md", result.stdout)
             self.assertIn("10-项目状态/search-project/Status.md", result.stdout)
             self.assertNotIn("vault/10-项目状态", result.stdout)
 
@@ -409,9 +447,15 @@ python3 .codex/tests/test_obs_mem.py: OK
             self.assertEqual(event["project"], project_dir.name)
             self.assertNotEqual(event["project"], "Workplace")
 
-    def test_search_defaults_to_semantic_layer_and_can_include_system_layer(self) -> None:
+    def test_search_defaults_to_projects_library_and_semantic_layer(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             vault = Path(tmp)
+            project_note = vault / "projects" / "workplace" / "changes" / "2026-05-08--project--workplace.md"
+            project_note.parent.mkdir(parents=True)
+            project_note.write_text("---\nproject: Workplace\nscope: project\n---\nneedle project\n", encoding="utf-8")
+            library_note = vault / "library" / "errors" / "needle-error.md"
+            library_note.parent.mkdir(parents=True)
+            library_note.write_text("---\nscope: global\n---\nneedle library\n", encoding="utf-8")
             semantic = vault / "30-工具配置" / "workplace" / "2026-05-08--tooling--workplace.md"
             semantic.parent.mkdir(parents=True)
             semantic.write_text(
@@ -427,9 +471,17 @@ python3 .codex/tests/test_obs_mem.py: OK
 
             default = self.run_obs_mem(vault, "search", "needle")
             self.assertEqual(default.returncode, 0, default.stderr)
+            self.assertIn("projects/workplace/changes/2026-05-08--project--workplace.md", default.stdout)
+            self.assertIn("library/errors/needle-error.md", default.stdout)
             self.assertIn("30-工具配置/workplace/2026-05-08--tooling--workplace.md", default.stdout)
             self.assertNotIn("99-系统记录", default.stdout)
             self.assertNotIn("70-Agent-Memory", default.stdout)
+
+            legacy_result = self.run_obs_mem(vault, "search", "needle", "--legacy")
+            self.assertEqual(legacy_result.returncode, 0, legacy_result.stderr)
+            self.assertIn("30-工具配置/workplace/2026-05-08--tooling--workplace.md", legacy_result.stdout)
+            self.assertNotIn("projects/workplace", legacy_result.stdout)
+            self.assertNotIn("library/errors", legacy_result.stdout)
 
             system_result = self.run_obs_mem(vault, "search", "needle", "--system")
             self.assertEqual(system_result.returncode, 0, system_result.stderr)
@@ -454,12 +506,40 @@ python3 .codex/tests/test_obs_mem.py: OK
             self.assertIn("resolved vault:", doctor.stdout)
             self.assertIn("resolved project: Workplace", doctor.stdout)
             self.assertIn("project slug: workplace", doctor.stdout)
+            self.assertIn("project dir: projects/workplace/ (status.md: ✓, progress.md: ✓)", doctor.stdout)
             self.assertIn("99-系统记录/Raw/workplace/2026-05-08.jsonl", doctor.stdout)
+
+            progress = vault / "projects" / "workplace" / "progress.md"
+            progress.write_text(
+                """---
+created: 2026-05-08
+updated: 2026-05-08
+type: progress
+project: Workplace
+---
+
+# Workplace 变更日志
+
+<!-- 新条目追加到此行下方 -->
+
+## 2026-05-08 10:11 — doctor recent change
+
+- **变更**: 验证 status 输出最近变更
+""",
+                encoding="utf-8",
+            )
+            change_dir = vault / "projects" / "workplace" / "changes"
+            change_dir.mkdir(parents=True, exist_ok=True)
+            (change_dir / "2026-05-08--doctor--workplace.md").write_text("change record\n", encoding="utf-8")
 
             status = self.run_obs_mem(vault, "status", "--project", "Workplace")
             self.assertEqual(status.returncode, 0, status.stderr)
+            self.assertIn("projects/workplace/status.md", status.stdout)
             self.assertIn("10-项目状态/workplace/Status.md", status.stdout)
             self.assertIn("99-系统记录/Raw/workplace/2026-05-08.jsonl", status.stdout)
+            self.assertIn("recent changes:", status.stdout)
+            self.assertIn("- 2026-05-08 10:11 — doctor recent change", status.stdout)
+            self.assertIn("change records: 1 files", status.stdout)
 
             version = subprocess.run(
                 [str(OBS_MEM), "--version"],

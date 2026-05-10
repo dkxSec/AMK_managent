@@ -82,6 +82,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 .codex/tests/test_obs_mem.py 通过（Ran 23 t
 ## 关联
 
 - 项目状态：[[projects/workplace/status]]
-- 项目状态（旧路径）：[[10-项目状态/workplace/Status]]
+- 项目状态（旧路径）：[[projects/workplace/status]]
 - 变更记录：[[projects/workplace/changes/2026-05-10--完成-agent-knowledge-base-v0.3-phase-6--workplace]]
 - Raw events: [[99-系统记录/Raw/workplace/2026-05-10.jsonl]]

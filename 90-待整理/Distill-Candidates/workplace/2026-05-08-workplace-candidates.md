@@ -1,0 +1,51 @@
+---
+created: 2026-05-08
+updated: 2026-05-08
+type: agent-distillation
+status: active
+tags:
+  - agent-memory
+  - distillation
+project: Workplace
+---
+
+# 2026-05-08 Workplace Distillation Candidates
+
+
+## Source Summary
+
+- Sessions reviewed: 4
+- Raw events reviewed: 10
+- Output policy: candidate-only; do not promote to `Skills` or `Incidents` until reviewed.
+
+## Skill Candidates
+
+- none
+
+## Incident Candidates
+
+- none
+
+## Runbook Candidates
+
+- 深化 Codex 默认记忆策略和分类规则
+- 新增 Claude 根目录记忆规则，覆盖非 hook 和人工入口
+- Claude hook 增加任务入口、分类记录和 SessionEnd snapshot
+- json.tool settings.local.json；py_compile hook 和 obs-mem；python3 .codex/tests/test_obs_mem.py；从 workspace 根目录 OBS_MEM_VAULT 调用 obs-mem search；确认未生成根目录 70-Agent-Memory。
+- 新增 obs-mem category 分类摘要；增强 Claude hooks 记录任务入口、分类命令/文件/失败、SessionEnd snapshot；新增 CLAUDE.md；增强 AGENTS.md；增加 Codex.app 自定义指令模板。
+- python3 .codex/tests/test_obs_mem.py: OK；json.tool settings.local.json: OK；py_compile hook 和 obs-mem: OK；临时 vault hook 烟测生成 Raw、Session、Snapshot。
+- 将 Knowledge/.codex/CODEX_APP_CUSTOM_INSTRUCTIONS.md 内容粘贴到 Codex.app 自定义指令。
+
+## Source Sessions
+
+- [[99-系统记录/Sessions/workplace/2026-05-08-agent-memory-coupling-and-root-agents]]
+- [[2026-05-08-claude-session-other]]
+- [[2026-05-08-deepen-agent-memory-classification]]
+- [[2026-05-08-obs-mem-local-script]]
+
+## Review Checklist
+
+- [ ] 删除噪音或重复项。
+- [ ] 将可复现问题提升到 `library/errors`。
+- [ ] 将可复用流程提升到 `library/playbooks`。
+- [ ] 更新项目状态中的下一步。

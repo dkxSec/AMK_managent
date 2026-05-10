@@ -28,8 +28,8 @@ OBS_MEM_AGENT=codex \
 - `session-end` 会生成 `projects/<project>/changes/` 变更记录，并追加 `projects/<project>/progress.md`。
 - `snapshot` 写入 `projects/<project>/status.md`。
 - `distill` 可输出跨项目候选经验到 `library/`。
-- `search` 默认包含 `projects/`、`library/` 和过渡期编号语义目录；系统记录需显式 `--system` 或 `--all-vault`。
-- 旧编号目录和 `70-Agent-Memory` 只作为过渡兼容、全局笔记或迁移来源，不再作为项目级新记录主入口。
+- `search` 默认包含 `projects/` 和 `library/`；系统记录需显式 `--system` 或 `--all-vault`。
+- 旧编号目录和 `70-Agent-Memory` 已迁移整理：项目记录进入 `projects/`，跨项目经验进入 `library/`，证据层进入 `99-系统记录/`，distill 候选进入 `90-待整理/Distill-Candidates/`。
 - Codex Stop hook 和 Claude hooks 都已接入本 vault。
 
 ## 目录结构
@@ -39,18 +39,9 @@ OBS_MEM_AGENT=codex \
 | `projects` | 项目优先层；每个项目包含 `status.md`、`progress.md`、`rules.md`、`changes/` |
 | `library` | 跨项目经验库；沉淀 errors、patterns、playbooks、tooling、decisions |
 | `00-总览` | dashboard、分类说明、项目索引、跨项目视图 |
-| `10-项目状态` | 过渡期旧项目快照和全局项目状态笔记 |
-| `20-报错解决` | 过渡期 / 全局报错、失败命令、复现、根因、修复、验证 |
-| `30-工具配置` | 过渡期 / 全局 Codex、Claude、hooks、MCP、CLI、环境变量和项目配置 |
-| `40-项目变更记录` | 过渡期 / 全局文件变更、架构调整、迁移、发布、重要状态变化 |
-| `50-想法碰撞` | 过渡期 / 全局需求澄清、方案讨论、PRD、设计取舍和开放问题 |
-| `60-学习记录` | 过渡期 / 全局 AI 协作中学到的概念、命令、模式和库用法 |
-| `70-复用手册` | 过渡期 / 全局 SOP、检查清单、排障手册和 skill 候选 |
-| `80-协作上下文` | 过渡期 / 全局经确认的用户偏好、项目约定、长期背景和 agent 行为规则 |
-| `90-待整理` | 过渡期 / 全局暂不确定分类的候选、distill 结果和待人工复核内容 |
+| `90-待整理` | 暂不确定分类的候选、distill 结果和待人工复核内容 |
 | `95-模板` | 新分类模板 |
 | `99-系统记录` | Raw、Sessions、Logs、迁移索引和历史兼容数据 |
-| `70-Agent-Memory` | 历史实现目录，只读兼容和迁移来源 |
 
 关键文档：
 
@@ -60,6 +51,8 @@ OBS_MEM_AGENT=codex \
 - `00-总览/分类说明.md`: 分类规则。
 - `00-总览/项目索引.md`: 已知项目和接入方式。
 - `99-系统记录/Migration/2026-05-09-migration-plan.md`: 历史目录迁移清单。
+- `99-系统记录/Migration/2026-05-10-agent-knowledge-base-v0.3-design-doc.md`: v0.3 设计文档归档。
+- `99-系统记录/Migration/2026-05-10-agent-knowledge-base-v0.3-implementation-plan.md`: v0.3 实施计划归档。
 
 ## obs-mem CLI
 
@@ -243,9 +236,9 @@ OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge \
 
 常用检索范围：
 
-- 默认：搜 `projects/`、`library/`，并保留过渡期编号语义目录。
-- `--system`: 搜 `99-系统记录` 和旧 `70-Agent-Memory`。
-- `--legacy`: 只搜旧编号语义目录。
+- 默认：搜 `projects/` 和 `library/`。
+- `--system`: 搜 `99-系统记录`。
+- `--legacy`: 仅用于检查历史提交或恢复出的旧编号语义目录。
 - `--all-vault`: 搜整个 vault。
 - `--project <name>`: 按项目过滤。
 - `--global`: 只看 `scope: global` 记录。
@@ -279,7 +272,7 @@ printf '%s' '{"session_id":"test-codex-hook","turn_id":"test-turn","cwd":"/Users
 ## 维护原则
 
 - 不记录密钥、token、cookie、私钥、客户敏感信息或大段源码。
-- 不直接删除、移动或重命名旧笔记；历史迁移前先复核 `99-系统记录/Migration/2026-05-09-migration-plan.md`。
-- 新记录优先写当前分类和 `99-系统记录`，不要把 `70-Agent-Memory` 当作新入口。
+- 不直接删除、移动或重命名用户笔记；结构迁移前先复核 `99-系统记录/Migration/` 中的迁移记录。
+- 新记录优先写 `projects/`、`library/`、`90-待整理/` 和 `99-系统记录/`。
 - 文档和总结默认中文，除非来源内容本身是其它语言。
 - 改动非纯问答任务时，任务结束后应确保 Agent Memory 有 session 记录；Codex Stop hook 通常会自动完成，必要时再用 `obs-mem event`/`snapshot` 补充关键上下文。

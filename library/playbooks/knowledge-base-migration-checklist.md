@@ -41,8 +41,8 @@ Agent 知识库从分类优先目录迁移到项目优先结构时，需要同�
 
 ## 来源
 
-- [[project-design-doc]]
-- [[implementation-plan]]
+- [[99-系统记录/Migration/2026-05-10-agent-knowledge-base-v0.3-design-doc]]
+- [[99-系统记录/Migration/2026-05-10-agent-knowledge-base-v0.3-implementation-plan]]
 - [[projects/workplace/changes/2026-05-10--完成-agent-knowledge-base-v0.3-phase-1-的-t-1.1-到-t-1.8--workplace]]
 - [[projects/workplace/changes/2026-05-10--phase2-complete--workplace]]
 - [[projects/workplace/changes/2026-05-10--phase4-hook-adaptation--workplace]]

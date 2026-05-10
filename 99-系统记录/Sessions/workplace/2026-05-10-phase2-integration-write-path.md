@@ -75,6 +75,6 @@ Phase 2 集成验证流程执行中
 ## 关联
 
 - 项目状态：[[projects/workplace/status]]
-- 项目状态（旧路径）：[[10-项目状态/workplace/Status]]
+- 项目状态（旧路径）：[[projects/workplace/status]]
 - 变更记录：[[projects/workplace/changes/2026-05-10--phase2-integration-write-path--workplace]]
 - Raw events: [[99-系统记录/Raw/workplace/2026-05-10.jsonl]]

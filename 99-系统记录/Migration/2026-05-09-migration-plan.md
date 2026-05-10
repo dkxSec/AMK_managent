@@ -31,8 +31,8 @@ source_session:
 | `70-Agent-Memory/Raw` | `99-系统记录/Raw` | 迁移候选；当前保持只读兼容 | JSONL 去重 | 是 |
 | `70-Agent-Memory/Distilled` | `90-待整理/Distill-Candidates` | 迁移候选 | 候选质量参差 | 是 |
 | `70-Agent-Memory/Projects` | `10-项目状态` | 迁移候选 | 项目 slug 命名差异 | 是 |
-| `70-Agent-Memory/Incidents` | `20-报错解决` | 转写候选 | 需要人工确认根因和验证 | 是 |
-| `70-Agent-Memory/Skills` | `70-复用手册` | 转写候选 | 需要去重和验证可复用性 | 是 |
+| `library/errors` | `20-报错解决` | 转写候选 | 需要人工确认根因和验证 | 是 |
+| `library/playbooks` | `70-复用手册` | 转写候选 | 需要去重和验证可复用性 | 是 |
 | `70-Agent-Memory/Personal` | `80-协作上下文` | 转写候选 | 只能保留经确认的上下文 | 是 |
 | `80-Templates/Agent*.md` | `95-模板` | 已建立新模板；旧模板保留历史 | 旧模板可能被误用 | 否 |
 | `80-Templates/Atomic Note.md` 等 PKM 模板 | `99-系统记录/Archive/Templates` 或迁出 | 待确认 | 可能仍有个人 PKM 用途 | 是 |

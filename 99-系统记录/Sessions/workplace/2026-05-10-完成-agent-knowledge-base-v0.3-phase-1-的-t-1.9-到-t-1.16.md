@@ -68,5 +68,5 @@ python3 .codex/tests/test_obs_mem.py 通过，12 tests OK；python3 -m py_compil
 
 ## 关联
 
-- 项目状态：[[10-项目状态/workplace/Status]]
+- 项目状态：[[projects/workplace/status]]
 - Raw events: [[99-系统记录/Raw/workplace/2026-05-10.jsonl]]

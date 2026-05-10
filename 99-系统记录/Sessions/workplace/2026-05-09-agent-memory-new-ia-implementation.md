@@ -23,7 +23,7 @@ commit_after:
 
 ## 背景
 
-根据 70-Agent-Memory/design-document.md 和 PRD.md 的 P0/P1 要求开发。
+根据 99-系统记录/Migration/2026-05-08-agent-memory-archive/design-document.md 和 PRD.md 的 P0/P1 要求开发。
 
 ## 分类摘要
 
@@ -66,5 +66,5 @@ python3 /Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py；
 
 ## 关联
 
-- 项目状态：[[10-项目状态/workplace/Status]]
+- 项目状态：[[projects/workplace/status]]
 - Raw events: [[99-系统记录/Raw/workplace/2026-05-09.jsonl]]

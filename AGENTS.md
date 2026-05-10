@@ -22,20 +22,10 @@ This vault is the local Agent knowledge base for AI collaboration records. v0.3 
 - `projects/`: primary project memory. Each project owns `status.md`, `progress.md`, `rules.md`, and `changes/`.
 - `library/`: cross-project experience library for reusable errors, patterns, playbooks, tooling, and decisions.
 - `99-系统记录`: evidence layer for Raw events, Sessions, Logs, migration indexes, and compatibility data.
+- `90-待整理`: uncertain distill candidates awaiting review.
+- `95-模板`: current templates for project, change, and library notes.
 
-The numbered directories are transitional or global note areas, not the primary project write path:
-
-- `10-项目状态`: legacy/global project status notes.
-- `20-报错解决`: legacy/global errors, failed commands, root cause, fix, verification.
-- `30-工具配置`: legacy/global Codex, Claude, hooks, MCP, CLI, environment, config.
-- `40-项目变更记录`: legacy/global file changes, architecture changes, migrations, releases.
-- `50-想法碰撞`: legacy/global PRD, design discussion, tradeoffs, open questions.
-- `60-学习记录`: legacy/global concepts, commands, patterns, framework usage learned with AI.
-- `70-复用手册`: legacy/global SOP, runbook, checklist, reusable workflow, skill candidate.
-- `80-协作上下文`: legacy/global confirmed preferences, project conventions, durable background.
-- `90-待整理`: uncertain candidates and distill outputs awaiting review.
-
-`70-Agent-Memory` is historical compatibility data. New project writes should use `projects/`, `library/`, and `99-系统记录`.
+The old numbered semantic directories and `70-Agent-Memory` have been migrated out of the vault root. Current project writes must use `projects/`, `library/`, `90-待整理`, and `99-系统记录`.
 
 ## Agent Memory Workflow
 
@@ -66,7 +56,7 @@ Do not record secrets, credentials, private keys, cookies, customer-sensitive co
 
 ## Search
 
-- `obs-mem search "<query>"` searches `projects/`, `library/`, and transitional numbered semantic directories by default.
-- Use `--system` for `99-系统记录` and legacy `70-Agent-Memory`.
-- Use `--legacy` to search only numbered semantic directories.
+- `obs-mem search "<query>"` searches `projects/` and `library/` by default.
+- Use `--system` for `99-系统记录`.
+- Use `--legacy` only when examining historical commits or restored legacy directories.
 - Use `--all-vault` only when explicitly needed.

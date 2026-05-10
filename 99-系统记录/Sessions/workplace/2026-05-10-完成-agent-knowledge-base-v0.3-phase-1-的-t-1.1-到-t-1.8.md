@@ -67,5 +67,5 @@ ls projects/README.md；ls library/；ls library/{errors,patterns,playbooks,tool
 
 ## 关联
 
-- 项目状态：[[10-项目状态/workplace/Status]]
+- 项目状态：[[projects/workplace/status]]
 - Raw events: [[99-系统记录/Raw/workplace/2026-05-10.jsonl]]

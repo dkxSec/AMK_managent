@@ -25,7 +25,7 @@ obs-mem 新写入到 99-系统记录/Raw、99-系统记录/Sessions、10-项目�
 
 ## 背景
 
-根据 70-Agent-Memory/design-document.md 和 PRD.md 的 P0/P1 要求开发。
+根据 99-系统记录/Migration/2026-05-08-agent-memory-archive/design-document.md 和 PRD.md 的 P0/P1 要求开发。
 
 ## 关键过程
 

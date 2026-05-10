@@ -26,21 +26,17 @@ tags:
 - [[library/playbooks/knowledge-base-migration-checklist|知识库迁移检查清单]]
 - [[library/tooling/obs-mem-env-config-pattern|OBS_MEM_VAULT 环境变量配置模式]]
 
-## 分类视图
+## 待整理视图
 
-- [[20-报错解决]]
-- [[30-工具配置]]
-- [[40-项目变更记录]]
-- [[50-想法碰撞]]
-- [[60-学习记录]]
-- [[70-复用手册]]
-- [[80-协作上下文]]
 - [[90-待整理]]
+- [[90-待整理/Distill-Candidates|Distill candidates]]
 
 ## 系统视图
 
 - [[99-系统记录]]
 - [[99-系统记录/Migration/2026-05-09-migration-plan]]
+- [[99-系统记录/Migration/2026-05-10-agent-knowledge-base-v0.3-design-doc]]
+- [[99-系统记录/Migration/2026-05-10-agent-knowledge-base-v0.3-implementation-plan]]
 
 ## 诊断命令
 

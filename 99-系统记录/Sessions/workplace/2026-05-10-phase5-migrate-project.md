@@ -77,6 +77,6 @@ python3 .codex/tests/test_obs_mem.py: 21 tests OK; python3 -m py_compile .codex/
 ## 关联
 
 - 项目状态：[[projects/workplace/status]]
-- 项目状态（旧路径）：[[10-项目状态/workplace/Status]]
+- 项目状态（旧路径）：[[projects/workplace/status]]
 - 变更记录：[[projects/workplace/changes/2026-05-10--phase5-migrate-project--workplace]]
 - Raw events: [[99-系统记录/Raw/workplace/2026-05-10.jsonl]]

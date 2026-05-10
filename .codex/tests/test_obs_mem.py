@@ -904,6 +904,18 @@ module.append_progress_entry(
             self.assertIn("project slug: workplace", doctor.stdout)
             self.assertIn("project dir: projects/workplace/ (status.md: ✓, progress.md: ✓)", doctor.stdout)
             self.assertIn("99-系统记录/Raw/workplace/2026-05-08.jsonl", doctor.stdout)
+            for legacy_dir in [
+                "10-项目状态",
+                "20-报错解决",
+                "30-工具配置",
+                "40-项目变更记录",
+                "50-想法碰撞",
+                "60-学习记录",
+                "70-复用手册",
+                "70-Agent-Memory",
+                "80-协作上下文",
+            ]:
+                self.assertFalse((vault / legacy_dir).exists(), legacy_dir)
 
             progress = vault / "projects" / "workplace" / "progress.md"
             progress.write_text(
@@ -1001,6 +1013,18 @@ project: Workplace
                 vault / "library" / "decisions",
             ]:
                 self.assertTrue(path.is_dir())
+            for legacy_dir in [
+                "10-项目状态",
+                "20-报错解决",
+                "30-工具配置",
+                "40-项目变更记录",
+                "50-想法碰撞",
+                "60-学习记录",
+                "70-复用手册",
+                "70-Agent-Memory",
+                "80-协作上下文",
+            ]:
+                self.assertFalse((vault / legacy_dir).exists(), legacy_dir)
 
             before_status = (project_dir / "status.md").read_text(encoding="utf-8")
             second = self.run_obs_mem(vault, "init-project", "Alpha Project")

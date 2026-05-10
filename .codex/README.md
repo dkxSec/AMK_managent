@@ -42,7 +42,7 @@ codex_hooks = true
 }
 ```
 
-The hook writes Raw, Session, semantic note and diagnostics into the current Agent knowledge-base structure. Hook diagnostics are stored in `99-系统记录/Logs/YYYY-MM-DD-codex-hook.log`.
+The hook writes Raw events, Session notes, project change records and diagnostics into the current Agent knowledge-base structure. Hook diagnostics are stored in `99-系统记录/Logs/YYYY-MM-DD-codex-hook.log`.
 
 Default vault:
 
@@ -91,4 +91,4 @@ Paths:
 - Distillation candidates: `90-待整理/Distill-Candidates/<project>/YYYY-MM-DD-candidates.md`.
 - Change records: `projects/<project>/changes/YYYY-MM-DD--<slug>--<project>.md`.
 
-`70-Agent-Memory` remains readable for compatibility, but new writes use the current structure.
+`70-Agent-Memory` remains readable for compatibility in search/status commands, but it is not recreated by standard initialization. New writes use the current structure.

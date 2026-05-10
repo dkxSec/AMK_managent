@@ -178,7 +178,7 @@ Codex 每轮响应结束时，Stop hook 会：
 1. 读取 hook payload 中的 `session_id`、`turn_id`、`cwd`、`model`、`transcript_path`、`last_assistant_message`。
 2. 调用 `obs-mem event` 写一条 `turn-summary` Raw event。
 3. 调用 `obs-mem session-end` 写 Session note。
-4. 根据最终回复粗分类到 `fix`、`tooling`、`change`、`idea`、`learning`、`playbook` 或 `inbox`。
+4. 根据最终回复粗分类到 `fix`、`tooling`、`change`、`idea`、`learning`、`playbook` 或 `inbox`，用于项目变更记录元数据。
 5. 写入 vault 诊断日志：`99-系统记录/Logs/YYYY-MM-DD-codex-hook.log`。
 6. 同步写一份本地 hook 日志：`/Users/dkx/.codex/log/obs-mem-stop-hook.log`。
 

@@ -28,9 +28,10 @@ OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge OBS_MEM_AGENT=codex /User
 新写入路径：
 - Raw: 99-系统记录/Raw/<project>/YYYY-MM-DD.jsonl
 - Session: 99-系统记录/Sessions/<project>/YYYY-MM-DD-<slug>.md
-- 项目状态: 10-项目状态/<project>/Status.md
+- 项目状态: projects/<project>/status.md
+- 变更记录: projects/<project>/changes/YYYY-MM-DD--<slug>--<project>.md
 - 待整理候选: 90-待整理/Distill-Candidates
-- 人工语义笔记: 20-报错解决、30-工具配置、40-项目变更记录、50-想法碰撞、60-学习记录、70-复用手册、80-协作上下文或 90-待整理
+- 跨项目经验: library/errors、library/patterns、library/playbooks、library/tooling、library/decisions
 
 常用命令：
 - obs-mem doctor

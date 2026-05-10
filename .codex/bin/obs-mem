@@ -33,7 +33,16 @@ SEMANTIC_DIRS = [
     "90-待整理",
 ]
 
-SYSTEM_DIRS = ["99-系统记录", "70-Agent-Memory"]
+SYSTEM_DIRS = ["99-系统记录"]
+SYSTEM_SEARCH_DIRS = [*SYSTEM_DIRS, "70-Agent-Memory"]
+STANDARD_ROOT_DIRS = [
+    "00-总览",
+    "90-待整理",
+    "95-模板",
+    PROJECTS_DIR,
+    LIBRARY_DIR,
+    *SYSTEM_DIRS,
+]
 
 CATEGORY_META = {
     "fix": ("20-报错解决", "报错解决", "fix"),
@@ -835,7 +844,7 @@ def display_path(path: Optional[Path], vault: Path) -> str:
 
 
 def ensure_standard_dirs(vault: Path) -> None:
-    for directory in [*SEMANTIC_DIRS, "00-总览", "95-模板", PROJECTS_DIR, LIBRARY_DIR, *SYSTEM_DIRS]:
+    for directory in STANDARD_ROOT_DIRS:
         (vault / directory).mkdir(parents=True, exist_ok=True)
     for subdir in LIBRARY_SUBDIRS:
         (vault / LIBRARY_DIR / subdir).mkdir(parents=True, exist_ok=True)
@@ -1753,7 +1762,7 @@ def search_roots(vault: Path, args: argparse.Namespace) -> list[Path]:
     if getattr(args, "all_vault", False):
         return [vault]
     if getattr(args, "system", False):
-        return [vault / directory for directory in SYSTEM_DIRS]
+        return [vault / directory for directory in SYSTEM_SEARCH_DIRS]
     if getattr(args, "legacy", False):
         return [vault / directory for directory in SEMANTIC_DIRS]
     return [vault / PROJECTS_DIR, vault / LIBRARY_DIR, *[vault / directory for directory in SEMANTIC_DIRS]]

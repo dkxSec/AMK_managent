@@ -9,6 +9,54 @@ project: Workplace
 
 <!-- 新条目追加到此行下方 -->
 
+## 2026-05-10 17:53 — Phase 7 后续复核与验收
+
+- **变更**: 复核双写兼容清理，重新运行全量回归核心命令，在临时 vault 完成端到端验证，并确认 Phase 7 Agent Memory 已落到 Session、change、progress 和 status。
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--phase7-followup-verification--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-phase7-followup-verification]]
+- **Agent**: codex | **分类**: change
+
+## 2026-05-10 17:53 — Codex 自动记录本轮响应结束
+
+- **变更**: 只读复核完成；我没有修改文件，也没有调用 `obs-mem` 写入命令。 **结论** 1. **可选双写兼容清理：已执行，且实现合理。** `session-end` 默认不再写旧编号语义笔记，只在显式传 `--legacy-semantic` 时写；`snapshot` 只写 `projects/<project>/status.md`。证据： - [/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:1362](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:1362)：仅当 `args.legacy_semantic` 为真才调用 `write_semantic_note()` - [/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:1987](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:1987)：`--legacy-semantic` 默认 `False` - [/Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py:160](/Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py:160)：默认断言旧语义笔记不存在 - [/Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py:187](/Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py:187)：显式兼容开关仍可写旧编号语义笔记 - [/Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py:367](/Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py:367)：`snapshot` 断言旧 `10-项目状态/.../Status.md` 不再生成 2. **全量回归与验收：有记录证据，但我本轮未重跑。** 证据显示 Phase 7 已跑过 `test_obs_mem.py`、`py_compile`、Claude/Codex hook 编译、settings JSON 校验、`obs-mem doctor...
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e114b-019e114b--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e114b-019e114b]]
+- **Agent**: codex | **分类**: tooling
+
+## 2026-05-10 17:52 — Codex 自动记录本轮响应结束
+
+- **变更**: {"suggestions":[{"appId":"md.obsidian","description":"`projects/workplace/progress.md` picked up fresh suggestion JSON and long analysis text from today's auto Stop writes, so the release log is already getting polluted. Codex can tighten the summary-writing path and clean the bad entries in one pass.","prompt":"请在 `/Users/dkx/Documents/Workplace/Knowledge` 修复 `projects/workplace/progress.md` 的自动摘要污染问题。当前今天新增的多条 progress 记录已经把 suggestion JSON 和长分析文本直接写进了“变更”字段；请结合 `projects/workplace/progress.md`、`projects/workplace/changes/2026-05-10--codex-stop-019e113e-019e113e--workplace.md`、`99-系统记录/Raw/workplace/2026-05-10.jsonl` 定位摘要生成和写入链路，收紧规则并清理今天这批脏记录。补最关键的回归测试，最后说明清理范围和后续如何避免再污染。","title":"Clean polluted progress entries from today's Stop summaries"},{"appId":"md.obsidian","description":"After `v0.3.0`, the clearest live open loop in `status.md` is post-release Stop-hook noise, and today's log still shows repeated auto writes landing back in `progress.md`. Codex can run the observation-and-fix loop now by checking the current write pattern and then implementing a minimal noise-reduction rule.","prompt":"请在 `/Users/dkx/Documents/Workplace/Knowledge` 做一次 v0.3.0 发布后收口：基于 `projects/workp...
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e1149-019e1149--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1149-019e1149]]
+- **Agent**: codex | **分类**: fix
+
+## 2026-05-10 17:52 — Codex 自动记录本轮响应结束
+
+- **变更**: 1. 清理今天已经写进 `projects/workplace/progress.md` 的噪音记录，并顺手审一遍同批 `codex-stop` 会话页。 为什么是现在：主线工作已经结束，当前状态页明确写着 “Phase 7 已完成…准备 v0.3.0 标签”，剩下的开放项之一就是“按需清理历史 codex-stop 噪音记录” [status.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/status.md:20) [status.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/status.md:41)。`progress.md` 今天 17:45 和 17:51 的自动记录已经混入大段 suggestion JSON、过长分析文本和过时判断，属于会继续污染检索与交接的高噪音条目 [progress.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/progress.md:22) [progress.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/progress.md:8)。 为什么是你：这些噪音都落在你当前活跃的 `Knowledge` vault 和 `obs-mem` 产物里，不是外部仓库问题。 为什么还没做：Phase 7 刚在 17:49 收口并打到 `v0.3.0`，清理被留作发布后事项，而不是阻塞发布的前置项 [progress.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/progress.md:14) [status.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/status.md:41)。 2. 立刻做一轮发布后观察，确认 Codex Stop hook 是否还在持续制造噪音；如果是，再决定是否收紧聚合策略或临时关闭 Stop hook。 为什么是现在：状态页把“发布后观察 Codex Stop hook 是否仍产生噪音记录”列成第一条下一步行动 [status.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/status.md:40)。今天 17:45 之后，`progress.md` 仍在连续追加“Codex 自动记录本轮响应结束”条目，说明系统此刻还在写入新噪音 [p...
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e114a-019e114a--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e114a-019e114a]]
+- **Agent**: codex | **分类**: tooling
+
+## 2026-05-10 17:51 — Codex 自动记录本轮响应结束
+
+- **变更**: High-signal repo findings: - `Workplace` root is not the active repo. Its `master` branch is still unborn with no commits, so it has no meaningful history for next-task selection. All useful activity is in `Knowledge/`. `Knowledge` is on `codex/agent-memory-multiproject`, with `HEAD` at `4a8bf50` tagged `v0.3.0`; recent substantive commits today were `3819020` Phase 3, `dfa3082` Phase 5, `2540135` Phase 6, and `4a8bf50` Phase 7. - Already completed today, so avoid suggesting them again: - Phase 5 migration is done. - Phase 6 cross-project distill/library seed work is done. - Phase 7 docs cleanup/release prep is done. - `v0.3.0` tag already exists. - Status page explicitly says “Phase 7 已完成” and “已知问题: 无” in [Knowledge/projects/workplace/status.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/status.md:20). - The only current uncommitted changes in `Knowledge` are fresh auto-memory artifacts, not product/code work: `99-系统记录/Logs/2026-05-10-codex-hook.log`, `99-系统记录/Raw/workplace/2026-05-10.jsonl`, and `projects/workplace/progress.md`. That means the main implementation branch is effectively closed, and the remaining work is about memory hygiene/recording quality. -...
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e114a-019e114a--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e114a-019e114a]]
+- **Agent**: codex | **分类**: tooling
+
+## 2026-05-10 17:49 — Codex 自动记录本轮响应结束
+
+- **变更**: 已完成 Phase 7。 更新内容包括：v0.3 project-first 入口文档、`Home/总览/项目索引/分类说明/CLAUDE.md`、`library/` 残留旧 wiki-link 清理，以及 `obs-mem` 双写收口：`session-end` 默认不再写旧编号语义笔记，保留 `--legacy-semantic` 显式兼容；`snapshot` 只写 `projects/<project>/status.md`。 验证已跑完：`test_obs_mem.py` 24 tests OK，`obs-mem`/Claude hook/Codex hook `py_compile` 通过，Claude settings JSON 校验通过，`obs-mem doctor` 通过，TestRegression 端到端流程和 Codex Stop hook 模拟通过。 Git 已收口：提交 `4a8bf50`，标签 `v0.3.0` 指向该提交。当前 final 前工作树干净。 ::git-stage{cwd="/Users/dkx/Documents/Workplace/Knowledge"} ::git-commit{cwd="/Users/dkx/Documents/Workplace/Knowledge"}
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e113a-019e113b--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e113a-019e113b]]
+- **Agent**: codex | **分类**: tooling
+
 ## 2026-05-10 17:45 — Codex 自动记录本轮响应结束
 
 - **变更**: {"suggestions":[{"appId":"md.obsidian","description":"今天的 hook 日志仍有大量 `cwd=/Users/dkx/Documents/Tools` 被写进 `Sessions/workplace` 的记录，说明 Workplace memory 还在持续吸收外部会话。Codex 可以直接沿着 Stop hook 到 `obs-mem` 的项目解析链路修掉它，并补回归测试防止继续串写。","prompt":"请在 `/Users/dkx/Documents/Workplace/Knowledge` 修复 Codex Stop hook / `obs-mem` 的跨项目归档错误。证据在 `Knowledge/99-系统记录/Logs/2026-05-10-codex-hook.log`：今天多次出现 `cwd=/Users/dkx/Documents/Tools`，但输出仍写到 `99-系统记录/Sessions/workplace/...`。请检查 `/Users/dkx/.codex/hooks/obs_mem_session_end.py`、`Knowledge/.codex/bin/obs-mem`、`.agent-memory.json` 解析和 workspace fallback，直接实现可验证修复，并补一条能防止外部 cwd 被错误归档到 workplace 的回归测试。最后说明根因、修改点和验证结果。","title":"Stop routing Tools sessions into Workplace memory"},{"appId":"md.obsidian","description":"`projects/workplace/progress.md` 今天已经混入 suggestion JSON 和超长分析文本，说明自动 summary 写入路径会污染项目日志。Codex 可以收紧摘要生成和写入规则，顺手清掉今天这批脏记录，避免下一轮 Stop 再把垃圾写进 progress。","prompt":"请在 `/Users/dkx/Documents/Workplace/Knowledge` 修复 `projects/workplace/progress.md` 的自动摘要污染问题。当前今天新增的多条 progress 记录已经把 suggestion JSON 和长分析文本直接写进了“变更”字段，来源可结合 `projects/workplace/progress.md`、`projects/workplace/changes/2026-05-10--codex-stop-019e113e-019e113e--workplace.md` 和 `99-系统记录/Raw/w...

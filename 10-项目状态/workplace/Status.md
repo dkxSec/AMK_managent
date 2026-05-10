@@ -1,6 +1,6 @@
 ---
-created: 2026-05-09
-updated: 2026-05-09
+created: 2026-05-10
+updated: 2026-05-10
 type: project
 status: active
 tags:
@@ -21,13 +21,11 @@ repo: Workplace
 
 ## 当前状态
 
-Agent 记忆库基础闭环已切到新信息架构：新记录写入 99-系统记录 与人工语义分类，旧 70-Agent-Memory 保留读取兼容。
+Agent Knowledge Base v0.3 Phase 0 completed: v0.2 baseline commit/tag created and obs-mem plus hook backups generated.
 
 ## 运行和验证
 
-- `python3 /Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py`
-- `python3 -m py_compile /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem /Users/dkx/Documents/Workplace/.claude/hooks/agent-memory.py`
-- `python3 -m json.tool /Users/dkx/Documents/Workplace/.claude/settings.local.json`
+- `git commit 471418f; git tag v0.2-baseline; cp backup files`
 
 ## 已知问题
 
@@ -35,9 +33,9 @@ Agent 记忆库基础闭环已切到新信息架构：新记录写入 99-系统�
 
 ## 下一步行动
 
-- [ ] 复核迁移清单后再执行历史内容移动或归档
+- [ ] Proceed to Phase 1: create projects/library structure, templates, and init-project command.
 
 ## 近期日志
 
 - [[99-系统记录/Sessions/workplace]]
-- [[99-系统记录/Raw/workplace/2026-05-09.jsonl]]
+- [[99-系统记录/Raw/workplace/2026-05-10.jsonl]]

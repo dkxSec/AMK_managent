@@ -1,5 +1,6 @@
 import importlib.machinery
 import importlib.util
+import io
 import json
 import os
 import subprocess
@@ -13,11 +14,23 @@ from typing import Optional
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OBS_MEM = REPO_ROOT / ".codex" / "bin" / "obs-mem"
+WORKSPACE_ROOT = REPO_ROOT.parent
+CLAUDE_HOOK = WORKSPACE_ROOT / ".claude" / "hooks" / "agent-memory.py"
+CODEX_STOP_HOOK = Path("/Users/dkx/.codex/hooks/obs_mem_session_end.py")
 
 
 def load_obs_mem_module():
     loader = importlib.machinery.SourceFileLoader("obs_mem_cli", str(OBS_MEM))
     spec = importlib.util.spec_from_loader("obs_mem_cli", loader)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def load_python_script(path: Path, module_name: str):
+    loader = importlib.machinery.SourceFileLoader(module_name, str(path))
+    spec = importlib.util.spec_from_loader(module_name, loader)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -808,6 +821,116 @@ project: Workplace
             help_result = self.run_obs_mem(vault, "init-project", "--help")
             self.assertEqual(help_result.returncode, 0, help_result.stderr)
             self.assertIn("--workspace", help_result.stdout)
+
+    def test_claude_hook_captures_before_files_and_passes_them_to_session_end(self) -> None:
+        hook = load_python_script(CLAUDE_HOOK, "claude_agent_memory_hook_test")
+        session_id = "unit-phase4-claude"
+        before_path = Path(f"/tmp/obs-mem-before-{session_id}.json")
+        if before_path.exists():
+            before_path.unlink()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / "edited.py"
+                target.write_text("\n".join(f"line {index}" for index in range(60)), encoding="utf-8")
+                context = hook.MemoryContext(project="Workplace", vault=REPO_ROOT)
+                commands: list[tuple[str, ...]] = []
+
+                def fake_run_obs_mem(_context, *args, hook_event=""):
+                    commands.append(tuple(args))
+
+                with mock.patch.object(hook, "run_obs_mem", side_effect=fake_run_obs_mem):
+                    hook.handle_post_tool_use(
+                        context,
+                        {
+                            "hook_event_name": "PostToolUse",
+                            "session_id": session_id,
+                            "tool_name": "Edit",
+                            "tool_input": {"file_path": str(target)},
+                            "tool_response": {"status": 0},
+                        },
+                    )
+
+                    self.assertTrue(before_path.exists())
+                    before_data = json.loads(before_path.read_text(encoding="utf-8"))
+                    target_key = str(target.resolve())
+                    self.assertIn(target_key, before_data)
+                    self.assertIn("line 0", before_data[target_key])
+                    self.assertIn("line 49", before_data[target_key])
+                    self.assertNotIn("line 50", before_data[target_key])
+
+                    hook.handle_session_end(
+                        context,
+                        {
+                            "hook_event_name": "SessionEnd",
+                            "session_id": session_id,
+                            "reason": "unit-test",
+                        },
+                    )
+
+                session_commands = [command for command in commands if command and command[0] == "session-end"]
+                self.assertEqual(len(session_commands), 1)
+                session_command = session_commands[0]
+                self.assertIn("--capture-diff", session_command)
+                self.assertIn("--before-files", session_command)
+                self.assertEqual(session_command[session_command.index("--before-files") + 1], str(before_path))
+                self.assertFalse(before_path.exists())
+        finally:
+            if before_path.exists():
+                before_path.unlink()
+
+    def test_claude_hook_pre_tool_use_captures_before_write(self) -> None:
+        hook = load_python_script(CLAUDE_HOOK, "claude_agent_memory_pre_hook_test")
+        session_id = "unit-phase4-pre"
+        before_path = Path(f"/tmp/obs-mem-before-{session_id}.json")
+        if before_path.exists():
+            before_path.unlink()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / "relative-edit.md"
+                target.write_text("before content\n", encoding="utf-8")
+                payload = {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": session_id,
+                    "cwd": tmp,
+                    "tool_name": "Write",
+                    "tool_input": {"file_path": "relative-edit.md"},
+                }
+
+                hook.handle_pre_tool_use(payload)
+                target.write_text("after content\n", encoding="utf-8")
+                hook.handle_pre_tool_use(payload)
+
+                before_data = json.loads(before_path.read_text(encoding="utf-8"))
+                target_key = str(target.resolve())
+                self.assertEqual(before_data[target_key], "before content")
+        finally:
+            if before_path.exists():
+                before_path.unlink()
+
+    def test_codex_stop_hook_passes_capture_diff_to_session_end(self) -> None:
+        hook = load_python_script(CODEX_STOP_HOOK, "codex_stop_hook_test")
+        commands: list[list[str]] = []
+
+        def fake_run_obs_mem(cmd, cwd, env, session_id, turn_id, action):
+            commands.append(cmd)
+            return subprocess.CompletedProcess(cmd, 0, "ok", "")
+
+        payload = {
+            "session_id": "unit-phase4-codex",
+            "turn_id": "turn-1",
+            "cwd": str(WORKSPACE_ROOT),
+            "model": "gpt-5.5",
+            "transcript_path": "/tmp/test.jsonl",
+            "last_assistant_message": "测试 v0.3 hook 适配。",
+        }
+        with mock.patch.object(hook, "run_obs_mem", side_effect=fake_run_obs_mem), mock.patch.object(
+            sys, "stdin", io.StringIO(json.dumps(payload, ensure_ascii=False))
+        ):
+            self.assertEqual(hook.main(), 0)
+
+        session_commands = [command for command in commands if len(command) > 1 and command[1] == "session-end"]
+        self.assertEqual(len(session_commands), 1)
+        self.assertIn("--capture-diff", session_commands[0])
 
 
 if __name__ == "__main__":

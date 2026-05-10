@@ -336,6 +336,47 @@ def git_value(cwd: Path, *args: str) -> str:
     return result.stdout.strip()
 
 
+def capture_git_diff(workspace: Path, max_lines: int = 100) -> str:
+    try:
+        result = subprocess.run(
+            ["git", "diff", "HEAD"],
+            cwd=workspace,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+    except FileNotFoundError:
+        return ""
+    if result.returncode != 0:
+        return ""
+    lines = [line for line in result.stdout.splitlines() if not line.startswith("Binary files ")]
+    original_count = len(lines)
+    if max_lines >= 0 and original_count > max_lines:
+        lines = lines[:max_lines]
+        lines.append(f"（截断，原始共 {original_count} 行）")
+    return str(redact("\n".join(lines))).strip()
+
+
+def capture_file_snapshot(file_paths: list[str], max_lines_per_file: int = 50) -> dict[str, str]:
+    snapshots: dict[str, str] = {}
+    for file_path in file_paths:
+        path = Path(file_path).expanduser()
+        if not path.exists():
+            snapshots[file_path] = "（文件不存在 — 新建）"
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            snapshots[file_path] = "（二进制文件，跳过）"
+            continue
+        lines = text.splitlines()
+        if max_lines_per_file >= 0 and len(lines) > max_lines_per_file:
+            lines = lines[:max_lines_per_file] + [f"（截断，原始共 {len(text.splitlines())} 行）"]
+        snapshots[file_path] = str(redact("\n".join(lines))).strip()
+    return snapshots
+
+
 def bullet_lines(items: Iterable[str], fallback: str = "- none") -> str:
     values = [item for item in items if item]
     if not values:
@@ -523,6 +564,21 @@ def append_progress_entry(
     return progress_path
 
 
+def change_record_before_section(before_snapshots: Optional[dict[str, str]]) -> str:
+    if not before_snapshots:
+        return "暂未捕获修改前内容；Phase 3 将通过 --capture-diff 写入。"
+    sections: list[str] = []
+    for file_path, snapshot in before_snapshots.items():
+        sections.append(f"### `{file_path}`\n\n```text\n{redact(snapshot)}\n```")
+    return "\n\n".join(sections)
+
+
+def change_record_after_section(diff_output: str) -> str:
+    if not diff_output:
+        return "暂未捕获修改后内容；Phase 3 将通过 --capture-diff 写入。"
+    return f"```diff\n{redact(diff_output)}\n```"
+
+
 def write_change_record(
     context: MemoryContext,
     date: str,
@@ -531,11 +587,15 @@ def write_change_record(
     args: argparse.Namespace,
     events: list[dict[str, Any]],
     session_relative: str,
+    before_snapshots: Optional[dict[str, str]] = None,
+    diff_output: str = "",
 ) -> Path:
     files = unique_lines([event.get("file", "") for event in events if event.get("file")])
     commands = unique_lines([event.get("command", "") for event in events if event.get("command")])
     title = args.goal or slug
     files_yaml = yaml_list(files) if files else "  - none"
+    before_section = change_record_before_section(before_snapshots)
+    after_section = change_record_after_section(diff_output)
     content = f"""---
 created: {date}
 updated: {date}
@@ -562,11 +622,11 @@ files_changed:
 
 ## 修改前
 
-暂未捕获修改前内容；Phase 3 将通过 --capture-diff 写入。
+{before_section}
 
 ## 修改后
 
-暂未捕获修改后内容；Phase 3 将通过 --capture-diff 写入。
+{after_section}
 
 ## 操作记录
 
@@ -909,6 +969,18 @@ def cmd_session_end(args: argparse.Namespace) -> int:
     change_relative = f"{PROJECTS_DIR}/{context.project_slug}/changes/{semantic_note_name(date, slug, context.project_slug)}"
     session_link = f"[[{wiki_link_target(session_relative)}]]"
     change_link = f"[[{wiki_link_target(change_relative)}]]"
+    before_snapshots: Optional[dict[str, str]] = None
+    before_files = getattr(args, "before_files", None)
+    if before_files:
+        before_path = Path(before_files).expanduser()
+        if before_path.exists():
+            try:
+                before_data = json.loads(before_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                before_data = None
+            if isinstance(before_data, dict):
+                before_snapshots = {str(key): str(redact(value)) for key, value in before_data.items()}
+    diff_output = capture_git_diff(context.workspace) if getattr(args, "capture_diff", False) else ""
     content = f"""---
 created: {date}
 updated: {date}
@@ -988,7 +1060,17 @@ commit_after: {commit}
             events,
             session_relative,
         )
-    change_path = write_change_record(context, date, slug, category_key, args, events, session_relative)
+    change_path = write_change_record(
+        context,
+        date,
+        slug,
+        category_key,
+        args,
+        events,
+        session_relative,
+        before_snapshots=before_snapshots,
+        diff_output=diff_output,
+    )
     progress_path = append_progress_entry(
         context.vault,
         context.project_slug,
@@ -1467,6 +1549,8 @@ def build_parser() -> argparse.ArgumentParser:
     session_end.add_argument("--agent", default=os.environ.get("OBS_MEM_AGENT", "codex"))
     session_end.add_argument("--legacy-semantic", dest="legacy_semantic", action="store_true", default=True)
     session_end.add_argument("--no-legacy-semantic", dest="legacy_semantic", action="store_false")
+    session_end.add_argument("--capture-diff", action="store_true", help="Capture git diff HEAD into the change record.")
+    session_end.add_argument("--before-files", help="JSON file containing before-change snapshots.")
     session_end.set_defaults(func=cmd_session_end)
 
     snapshot = subparsers.add_parser("snapshot", help="Update a project status snapshot note.")

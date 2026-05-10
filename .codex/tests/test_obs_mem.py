@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 from typing import Optional
 
@@ -172,6 +173,119 @@ class ObsMemCliTest(unittest.TestCase):
             self.assertIn("- **Agent**: codex | **分类**: fix", progress_content)
             self.assertIn("- 项目状态：[[projects/workplace/status]]", content)
             self.assertIn("- 变更记录：[[projects/workplace/changes/2026-05-08--agent-memory-script--workplace]]", content)
+
+    def test_change_record_with_diff(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            vault = root / "vault"
+            project_dir = root / "Project"
+            project_dir.mkdir()
+            project_dir.joinpath(".agent-memory.json").write_text(
+                json.dumps({"project": "Workplace", "vault": str(vault)}),
+                encoding="utf-8",
+            )
+            before_file = root / "before-files.json"
+            before_file.write_text(
+                json.dumps(
+                    {
+                        "src/app.py": "print('before')\npassword=old-secret-value\n",
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            diff_lines = [
+                "diff --git a/src/app.py b/src/app.py",
+                "index 1111111..2222222 100644",
+                "--- a/src/app.py",
+                "+++ b/src/app.py",
+                "@@ -1,1 +1,120 @@",
+                "+OPENAI_API_KEY=sk-abc123456789",
+            ]
+            diff_lines.extend(f"+generated line {index}" for index in range(120))
+            mock_diff = "\n".join(diff_lines)
+            obs_mem = load_obs_mem_module()
+
+            def fake_run(command, **kwargs):
+                if command == ["git", "diff", "HEAD"]:
+                    return subprocess.CompletedProcess(command, 0, mock_diff, "")
+                if command[:2] == ["git", "branch"]:
+                    return subprocess.CompletedProcess(command, 0, "codex/test\n", "")
+                if command[:3] == ["git", "rev-parse", "--short"]:
+                    return subprocess.CompletedProcess(command, 0, "abc1234\n", "")
+                if command[:3] == ["git", "rev-parse", "--show-toplevel"]:
+                    return subprocess.CompletedProcess(command, 0, str(project_dir) + "\n", "")
+                return subprocess.CompletedProcess(command, 1, "", "")
+
+            old_cwd = Path.cwd()
+            old_env = {key: os.environ.get(key) for key in ["OBS_MEM_VAULT", "OBS_MEM_NOW", "OBS_MEM_PROJECT"]}
+            try:
+                os.chdir(project_dir)
+                os.environ["OBS_MEM_VAULT"] = str(vault)
+                os.environ["OBS_MEM_NOW"] = "2026-05-08T10:11:12+08:00"
+                os.environ.pop("OBS_MEM_PROJECT", None)
+                with mock.patch.object(obs_mem.subprocess, "run", side_effect=fake_run):
+                    result = obs_mem.main(
+                        [
+                            "session-end",
+                            "--project",
+                            "Workplace",
+                            "--goal",
+                            "Phase 3 diff capture",
+                            "--summary",
+                            "记录修改前和 diff。",
+                            "--slug",
+                            "phase3-diff",
+                            "--capture-diff",
+                            "--before-files",
+                            str(before_file),
+                        ]
+                    )
+            finally:
+                os.chdir(old_cwd)
+                for key, value in old_env.items():
+                    if value is None:
+                        os.environ.pop(key, None)
+                    else:
+                        os.environ[key] = value
+
+            self.assertEqual(result, 0)
+            change_note = vault / "projects" / "workplace" / "changes" / "2026-05-08--phase3-diff--workplace.md"
+            self.assertTrue(change_note.exists())
+            change_content = change_note.read_text(encoding="utf-8")
+            self.assertIn("## 修改前", change_content)
+            self.assertIn("### `src/app.py`", change_content)
+            self.assertIn("print('before')", change_content)
+            self.assertIn("password=[REDACTED]", change_content)
+            self.assertNotIn("old-secret-value", change_content)
+            self.assertIn("## 修改后", change_content)
+            self.assertIn("```diff", change_content)
+            self.assertIn("diff --git a/src/app.py b/src/app.py", change_content)
+            self.assertIn("OPENAI_API_KEY=[REDACTED]", change_content)
+            self.assertNotIn("sk-abc123456789", change_content)
+            self.assertIn("（截断，原始共 126 行）", change_content)
+
+    def test_capture_git_diff_redaction(self) -> None:
+        obs_mem = load_obs_mem_module()
+        diff = "\n".join(
+            [
+                "diff --git a/app.py b/app.py",
+                "+token=sk-abc123456789",
+                "Binary files a/image.png and b/image.png differ",
+            ]
+        )
+
+        def fake_run(command, **kwargs):
+            self.assertEqual(command, ["git", "diff", "HEAD"])
+            self.assertEqual(kwargs["cwd"], Path("/tmp/workspace"))
+            return subprocess.CompletedProcess(command, 0, diff, "")
+
+        with mock.patch.object(obs_mem.subprocess, "run", side_effect=fake_run):
+            output = obs_mem.capture_git_diff(Path("/tmp/workspace"))
+
+        self.assertIn("[REDACTED]", output)
+        self.assertNotIn("sk-abc123456789", output)
+        self.assertNotIn("Binary files", output)
 
     def test_snapshot_writes_to_projects(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

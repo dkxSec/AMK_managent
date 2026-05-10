@@ -17,7 +17,7 @@ health: unknown
 
 ## 概述
 
-Agent Knowledge Base v0.3 Phase 6 已完成并提交；distill 支持 --cross-project 与 --output-to-library，library 已有 3 条种子经验。
+Agent Knowledge Base v0.3 Phase 7 已完成；入口文档已更新到 project-first 架构，旧编号双写默认关闭，全量回归通过，准备 v0.3.0 标签。
 
 ## 技术栈
 
@@ -31,15 +31,21 @@ Agent Knowledge Base v0.3 Phase 6 已完成并提交；distill 支持 --cross-pr
 
 ## 运行方式
 
-- 未记录
+- `python3 .codex/tests/test_obs_mem.py`
+- `python3 -m py_compile .codex/bin/obs-mem /Users/dkx/Documents/Workplace/.claude/hooks/agent-memory.py`
+- `/usr/bin/python3 -m py_compile /Users/dkx/.codex/hooks/obs_mem_session_end.py`
+- `obs-mem doctor`
 
 ## 当前状态
 
-Agent Knowledge Base v0.3 Phase 6 已完成并提交；distill 支持 --cross-project 与 --output-to-library，library 已有 3 条种子经验。
+Agent Knowledge Base v0.3 Phase 7 已完成；入口文档已更新到 project-first 架构，旧编号双写默认关闭，全量回归通过，准备 v0.3.0 标签。
 
 ## 运行和验证
 
-- 未记录
+- `python3 .codex/tests/test_obs_mem.py`
+- `python3 -m py_compile .codex/bin/obs-mem /Users/dkx/Documents/Workplace/.claude/hooks/agent-memory.py`
+- `/usr/bin/python3 -m py_compile /Users/dkx/.codex/hooks/obs_mem_session_end.py`
+- `obs-mem doctor`
 
 ## 已知问题
 
@@ -47,7 +53,8 @@ Agent Knowledge Base v0.3 Phase 6 已完成并提交；distill 支持 --cross-pr
 
 ## 下一步行动
 
-- [ ] 进入 Phase 7 文档更新与清理
+- [ ] 发布后观察 Codex Stop hook 是否仍产生噪音记录
+- [ ] 按需清理历史 codex-stop 噪音记录
 
 ## 近期日志
 

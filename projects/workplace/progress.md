@@ -9,6 +9,22 @@ project: Workplace
 
 <!-- 新条目追加到此行下方 -->
 
+## 2026-05-10 16:09 — Codex 自动记录本轮响应结束
+
+- **变更**: Phase 2 已全部完成并提交。 这次补齐了剩余 T2.10-T2.16： - T2.10：`search --legacy` 已注册并有显式 help 测试。 - T2.11-T2.13：显式测试函数已存在并覆盖 `session-end` 写 progress/change record、`snapshot` 写 `projects/<proj>/status.md`、`search` 默认覆盖 `projects/` 和 `library/`。 - T2.14：已按审阅反馈修正为真实多进程并发追加测试，覆盖 marker 唯一、frontmatter `updated`、所有并发条目和 wiki-link 保留。 - T2.15：真实 vault 集成流已跑通。 - T2.16：已创建提交 `b805589 v0.3 Phase 2: session-end/snapshot/search write to projects/`。 验证结果： ```bash python3 .codex/tests/test_obs_mem.py # Ran 14 tests in 1.239s # OK python3 -m py_compile .codex/bin/obs-mem # exit 0 ``` 最终提交后又因为 Codex/obs-mem 自动记录产生了新的未提交系统记录文件，主要是 `99-系统记录/Logs`、`Raw`、`projects/workplace/progress.md` 和一组 `codex-stop` session/change 记录；这些是在提交后的验证/自动 hook 期间生成的，不属于 Phase 2 实现提交本体。 ::git-stage{cwd="/Users/dkx/Documents/Workplace/Knowledge"} ::git-commit{cwd="/Users/dkx/Documents/Workplace/Knowledge"}
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e10d9-019e10e5--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10d9-019e10e5]]
+- **Agent**: codex | **分类**: tooling
+
+## 2026-05-10 16:08 — Codex 自动记录本轮响应结束
+
+- **变更**: {"suggestions":[{"appId":"md.obsidian","description":"`Knowledge` 是真正活跃的仓库：分支还停在 `codex/agent-memory-multiproject`，Phase 1 后没有新的功能提交，当前未提交源码改动里最关键的是刚补真的并发回归测试。把 T-2.14 跑实、收口 T-2.15/T-2.16，会比继续开新坑更直接。","prompt":"请在 `/Users/dkx/Documents/Workplace/Knowledge` 这个仓库里完成 Agent Knowledge Base v0.3 Phase 2 的最后收口。重点检查 `Knowledge/.codex/tests/test_obs_mem.py` 里刚补的 `test_append_progress_entry_concurrency`，确认它真的覆盖了 `implementation-plan.md` 里的 T-2.14，然后跑完整的 Phase 2 验证链路；如果还有边角问题就顺手修掉，最后把 Phase 2 整理成一次正式提交，而不是停留在 auto backup 和未提交改动状态。","title":"Finish and commit the real Phase 2 closeout in Knowledge"},{"appId":"md.obsidian","description":"`projects/workplace/status.md` 已经把“进入 Phase 3: `--capture-diff` 与源文件备份”写成下一步，而现在 `changes/` 里的记录仍主要是占位式自动落库。这个链路一旦补上，知识库就会立刻从“记了结论”升级成“能回放改动”。","prompt":"请继续推进 `/Users/dkx/Documents/Workplace/Knowledge` 里的 Agent Knowledge Base v0.3，直接实现 `implementation-plan.md` 里 Phase 3 的主链路。请从 `Knowledge/.codex/bin/obs-mem` 入手，完成 git diff 捕获、change record 的修改前/后内容填充、`session-end --capture-diff` 接线，以及最关键的回归测试，让新生成的 `projects/<project>/changes/*.md` 不再只是占位记录。最后告诉我完成了哪些 T-3.x，以及如何验证。","title":"Implement capture-diff before more auto records pile up"}]}
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e10ea-019e10ea--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10ea-019e10ea]]
+- **Agent**: codex | **分类**: tooling
+
 ## 2026-05-10 16:08 — 完成 Agent Knowledge Base v0.3 Phase 2
 
 - **变更**: 补齐 T2.10-T2.14 显式测试，修正 T2.14 为真实多进程并发追加测试，完成 T2.15 集成验证并准备 T2.16 提交。

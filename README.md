@@ -81,6 +81,8 @@ OBS_MEM_AGENT=codex \
 ```bash
 obs-mem doctor
 obs-mem init-project <ProjectName>
+obs-mem init-project <ProjectName> --workspace /path/to/project --register
+obs-mem index-projects
 obs-mem status
 obs-mem status --global
 obs-mem search "<关键词>"
@@ -97,7 +99,8 @@ obs-mem codex-import --dry-run --latest
 写入行为：
 
 - `event`: 追加 Raw JSONL 到 `99-系统记录/Raw/<project>/YYYY-MM-DD.jsonl`。
-- `init-project`: 初始化 `10-projects/<project>/status.md`、`progress.md`、`rules.md` 和 `changes/`。
+- `init-project`: 初始化 `10-projects/<project>/status.md`、`progress.md`、`rules.md`、`changes/` 和 `documents/`；加 `--workspace <path> --register` 时会在项目工作区写入 `.agent-memory.json`，加 `--no-index` 可跳过索引更新。
+- `index-projects`: 扫描 `10-projects/` 下的项目状态，更新 `00-总览/项目索引.md` 的 `## 已注册项目` 表格。
 - `session-end`: 写完整 Session note 到 `99-系统记录/Sessions/<project>/`，生成 `10-projects/<project>/changes/` 变更记录，并在 `progress.md` 追加索引条目；需要旧编号语义笔记时显式加 `--legacy-semantic`。
 - `snapshot`: 覆盖更新 `10-projects/<project>/status.md`。
 - `distill`: 生成候选报告到 `90-待整理/Distill-Candidates/<project>/`，并输出候选经验条目到 `20-library/`。
@@ -130,6 +133,7 @@ obs-mem codex-import --dry-run --latest
 已知接入点：
 
 - `/Users/dkx/Documents/Workplace/.agent-memory.json`
+- `/Users/dkx/Documents/Tools/.agent-memory.json`
 
 Workplace 外部项目必须显式配置 `.agent-memory.json`，避免误写入本 vault。
 

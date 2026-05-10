@@ -23,7 +23,28 @@ Codex.app 已经用官方 ChatGPT 账号登录，但请求仍然被发往 API �
 - 在官方账号模式下，移除或隔离中转站配置，避免客户端继续读取硬编码 API base 和 key。
 - 若需要双轨使用，使用独立配置目录隔离，例如 app 与 CLI 使用不同 `CODEX_HOME`，避免互相覆盖 `auth.json` 和认证配置。
 
-## 适用条件
+
+```
+~/.codex/auth.json 
+
+  {
+    "auth_mode": "apikey",
+    "OPENAI_API_KEY": "sk-8kgq..."
+  }
+
+```
+
+```
+`~/.codex/config.toml`
+
+model = "gpt-5.5"
+openai_base_url = "https://api.freemodel.dev/v1"
+api_key = "sk-8kgq..."   # jmrai 中转 key
+max_tokens = 1000000
+model_reasoning_effort = "xhigh"
+personality = "pragmatic"
+service_tier = "fast"
+```
 
 - 工具同时支持 API key/base URL 配置和 OAuth/账号登录。
 - 报错是认证类 401，且请求目标或日志显示仍在访问中转站域名。

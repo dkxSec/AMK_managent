@@ -54,6 +54,8 @@ Typical calls:
 
 ```bash
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem doctor
+OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem init-project Tools --workspace /Users/dkx/Documents/Tools --register
+OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem index-projects
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem event --type command --cmd "pnpm test" --status failed --note "缺少依赖"
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem session-end --goal "实现自动记忆脚本" --summary "补齐 event/session-end/snapshot/search"
 OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge .codex/bin/obs-mem snapshot --state "obs-mem 已切换到新信息架构" --next "复核迁移清单"
@@ -88,6 +90,8 @@ Paths:
 - Raw events: `99-系统记录/Raw/<project>/YYYY-MM-DD.jsonl`.
 - Session notes: `99-系统记录/Sessions/<project>/YYYY-MM-DD-<slug>.md`.
 - Project snapshots: `10-projects/<project>/status.md`.
+- Project documents: `10-projects/<project>/documents/`.
+- Project index: `00-总览/项目索引.md`.
 - Distillation candidates: `90-待整理/Distill-Candidates/<project>/YYYY-MM-DD-candidates.md`.
 - Change records: `10-projects/<project>/changes/YYYY-MM-DD--<slug>--<project>.md`.
 

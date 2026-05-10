@@ -1326,6 +1326,151 @@ project: Workplace
             self.assertIn("version:", content)
             self.assertIn("project:", content)
 
+    def test_ensure_project_initialized_creates_dirs(self) -> None:
+        module = load_obs_mem_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp).resolve()
+
+            created = module.ensure_project_initialized(vault, "Beta Project")
+
+            project_dir = vault / "10-projects" / "beta-project"
+            self.assertTrue(created)
+            self.assertTrue((project_dir / "status.md").exists())
+            self.assertTrue((project_dir / "progress.md").exists())
+            self.assertTrue((project_dir / "rules.md").exists())
+            self.assertTrue((project_dir / "documents" / "README.md").exists())
+
+            self.assertFalse(module.ensure_project_initialized(vault, "Beta Project"))
+
+    def test_event_preinitializes_new_project(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+
+            result = self.run_obs_mem(vault, "event", "--project", "Tools", "--type", "note", "--note", "pre-init")
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((vault / "10-projects" / "tools" / "status.md").exists())
+            self.assertTrue((vault / "10-projects" / "tools" / "progress.md").exists())
+            self.assertTrue((vault / "99-系统记录" / "Raw" / "tools" / "2026-05-08.jsonl").exists())
+
+    def test_register_creates_agent_memory_json(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            workspace = vault / "tools-workspace"
+            workspace.mkdir()
+
+            result = self.run_obs_mem(
+                vault,
+                "init-project",
+                "Tools",
+                "--workspace",
+                str(workspace),
+                "--register",
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            config = json.loads((workspace / ".agent-memory.json").read_text(encoding="utf-8"))
+            self.assertEqual(config, {"project": "Tools", "vault": str(vault.resolve())})
+            self.assertIn(f"Registered Tools -> {workspace.resolve() / '.agent-memory.json'}", result.stdout)
+
+    def test_register_idempotent(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            workspace = vault / "tools-workspace"
+            workspace.mkdir()
+
+            first = self.run_obs_mem(vault, "init-project", "Tools", "--workspace", str(workspace), "--register")
+            second = self.run_obs_mem(vault, "init-project", "Tools", "--workspace", str(workspace), "--register")
+
+            self.assertEqual(first.returncode, 0, first.stderr)
+            self.assertEqual(second.returncode, 0, second.stderr)
+            config = json.loads((workspace / ".agent-memory.json").read_text(encoding="utf-8"))
+            self.assertEqual(config["project"], "Tools")
+            self.assertIn("Already registered Tools", second.stdout)
+
+    def test_register_conflict_does_not_overwrite(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            workspace = vault / "tools-workspace"
+            workspace.mkdir()
+            config_path = workspace / ".agent-memory.json"
+            config_path.write_text(json.dumps({"project": "Other", "vault": "/tmp/other"}), encoding="utf-8")
+
+            result = self.run_obs_mem(vault, "init-project", "Tools", "--workspace", str(workspace), "--register")
+
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("registration conflict", result.stderr)
+            self.assertEqual(json.loads(config_path.read_text(encoding="utf-8"))["project"], "Other")
+
+    def test_index_projects_generates_table(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            self.run_obs_mem(vault, "init-project", "Workplace")
+            self.run_obs_mem(vault, "init-project", "Tools")
+
+            result = self.run_obs_mem(vault, "index-projects")
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            index = vault / "00-总览" / "项目索引.md"
+            content = index.read_text(encoding="utf-8")
+            self.assertIn("## 已注册项目", content)
+            self.assertIn("| Workplace | [[10-projects/workplace/status|status]] | active | 2026-05-08 |", content)
+            self.assertIn("| Tools | [[10-projects/tools/status|status]] | active | 2026-05-08 |", content)
+
+    def test_index_projects_updates_existing_table(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            overview = vault / "00-总览"
+            overview.mkdir(parents=True)
+            index = overview / "项目索引.md"
+            index.write_text(
+                """# 项目索引
+
+保留介绍。
+
+## 已注册项目
+
+| stale |
+
+## 其他
+
+保留尾部。
+""",
+                encoding="utf-8",
+            )
+            self.run_obs_mem(vault, "init-project", "Tools", "--no-index")
+
+            result = self.run_obs_mem(vault, "index-projects")
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            content = index.read_text(encoding="utf-8")
+            self.assertIn("保留介绍。", content)
+            self.assertIn("## 其他\n\n保留尾部。", content)
+            self.assertNotIn("| stale |", content)
+            self.assertEqual(content.count("## 已注册项目"), 1)
+            self.assertIn("| Tools | [[10-projects/tools/status|status]] | active | 2026-05-08 |", content)
+
+    def test_init_project_updates_index_unless_disabled(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+
+            self.run_obs_mem(vault, "init-project", "Tools")
+            self.run_obs_mem(vault, "init-project", "Hidden Project", "--no-index")
+
+            content = (vault / "00-总览" / "项目索引.md").read_text(encoding="utf-8")
+            self.assertIn("| Tools | [[10-projects/tools/status|status]] | active | 2026-05-08 |", content)
+            self.assertNotIn("Hidden Project", content)
+
+    def test_doctor_warns_uninitialized_project(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+
+            result = self.run_obs_mem(vault, "doctor", "--project", "Missing Project")
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("项目未初始化", result.stdout)
+            self.assertIn("obs-mem init-project Missing Project", result.stdout)
+
     def test_claude_hook_captures_before_files_and_passes_them_to_session_end(self) -> None:
         hook = load_python_script(CLAUDE_HOOK, "claude_agent_memory_hook_test")
         session_id = "unit-phase4-claude"

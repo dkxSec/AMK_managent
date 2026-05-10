@@ -17,7 +17,7 @@ health: unknown
 
 ## 概述
 
-Agent Knowledge Base v0.4 Phase 1 已完成：documents 层初始化、documents README 版本索引、status 版本文档 helper、snapshot 当前版本参数，以及 4 个项目文档模板已落地；全量 obs-mem 单测通过。
+Agent Knowledge Base v0.4 Phase 4 已完成：多项目 pre-init、init-project --register/--no-index、index-projects、doctor 未初始化提示已落地；全量 obs-mem 单测 51 tests OK。
 
 ## 技术栈
 
@@ -31,19 +31,17 @@ Agent Knowledge Base v0.4 Phase 1 已完成：documents 层初始化、documents
 
 ## 运行方式
 
-- `python3 .codex/tests/test_obs_mem.py # Ran 42 tests, OK`
+- `python3 .codex/tests/test_obs_mem.py # Ran 51 tests, OK`
 - `python3 -m py_compile .codex/bin/obs-mem`
-- `临时 vault init-project TestProject 验收`
 
 ## 当前状态
 
-Agent Knowledge Base v0.4 Phase 1 已完成：documents 层初始化、documents README 版本索引、status 版本文档 helper、snapshot 当前版本参数，以及 4 个项目文档模板已落地；全量 obs-mem 单测通过。
+Agent Knowledge Base v0.4 Phase 4 已完成：多项目 pre-init、init-project --register/--no-index、index-projects、doctor 未初始化提示已落地；全量 obs-mem 单测 51 tests OK。
 
 ## 运行和验证
 
-- `python3 .codex/tests/test_obs_mem.py # Ran 42 tests, OK`
+- `python3 .codex/tests/test_obs_mem.py # Ran 51 tests, OK`
 - `python3 -m py_compile .codex/bin/obs-mem`
-- `临时 vault init-project TestProject 验收`
 
 ## 已知问题
 
@@ -51,7 +49,7 @@ Agent Knowledge Base v0.4 Phase 1 已完成：documents 层初始化、documents
 
 ## 下一步行动
 
-- [ ] 继续按 v0.4 implementation-plan 推进 Phase 2：progress.md 格式重构。
+- [ ] 继续 Phase 5：补齐 README 命令文档与最终 A1-A9 验收。
 
 ## 近期日志
 

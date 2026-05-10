@@ -1124,6 +1124,15 @@ def update_status_version_docs(vault: Path, project: str, version: str, doc_name
     return status_path
 
 
+def ensure_project_initialized(vault: Path, project: str, workspace: Optional[Path] = None) -> bool:
+    project_slug = safe_slug(project)
+    project_dir = vault / PROJECTS_DIR / project_slug
+    if project_dir.is_dir():
+        return False
+    ensure_project_dirs(vault, project_slug, project, workspace)
+    return True
+
+
 def ensure_project_dirs(vault: Path, project_slug: str, project_name: str, workspace: Optional[Path] = None) -> list[Path]:
     ensure_standard_dirs(vault)
     current = now()
@@ -1169,6 +1178,100 @@ def ensure_project_dirs(vault: Path, project_slug: str, project_name: str, works
         path.write_text(content, encoding="utf-8")
         created.append(path)
     return [project_dir, changes_dir, documents_dir, gitkeep, documents_readme, *created]
+
+
+def register_project_workspace(vault: Path, project_name: str, workspace: Path) -> tuple[Path, bool]:
+    workspace = workspace.expanduser().resolve()
+    workspace.mkdir(parents=True, exist_ok=True)
+    config_path = workspace / PROJECT_CONFIG
+    config = {"project": project_name, "vault": str(vault.resolve())}
+    if config_path.exists():
+        try:
+            existing = json.loads(config_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise SystemExit(f"registration conflict: invalid {PROJECT_CONFIG}: {config_path}: {exc}")
+        if not isinstance(existing, dict):
+            raise SystemExit(f"registration conflict: invalid {PROJECT_CONFIG}: {config_path}: expected JSON object")
+        if existing.get("project") == project_name and existing.get("vault") == config["vault"]:
+            return config_path, False
+        raise SystemExit(
+            f"registration conflict: {config_path} already points to project={existing.get('project')!r}, "
+            f"vault={existing.get('vault')!r}"
+        )
+    config_path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return config_path, True
+
+
+def latest_doc_link(vault: Path, project_slug: str) -> str:
+    documents_dir = vault / PROJECTS_DIR / project_slug / "documents"
+    if not documents_dir.exists():
+        return "—"
+    versions = [path for path in documents_dir.iterdir() if path.is_dir() and path.name.startswith("v")]
+    if not versions:
+        return "—"
+    latest = sorted(versions, key=lambda path: path.name)[-1]
+    prd = latest / "PRD.md"
+    if prd.exists():
+        return f"[[{PROJECTS_DIR}/{project_slug}/documents/{latest.name}/PRD|PRD {latest.name}]]"
+    docs = sorted(path for path in latest.glob("*.md") if path.name != "README.md")
+    if not docs:
+        return "—"
+    first = docs[0]
+    return f"[[{PROJECTS_DIR}/{project_slug}/documents/{latest.name}/{first.stem}|{first.stem} {latest.name}]]"
+
+
+def project_index_rows(vault: Path) -> list[str]:
+    projects_dir = vault / PROJECTS_DIR
+    if not projects_dir.exists():
+        return []
+    rows: list[str] = []
+    for project_dir in sorted(path for path in projects_dir.iterdir() if path.is_dir()):
+        status_path = project_dir / "status.md"
+        metadata: dict[str, str] = {}
+        if status_path.exists():
+            metadata, _ = parse_frontmatter(status_path.read_text(encoding="utf-8", errors="ignore"))
+        project_name = metadata.get("project") or project_dir.name
+        status = metadata.get("status") or "unknown"
+        updated = metadata.get("updated") or "—"
+        status_link = f"[[{PROJECTS_DIR}/{project_dir.name}/status|status]]"
+        rows.append(f"| {project_name} | {status_link} | {status} | {updated} | {latest_doc_link(vault, project_dir.name)} |")
+    return rows
+
+
+def render_project_index_section(rows: list[str]) -> str:
+    table = [
+        "## 已注册项目",
+        "",
+        "| 项目 | 目录 | 状态 | 最近更新 | 文档 |",
+        "|------|------|------|---------|------|",
+        *rows,
+    ]
+    return "\n".join(table).rstrip() + "\n"
+
+
+def update_index_table(index_path: Path, rows: list[str]) -> Path:
+    section = render_project_index_section(rows)
+    if not index_path.exists():
+        index_path.parent.mkdir(parents=True, exist_ok=True)
+        index_path.write_text(f"# 项目索引\n\n{section}", encoding="utf-8")
+        return index_path
+    content = index_path.read_text(encoding="utf-8")
+    pattern = re.compile(r"^## 已注册项目\s*$[\s\S]*?(?=^##\s+|\Z)", re.MULTILINE)
+    if pattern.search(content):
+        updated = pattern.sub(section.rstrip() + "\n\n", content).rstrip() + "\n"
+    else:
+        updated = content.rstrip() + "\n\n" + section
+    index_path.write_text(updated, encoding="utf-8")
+    return index_path
+
+
+def cmd_index_projects(args: argparse.Namespace) -> int:
+    context = resolve_context(args)
+    ensure_standard_dirs(context.vault)
+    index_path = ensure_inside_vault(context.vault, context.vault / "00-总览" / "项目索引.md")
+    path = update_index_table(index_path, project_index_rows(context.vault))
+    print(path.relative_to(context.vault))
+    return 0
 
 
 MIGRATION_SOURCE_DIRS = [
@@ -1411,12 +1514,22 @@ def cmd_init_project(args: argparse.Namespace) -> int:
     paths = ensure_project_dirs(context.vault, project_slug, project_name, workspace)
     for path in paths:
         print(path.relative_to(context.vault))
+    if args.register:
+        config_path, created = register_project_workspace(context.vault, project_name, workspace)
+        if created:
+            print(f"Registered {project_name} -> {config_path}")
+        else:
+            print(f"Already registered {project_name} -> {config_path}")
+    if not args.no_index:
+        index_path = update_index_table(context.vault / "00-总览" / "项目索引.md", project_index_rows(context.vault))
+        print(index_path.relative_to(context.vault))
     return 0
 
 
 def cmd_event(args: argparse.Namespace) -> int:
     current = now()
     context = resolve_context(args)
+    ensure_project_initialized(context.vault, context.project, context.workspace)
     event = {
         "timestamp": current.isoformat(),
         "date": current.date().isoformat(),
@@ -1447,6 +1560,7 @@ def cmd_session_end(args: argparse.Namespace) -> int:
     date = current.date().isoformat()
     timestamp = current.strftime("%Y-%m-%d %H:%M")
     slug = safe_slug(args.slug or args.goal or context.project)
+    ensure_project_initialized(context.vault, context.project, context.workspace)
     ensure_project_dirs(context.vault, context.project_slug, context.project, context.workspace)
     events = read_events(context.vault, date, context.project, context.project_slug)
     category_key = args.category or classify_session(events, args)
@@ -1592,6 +1706,7 @@ def cmd_snapshot(args: argparse.Namespace) -> int:
     next_items = args.next or []
     command_items = args.command or []
     workspace = Path(args.workspace).expanduser() if args.workspace else context.workspace
+    ensure_project_initialized(context.vault, context.project, workspace)
     ensure_project_dirs(context.vault, context.project_slug, context.project, workspace)
     content = f"""---
 created: {date}
@@ -2008,8 +2123,8 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     print(f"latest semantic note: {display_path(semantic, context.vault)}")
     print(f"project status: {display_path(project_status if project_status.exists() else None, context.vault)}")
     print(f"legacy project status: {display_path(legacy_status if legacy_status.exists() else None, context.vault)}")
-    if not project_dir.exists():
-        print(f"advice: run obs-mem init-project {context.project!r}")
+    if not project_dir.exists() or not project_status.exists() or not project_progress.exists():
+        print(f"advice: 项目未初始化，建议运行 obs-mem init-project {context.project}")
     if not context.config_path and context.workspace != DEFAULT_WORKSPACE:
         print(f"advice: add {PROJECT_CONFIG} for stable project routing")
     return 0
@@ -2149,7 +2264,12 @@ def build_parser() -> argparse.ArgumentParser:
     init_project = subparsers.add_parser("init-project", help="Initialize a project-first memory directory.")
     init_project.add_argument("name", help="Project name.")
     init_project.add_argument("--workspace", help="Workspace path for the project.")
+    init_project.add_argument("--register", action="store_true", help=f"Write {PROJECT_CONFIG} into the workspace.")
+    init_project.add_argument("--no-index", action="store_true", help="Do not update 00-总览/项目索引.md after initialization.")
     init_project.set_defaults(func=cmd_init_project)
+
+    index_projects = subparsers.add_parser("index-projects", help="Update 00-总览/项目索引.md from project status files.")
+    index_projects.set_defaults(func=cmd_index_projects)
 
     event = subparsers.add_parser("event", help="Append one raw memory event as JSONL.")
     event.add_argument("--project")

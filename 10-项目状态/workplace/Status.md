@@ -17,7 +17,7 @@ health: unknown
 
 ## 概述
 
-Agent Knowledge Base v0.3 Phase 5 历史迁移已完成：migrate-project 已实现，Workplace 迁移已执行并通过验证。
+Agent Knowledge Base v0.3 Phase 6 已完成并提交；distill 支持 --cross-project 与 --output-to-library，library 已有 3 条种子经验。
 
 ## 技术栈
 
@@ -31,17 +31,15 @@ Agent Knowledge Base v0.3 Phase 5 历史迁移已完成：migrate-project 已实
 
 ## 运行方式
 
-- `python3 .codex/tests/test_obs_mem.py`
-- `obs-mem migrate-project Workplace`
+- 未记录
 
 ## 当前状态
 
-Agent Knowledge Base v0.3 Phase 5 历史迁移已完成：migrate-project 已实现，Workplace 迁移已执行并通过验证。
+Agent Knowledge Base v0.3 Phase 6 已完成并提交；distill 支持 --cross-project 与 --output-to-library，library 已有 3 条种子经验。
 
 ## 运行和验证
 
-- `python3 .codex/tests/test_obs_mem.py`
-- `obs-mem migrate-project Workplace`
+- 未记录
 
 ## 已知问题
 
@@ -49,7 +47,7 @@ Agent Knowledge Base v0.3 Phase 5 历史迁移已完成：migrate-project 已实
 
 ## 下一步行动
 
-- [ ] 进入 Phase 6 跨项目经验库；另需决定是否单独处理 90-待整理 和自动记录噪音清理。
+- [ ] 进入 Phase 7 文档更新与清理
 
 ## 近期日志
 

@@ -17,7 +17,7 @@ health: unknown
 
 ## 概述
 
-Agent Knowledge Base v0.3 Phase 7 已完成；入口文档已更新到 project-first 架构，旧编号双写默认关闭，全量回归通过，准备 v0.3.0 标签。
+Agent Knowledge Base v0.3 Phase 7 已完成并完成后续复核；双写兼容清理已确认，全量回归核心命令和临时 vault 端到端验证通过，Agent Memory 已记录。
 
 ## 技术栈
 
@@ -34,17 +34,19 @@ Agent Knowledge Base v0.3 Phase 7 已完成；入口文档已更新到 project-f
 - `python3 .codex/tests/test_obs_mem.py`
 - `python3 -m py_compile .codex/bin/obs-mem /Users/dkx/Documents/Workplace/.claude/hooks/agent-memory.py`
 - `/usr/bin/python3 -m py_compile /Users/dkx/.codex/hooks/obs_mem_session_end.py`
+- `python3 -m json.tool /Users/dkx/Documents/Workplace/.claude/settings.local.json`
 - `obs-mem doctor`
 
 ## 当前状态
 
-Agent Knowledge Base v0.3 Phase 7 已完成；入口文档已更新到 project-first 架构，旧编号双写默认关闭，全量回归通过，准备 v0.3.0 标签。
+Agent Knowledge Base v0.3 Phase 7 已完成并完成后续复核；双写兼容清理已确认，全量回归核心命令和临时 vault 端到端验证通过，Agent Memory 已记录。
 
 ## 运行和验证
 
 - `python3 .codex/tests/test_obs_mem.py`
 - `python3 -m py_compile .codex/bin/obs-mem /Users/dkx/Documents/Workplace/.claude/hooks/agent-memory.py`
 - `/usr/bin/python3 -m py_compile /Users/dkx/.codex/hooks/obs_mem_session_end.py`
+- `python3 -m json.tool /Users/dkx/Documents/Workplace/.claude/settings.local.json`
 - `obs-mem doctor`
 
 ## 已知问题
@@ -53,8 +55,7 @@ Agent Knowledge Base v0.3 Phase 7 已完成；入口文档已更新到 project-f
 
 ## 下一步行动
 
-- [ ] 发布后观察 Codex Stop hook 是否仍产生噪音记录
-- [ ] 按需清理历史 codex-stop 噪音记录
+- [ ] 观察 Codex Stop hook 自动摘要噪音并按需单独清理
 
 ## 近期日志
 

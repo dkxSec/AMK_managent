@@ -9,6 +9,30 @@ project: Workplace
 
 <!-- 新条目追加到此行下方 -->
 
+## 2026-05-10 18:00 — Codex 自动记录本轮响应结束
+
+- **变更**: {"suggestions":[{"appId":"md.obsidian","description":"`projects/workplace/status.md` still lists Stop-hook noise cleanup as the only next action, and today's newest `progress.md` entries show the problem is still happening after `v0.3.0`. Codex can tighten the summary path and clean the bad records in the same pass.","prompt":"请在 `/Users/dkx/Documents/Workplace/Knowledge` 修复 Codex Stop 自动记录噪音。证据很新：`projects/workplace/status.md` 仍把“观察 Codex Stop hook 自动摘要噪音并按需单独清理”列为下一步，而 `projects/workplace/progress.md` 今天 17:45 之后的新条目已经混入 suggestion JSON、长篇分析和重复的 `codex-stop` 内容。请检查 `Knowledge/.codex/bin/obs-mem` 与 `~/.codex/hooks/obs_mem_session_end.py` 的摘要生成和写入链路，做最小但可靠的去噪修复，并清理今天这批受污染的 progress/change 记录。补最关键的回归测试，最后说明清理范围和后续如何避免再次污染。","title":"Stop Stop-hook noise from polluting workplace memory"},{"appId":"md.obsidian","description":"`99-系统记录/Logs/2026-05-10-codex-hook.log` still shows fresh Stop writes where `cwd=/Users/dkx/Documents/Tools` ended up in `Sessions/workplace`. That means Workplace memory is still absorbing other projects' sessions right now.","prompt":"请在 `/Users/dkx/Documents/Workplace/Knowledge` 修复 Codex Stop hook / `obs-mem` 的跨项目归档错误。最新证据在 `Knowledge/99-系统记录/Logs/2026-05-...
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e1151-019e1151--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1151-019e1151]]
+- **Agent**: codex | **分类**: fix
+
+## 2026-05-10 17:56 — Codex 自动记录本轮响应结束
+
+- **变更**: 没有全部进 git。 `/Users/dkx/Documents/Workplace` 根仓库： - 还没有任何 commit，分支是 `master` - 大量未跟踪内容：`.agent-memory.json`、`.claude/`、`AGENTS.md`、`CLAUDE.md`、`Knowledge/`、`ProjectAlpha/`、`ProjectBeta/`、`outputs/`、`.DS_Store` `/Users/dkx/Documents/Workplace/Knowledge` 仓库： - 分支：`codex/agent-memory-multiproject` - 有未提交的自动记忆产物： - `99-系统记录/Logs/2026-05-10-codex-hook.log` - `99-系统记录/Raw/workplace/2026-05-10.jsonl` - `projects/workplace/progress.md` - 新增 `99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e113a-019e114b.md` - 新增 `projects/workplace/changes/2026-05-10--codex-stop-019e113a-019e114b--workplace.md` 所以目前不是干净状态。
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e113a-019e1151--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e113a-019e1151]]
+- **Agent**: codex | **分类**: tooling
+
+## 2026-05-10 17:55 — Codex 自动记录本轮响应结束
+
+- **变更**: 已继续完成这三项收口。 - 双写兼容清理已复核：`session-end` 默认不写旧编号语义笔记，只保留显式 `--legacy-semantic`；`snapshot` 只写 `projects/<project>/status.md`。 - 回归已重新跑：`test_obs_mem.py` 24 tests OK，`obs-mem`/Claude hook/Codex hook `py_compile` OK，Claude settings JSON OK，`obs-mem doctor` OK；另外用临时 vault 跑通了 `init-project → event → session-end → snapshot → search/status`。 - Agent Memory 已补记：`2026-05-10-phase7-followup-verification` Session、对应 change record、progress 条目已存在，`projects/workplace/status.md` 也更新为后续复核完成。 Git 状态：工作树干净。`v0.3.0` 仍指向正式 Phase 7 release commit `4a8bf50`；当前分支 HEAD 是 `1bedfef`，用于记录这次 follow-up verification 状态。 ::git-stage{cwd="/Users/dkx/Documents/Workplace/Knowledge"} ::git-commit{cwd="/Users/dkx/Documents/Workplace/Knowledge"}
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e113a-019e114b--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e113a-019e114b]]
+- **Agent**: codex | **分类**: tooling
+
 ## 2026-05-10 17:53 — Phase 7 后续复核与验收
 
 - **变更**: 复核双写兼容清理，重新运行全量回归核心命令，在临时 vault 完成端到端验证，并确认 Phase 7 Agent Memory 已落到 Session、change、progress 和 status。

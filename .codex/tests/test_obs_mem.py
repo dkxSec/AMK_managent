@@ -159,7 +159,7 @@ class ObsMemCliTest(unittest.TestCase):
             self.assertIn("缺少依赖", content)
             semantic_note = vault / "20-报错解决" / "workplace" / "2026-05-08--agent-memory-script--workplace.md"
             self.assertFalse(semantic_note.exists())
-            change_note = vault / "projects" / "workplace" / "changes" / "2026-05-08--agent-memory-script--workplace.md"
+            change_note = vault / "10-projects" / "workplace" / "changes" / "2026-05-08--agent-memory-script--workplace.md"
             self.assertTrue(change_note.exists())
             change_content = change_note.read_text(encoding="utf-8")
             self.assertIn("type: change-record", change_content)
@@ -170,19 +170,20 @@ class ObsMemCliTest(unittest.TestCase):
             self.assertIn("src/app.ts", change_content)
             self.assertIn("pnpm test", change_content)
 
-            progress = vault / "projects" / "workplace" / "progress.md"
+            progress = vault / "10-projects" / "workplace" / "progress.md"
             self.assertTrue(progress.exists())
             progress_content = progress.read_text(encoding="utf-8")
             marker = "<!-- 新条目追加到此行下方 -->"
             self.assertIn("updated: 2026-05-08", progress_content)
             self.assertLess(progress_content.index(marker), progress_content.index("## 2026-05-08 10:11 — 实现 agent memory 记录脚本"))
-            self.assertIn("- **变更**: 补齐事件记录和会话总结写入。", progress_content)
-            self.assertIn("- **文件**: `src/app.ts`", progress_content)
-            self.assertIn("- **详情**: [[projects/workplace/changes/2026-05-08--agent-memory-script--workplace]]", progress_content)
-            self.assertIn("- **Session**: [[99-系统记录/Sessions/workplace/2026-05-08-agent-memory-script]]", progress_content)
-            self.assertIn("- **Agent**: codex | **分类**: fix", progress_content)
-            self.assertIn("- 项目状态：[[projects/workplace/status]]", content)
-            self.assertIn("- 变更记录：[[projects/workplace/changes/2026-05-08--agent-memory-script--workplace]]", content)
+            self.assertIn("> [!summary]- 概览", progress_content)
+            self.assertIn("> **分类**: fix | **Agent**: codex", progress_content)
+            self.assertIn("> **影响文件**: `src/app.ts`", progress_content)
+            self.assertIn("**变更摘要**: 补齐事件记录和会话总结写入。", progress_content)
+            self.assertIn("- [[10-projects/workplace/changes/2026-05-08--agent-memory-script--workplace|📋 变更详情]]", progress_content)
+            self.assertIn("- [[99-系统记录/Sessions/workplace/2026-05-08-agent-memory-script|🗂 Session 记录]]", progress_content)
+            self.assertIn("- 项目状态：[[10-projects/workplace/status]]", content)
+            self.assertIn("- 变更记录：[[10-projects/workplace/changes/2026-05-08--agent-memory-script--workplace]]", content)
 
     def test_session_end_can_write_legacy_semantic_note_when_requested(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -299,7 +300,7 @@ class ObsMemCliTest(unittest.TestCase):
                         os.environ[key] = value
 
             self.assertEqual(result, 0)
-            change_note = vault / "projects" / "workplace" / "changes" / "2026-05-08--phase3-diff--workplace.md"
+            change_note = vault / "10-projects" / "workplace" / "changes" / "2026-05-08--phase3-diff--workplace.md"
             self.assertTrue(change_note.exists())
             change_content = change_note.read_text(encoding="utf-8")
             self.assertIn("## 修改前", change_content)
@@ -354,7 +355,7 @@ class ObsMemCliTest(unittest.TestCase):
             )
             self.assertEqual(snapshot.returncode, 0, snapshot.stderr)
 
-            project_status = vault / "projects" / "workplace" / "status.md"
+            project_status = vault / "10-projects" / "workplace" / "status.md"
             self.assertTrue(project_status.exists())
             project_status_content = project_status.read_text(encoding="utf-8")
             self.assertIn("type: project-status", project_status_content)
@@ -369,7 +370,7 @@ class ObsMemCliTest(unittest.TestCase):
 
             search = self.run_obs_mem(vault, "search", "obs-mem")
             self.assertEqual(search.returncode, 0, search.stderr)
-            self.assertIn("projects/workplace/status.md", search.stdout)
+            self.assertIn("10-projects/workplace/status.md", search.stdout)
             self.assertIn("obs-mem", search.stdout)
 
     def test_distill_writes_candidates_without_promoting_them(self) -> None:
@@ -523,7 +524,7 @@ project: {project_name}
                     + "\n",
                     encoding="utf-8",
                 )
-                change = vault / "projects" / project_slug / "changes" / f"2026-05-08--{project_slug}.md"
+                change = vault / "10-projects" / project_slug / "changes" / f"2026-05-08--{project_slug}.md"
                 change.parent.mkdir(parents=True)
                 change.write_text(f"project: {project_name}\n\n- {project_name} change 提炼项\n", encoding="utf-8")
 
@@ -550,7 +551,7 @@ project: {project_name}
             self.assertIn("ProjectBeta 可复用流程", content)
             self.assertIn("[[99-系统记录/Sessions/workplace/2026-05-08-workplace]]", content)
             self.assertIn("[[99-系统记录/Sessions/projectbeta/2026-05-08-projectbeta]]", content)
-            self.assertIn("[[projects/projectbeta/changes/2026-05-08--projectbeta]]", content)
+            self.assertIn("[[10-projects/projectbeta/changes/2026-05-08--projectbeta]]", content)
 
     def test_distill_output_to_library(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -623,10 +624,10 @@ project: {project_name}
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((vault / "90-待整理" / "Distill-Candidates" / "workplace" / "2026-05-08-candidates.md").exists())
             expected = {
-                "library/errors/2026-05-08-workplace-incident-candidates.md": ("API 中转站 401 认证冲突", "category: errors"),
-                "library/playbooks/2026-05-08-workplace-skill-candidates.md": ("知识库迁移检查清单", "category: playbooks"),
-                "library/tooling/2026-05-08-workplace-runbook-candidates.md": ("OBS_MEM_VAULT 环境变量配置模式", "category: tooling"),
-                "library/decisions/2026-05-08-workplace-decision-candidates.md": ("跨项目经验库默认人工复核后沉淀", "category: decisions"),
+                "20-library/errors/2026-05-08-workplace-incident-candidates.md": ("API 中转站 401 认证冲突", "category: errors"),
+                "20-library/playbooks/2026-05-08-workplace-skill-candidates.md": ("知识库迁移检查清单", "category: playbooks"),
+                "20-library/tooling/2026-05-08-workplace-runbook-candidates.md": ("OBS_MEM_VAULT 环境变量配置模式", "category: tooling"),
+                "20-library/decisions/2026-05-08-workplace-decision-candidates.md": ("跨项目经验库默认人工复核后沉淀", "category: decisions"),
             }
             for relative_path, expectations in expected.items():
                 note = vault / relative_path
@@ -742,14 +743,14 @@ project: {project_name}
             note = vault / "10-项目状态" / "search-project" / "Status.md"
             note.parent.mkdir(parents=True)
             note.write_text("needle from configured vault\n", encoding="utf-8")
-            project_note = vault / "projects" / "search-project" / "changes" / "2026-05-08--needle--search-project.md"
+            project_note = vault / "10-projects" / "search-project" / "changes" / "2026-05-08--needle--search-project.md"
             project_note.parent.mkdir(parents=True)
             project_note.write_text("---\nproject: Search Project\n---\nneedle from project layer\n", encoding="utf-8")
 
             result = self.run_obs_mem(vault, "search", "needle", cwd=project_dir, set_vault=False)
 
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn("projects/search-project/changes/2026-05-08--needle--search-project.md", result.stdout)
+            self.assertIn("10-projects/search-project/changes/2026-05-08--needle--search-project.md", result.stdout)
             self.assertIn("10-项目状态/search-project/Status.md", result.stdout)
             self.assertNotIn("vault/10-项目状态", result.stdout)
 
@@ -779,10 +780,10 @@ project: {project_name}
     def test_search_includes_projects_and_library(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             vault = Path(tmp)
-            project_note = vault / "projects" / "workplace" / "changes" / "2026-05-08--project--workplace.md"
+            project_note = vault / "10-projects" / "workplace" / "changes" / "2026-05-08--project--workplace.md"
             project_note.parent.mkdir(parents=True)
             project_note.write_text("---\nproject: Workplace\nscope: project\n---\nneedle project\n", encoding="utf-8")
-            library_note = vault / "library" / "errors" / "needle-error.md"
+            library_note = vault / "20-library" / "errors" / "needle-error.md"
             library_note.parent.mkdir(parents=True)
             library_note.write_text("---\nscope: global\n---\nneedle library\n", encoding="utf-8")
             semantic = vault / "30-工具配置" / "workplace" / "2026-05-08--tooling--workplace.md"
@@ -800,8 +801,8 @@ project: {project_name}
 
             default = self.run_obs_mem(vault, "search", "needle")
             self.assertEqual(default.returncode, 0, default.stderr)
-            self.assertIn("projects/workplace/changes/2026-05-08--project--workplace.md", default.stdout)
-            self.assertIn("library/errors/needle-error.md", default.stdout)
+            self.assertIn("10-projects/workplace/changes/2026-05-08--project--workplace.md", default.stdout)
+            self.assertIn("20-library/errors/needle-error.md", default.stdout)
             self.assertIn("30-工具配置/workplace/2026-05-08--tooling--workplace.md", default.stdout)
             self.assertNotIn("99-系统记录", default.stdout)
             self.assertNotIn("70-Agent-Memory", default.stdout)
@@ -809,13 +810,43 @@ project: {project_name}
             legacy_result = self.run_obs_mem(vault, "search", "needle", "--legacy")
             self.assertEqual(legacy_result.returncode, 0, legacy_result.stderr)
             self.assertIn("30-工具配置/workplace/2026-05-08--tooling--workplace.md", legacy_result.stdout)
-            self.assertNotIn("projects/workplace", legacy_result.stdout)
-            self.assertNotIn("library/errors", legacy_result.stdout)
+            self.assertNotIn("10-projects/workplace", legacy_result.stdout)
+            self.assertNotIn("20-library/errors", legacy_result.stdout)
 
             system_result = self.run_obs_mem(vault, "search", "needle", "--system")
             self.assertEqual(system_result.returncode, 0, system_result.stderr)
             self.assertIn("99-系统记录/Sessions/workplace/2026-05-08-system.md", system_result.stdout)
             self.assertIn("70-Agent-Memory/Sessions/2026-05-08-legacy.md", system_result.stdout)
+
+    def test_extract_summary_skips_json(self) -> None:
+        obs_mem = load_obs_mem_module()
+        message = """```json
+{"suggestions":["不要写入 progress"]}
+```
+
+{"metadata":"noise"}
+
+已完成 Phase 3 摘要提取逻辑。"""
+
+        self.assertEqual(obs_mem.extract_summary(message), "已完成 Phase 3 摘要提取逻辑。")
+
+    def test_extract_summary_empty_returns_fallback(self) -> None:
+        obs_mem = load_obs_mem_module()
+
+        self.assertEqual(obs_mem.extract_summary(""), "本轮 Agent 响应结束（无明确摘要）")
+
+    def test_extract_title_uses_slug_if_provided(self) -> None:
+        obs_mem = load_obs_mem_module()
+
+        self.assertEqual(obs_mem.extract_title("忽略消息", "phase3-summary-quality"), "phase3 summary quality")
+
+    def test_extract_title_no_noise(self) -> None:
+        obs_mem = load_obs_mem_module()
+
+        title = obs_mem.extract_title('{"suggestions":["noise"]}', "auto")
+
+        self.assertRegex(title, r"^Agent 响应 \d{2}:\d{2}$")
+        self.assertNotEqual(title, "Codex 自动记录本轮响应结束")
 
     def test_append_progress_entry_concurrency(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -843,7 +874,7 @@ module.append_progress_entry(
     f"并发写入验证 {index}",
     "验证 marker 定位和 frontmatter 更新",
     [f"src/app-{index}.ts"],
-    f"[[projects/workplace/changes/2026-05-08--concurrency-{index}--workplace]]",
+    f"[[10-projects/workplace/changes/2026-05-08--concurrency-{index}--workplace]]",
     f"[[99-系统记录/Sessions/workplace/2026-05-08-concurrency-{index}]]",
     "codex",
     "verification",
@@ -863,7 +894,7 @@ module.append_progress_entry(
             for worker, (_, stderr) in zip(workers, results):
                 self.assertEqual(worker.returncode, 0, stderr)
 
-            path = vault / "projects" / "workplace" / "progress.md"
+            path = vault / "10-projects" / "workplace" / "progress.md"
             content = path.read_text(encoding="utf-8")
             marker = "<!-- 新条目追加到此行下方 -->"
             self.assertEqual(content.count(marker), 1)
@@ -872,8 +903,140 @@ module.append_progress_entry(
                 heading = f"## 2026-05-08 10:{10 + index} — 并发写入验证 {index}"
                 self.assertIn(heading, content)
                 self.assertLess(content.index(marker), content.index(heading))
-                self.assertIn(f"- **文件**: `src/app-{index}.ts`", content)
-                self.assertIn(f"[[projects/workplace/changes/2026-05-08--concurrency-{index}--workplace]]", content)
+                self.assertIn("> [!summary]- 概览", content)
+                self.assertIn(f"> **影响文件**: `src/app-{index}.ts`", content)
+                self.assertIn(
+                    f"[[10-projects/workplace/changes/2026-05-08--concurrency-{index}--workplace|📋 变更详情]]",
+                    content,
+                )
+
+    def test_progress_callout_format(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp).resolve()
+            obs_mem = load_obs_mem_module()
+            obs_mem.ensure_project_dirs(vault, "workplace", "Workplace")
+
+            written = obs_mem.append_progress_entry(
+                vault,
+                "workplace",
+                "2026-05-08 10:11",
+                "Phase 2 progress 格式",
+                "改用 callout 格式记录进展。",
+                ["src/app.ts"],
+                change_slug="2026-05-08--phase2--workplace",
+                session_slug="2026-05-08-phase2",
+                agent="codex",
+                category="change",
+                session_id="phase2-session",
+            )
+
+            self.assertTrue(written)
+            content = (vault / "10-projects" / "workplace" / "progress.md").read_text(encoding="utf-8")
+            self.assertIn("## 2026-05-08 10:11 — Phase 2 progress 格式", content)
+            self.assertIn("> [!summary]- 概览", content)
+            self.assertIn("> **分类**: change | **Agent**: codex", content)
+            self.assertIn("> **影响文件**: `src/app.ts`", content)
+            self.assertIn("> <!-- session_id:phase2-session -->", content)
+            self.assertIn("**变更摘要**: 改用 callout 格式记录进展。", content)
+            self.assertIn("- [[10-projects/workplace/changes/2026-05-08--phase2--workplace|📋 变更详情]]", content)
+            self.assertIn("- [[99-系统记录/Sessions/workplace/2026-05-08-phase2|🗂 Session 记录]]", content)
+
+    def test_progress_dedup_by_session_id(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp).resolve()
+            obs_mem = load_obs_mem_module()
+            obs_mem.ensure_project_dirs(vault, "workplace", "Workplace")
+
+            first = obs_mem.append_progress_entry(
+                vault,
+                "workplace",
+                "2026-05-08 10:11",
+                "第一次写入",
+                "同一 session 只保留一次。",
+                ["a.py"],
+                agent="codex",
+                category="change",
+                session_id="same-session",
+            )
+            second = obs_mem.append_progress_entry(
+                vault,
+                "workplace",
+                "2026-05-08 10:12",
+                "第二次写入",
+                "这条不应该写入。",
+                ["b.py"],
+                agent="codex",
+                category="change",
+                session_id="same-session",
+            )
+
+            content = (vault / "10-projects" / "workplace" / "progress.md").read_text(encoding="utf-8")
+            self.assertTrue(first)
+            self.assertFalse(second)
+            self.assertEqual(content.count("<!-- session_id:same-session -->"), 1)
+            self.assertIn("第一次写入", content)
+            self.assertNotIn("第二次写入", content)
+
+    def test_progress_files_summary_short(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp).resolve()
+            obs_mem = load_obs_mem_module()
+            obs_mem.ensure_project_dirs(vault, "workplace", "Workplace")
+
+            obs_mem.append_progress_entry(
+                vault,
+                "workplace",
+                "2026-05-08 10:11",
+                "短文件列表",
+                "列出所有文件。",
+                ["a.py", "b.py", "c.py"],
+                agent="codex",
+                category="change",
+            )
+
+            content = (vault / "10-projects" / "workplace" / "progress.md").read_text(encoding="utf-8")
+            self.assertIn("> **影响文件**: `a.py`, `b.py`, `c.py`", content)
+
+    def test_progress_files_summary_long(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp).resolve()
+            obs_mem = load_obs_mem_module()
+            obs_mem.ensure_project_dirs(vault, "workplace", "Workplace")
+
+            obs_mem.append_progress_entry(
+                vault,
+                "workplace",
+                "2026-05-08 10:11",
+                "长文件列表",
+                "只展示前两个文件和总数。",
+                ["a.py", "b.py", "c.py", "d.py"],
+                agent="codex",
+                category="change",
+            )
+
+            content = (vault / "10-projects" / "workplace" / "progress.md").read_text(encoding="utf-8")
+            self.assertIn("> **影响文件**: `a.py`, `b.py`（共 4 个）", content)
+
+    def test_progress_files_summary_omits_absolute_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp).resolve()
+            obs_mem = load_obs_mem_module()
+            obs_mem.ensure_project_dirs(vault, "workplace", "Workplace")
+
+            obs_mem.append_progress_entry(
+                vault,
+                "workplace",
+                "2026-05-08 10:11",
+                "绝对路径摘要",
+                "影响文件不展示绝对路径。",
+                ["/tmp/example/src/app.py", "docs/readme.md"],
+                agent="codex",
+                category="change",
+            )
+
+            content = (vault / "10-projects" / "workplace" / "progress.md").read_text(encoding="utf-8")
+            self.assertIn("> **影响文件**: `app.py`, `docs/readme.md`", content)
+            self.assertNotIn("/tmp/example", content)
 
     def test_search_help_registers_legacy_flag(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -902,7 +1065,7 @@ module.append_progress_entry(
             self.assertIn("resolved vault:", doctor.stdout)
             self.assertIn("resolved project: Workplace", doctor.stdout)
             self.assertIn("project slug: workplace", doctor.stdout)
-            self.assertIn("project dir: projects/workplace/ (status.md: ✓, progress.md: ✓)", doctor.stdout)
+            self.assertIn("project dir: 10-projects/workplace/ (status.md: ✓, progress.md: ✓)", doctor.stdout)
             self.assertIn("99-系统记录/Raw/workplace/2026-05-08.jsonl", doctor.stdout)
             for legacy_dir in [
                 "10-项目状态",
@@ -917,7 +1080,7 @@ module.append_progress_entry(
             ]:
                 self.assertFalse((vault / legacy_dir).exists(), legacy_dir)
 
-            progress = vault / "projects" / "workplace" / "progress.md"
+            progress = vault / "10-projects" / "workplace" / "progress.md"
             progress.write_text(
                 """---
 created: 2026-05-08
@@ -936,13 +1099,13 @@ project: Workplace
 """,
                 encoding="utf-8",
             )
-            change_dir = vault / "projects" / "workplace" / "changes"
+            change_dir = vault / "10-projects" / "workplace" / "changes"
             change_dir.mkdir(parents=True, exist_ok=True)
             (change_dir / "2026-05-08--doctor--workplace.md").write_text("change record\n", encoding="utf-8")
 
             status = self.run_obs_mem(vault, "status", "--project", "Workplace")
             self.assertEqual(status.returncode, 0, status.stderr)
-            self.assertIn("projects/workplace/status.md", status.stdout)
+            self.assertIn("10-projects/workplace/status.md", status.stdout)
             self.assertIn("legacy project status: none", status.stdout)
             self.assertIn("99-系统记录/Raw/workplace/2026-05-08.jsonl", status.stdout)
             self.assertIn("recent changes:", status.stdout)
@@ -973,7 +1136,7 @@ project: Workplace
             )
 
             self.assertEqual(first.returncode, 0, first.stderr)
-            project_dir = vault / "projects" / "alpha-project"
+            project_dir = vault / "10-projects" / "alpha-project"
             self.assertTrue((project_dir / "status.md").exists())
             self.assertTrue((project_dir / "progress.md").exists())
             self.assertTrue((project_dir / "rules.md").exists())
@@ -1006,13 +1169,15 @@ project: Workplace
             self.assertIn("## agent 行为指引", rules)
 
             for path in [
-                vault / "library" / "errors",
-                vault / "library" / "patterns",
-                vault / "library" / "playbooks",
-                vault / "library" / "tooling",
-                vault / "library" / "decisions",
+                vault / "20-library" / "errors",
+                vault / "20-library" / "patterns",
+                vault / "20-library" / "playbooks",
+                vault / "20-library" / "tooling",
+                vault / "20-library" / "decisions",
             ]:
                 self.assertTrue(path.is_dir())
+            self.assertFalse((vault / "projects").exists())
+            self.assertFalse((vault / "library").exists())
             for legacy_dir in [
                 "10-项目状态",
                 "20-报错解决",
@@ -1035,6 +1200,131 @@ project: Workplace
             help_result = self.run_obs_mem(vault, "init-project", "--help")
             self.assertEqual(help_result.returncode, 0, help_result.stderr)
             self.assertIn("--workspace", help_result.stdout)
+
+    def test_ensure_project_dirs_creates_documents(self) -> None:
+        module = load_obs_mem_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp).resolve()
+
+            module.ensure_project_dirs(vault, "alpha-project", "Alpha Project")
+
+            project_dir = vault / "10-projects" / "alpha-project"
+            self.assertTrue((project_dir / "documents").is_dir())
+            self.assertTrue((project_dir / "documents" / ".gitkeep").exists())
+
+    def test_documents_readme_created_on_init(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+
+            result = self.run_obs_mem(vault, "init-project", "Alpha Project")
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            readme = vault / "10-projects" / "alpha-project" / "documents" / "README.md"
+            self.assertTrue(readme.exists())
+            content = readme.read_text(encoding="utf-8")
+            self.assertIn("# Alpha Project — 文档版本索引", content)
+            self.assertIn("| 版本 | 文档 | 创建时间 |", content)
+
+    def test_update_documents_readme_adds_row(self) -> None:
+        module = load_obs_mem_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp).resolve()
+            module.ensure_project_dirs(vault, "alpha-project", "Alpha Project")
+
+            module.update_documents_readme(
+                vault,
+                "alpha-project",
+                "v0.4",
+                ["PRD", "project-design"],
+                "2026-05-10",
+            )
+
+            content = (vault / "10-projects" / "alpha-project" / "documents" / "README.md").read_text(
+                encoding="utf-8"
+            )
+            self.assertIn(
+                "| v0.4 | [[10-projects/alpha-project/documents/v0.4/PRD|PRD]], "
+                "[[10-projects/alpha-project/documents/v0.4/project-design|project-design]] | 2026-05-10 |",
+                content,
+            )
+
+    def test_update_documents_readme_idempotent(self) -> None:
+        module = load_obs_mem_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp).resolve()
+            module.ensure_project_dirs(vault, "alpha-project", "Alpha Project")
+
+            for _ in range(2):
+                module.update_documents_readme(
+                    vault,
+                    "alpha-project",
+                    "v0.4",
+                    ["PRD", "project-design"],
+                    "2026-05-10",
+                )
+
+            content = (vault / "10-projects" / "alpha-project" / "documents" / "README.md").read_text(
+                encoding="utf-8"
+            )
+            self.assertEqual(content.count("| v0.4 |"), 1)
+
+    def test_update_status_version_docs_replaces_existing_section(self) -> None:
+        module = load_obs_mem_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp).resolve()
+            module.ensure_project_dirs(vault, "alpha-project", "Alpha Project")
+
+            module.update_status_version_docs(
+                vault,
+                "alpha-project",
+                "v0.4",
+                ["PRD", "project-design", "implementation-plan"],
+            )
+            module.update_status_version_docs(vault, "alpha-project", "v0.5", ["PRD"])
+
+            status = (vault / "10-projects" / "alpha-project" / "status.md").read_text(encoding="utf-8")
+            self.assertEqual(status.count("## 版本文档"), 1)
+            self.assertIn("当前版本：v0.5", status)
+            self.assertIn("- [[10-projects/alpha-project/documents/v0.5/PRD]]", status)
+            self.assertNotIn("documents/v0.4", status)
+
+    def test_snapshot_current_version_updates_status_docs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+
+            result = self.run_obs_mem(
+                vault,
+                "snapshot",
+                "--project",
+                "Alpha Project",
+                "--state",
+                "v0.4 Phase 1",
+                "--current-version",
+                "v0.4",
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            status = (vault / "10-projects" / "alpha-project" / "status.md").read_text(encoding="utf-8")
+            self.assertIn("## 版本文档", status)
+            self.assertIn("当前版本：v0.4", status)
+            self.assertIn("- [[10-projects/alpha-project/documents/v0.4/PRD]]", status)
+            self.assertIn("- [[10-projects/alpha-project/documents/v0.4/project-design]]", status)
+            self.assertIn("- [[10-projects/alpha-project/documents/v0.4/implementation-plan]]", status)
+
+    def test_project_document_templates_exist(self) -> None:
+        expected = {
+            "project-prd.md": "type: prd",
+            "project-design.md": "type: project-design",
+            "project-implementation-plan.md": "type: implementation-plan",
+            "project-adr.md": "type: adr",
+        }
+        for filename, type_line in expected.items():
+            path = REPO_ROOT / "95-模板" / filename
+            self.assertTrue(path.exists(), filename)
+            content = path.read_text(encoding="utf-8")
+            self.assertIn(type_line, content)
+            self.assertIn("version:", content)
+            self.assertIn("project:", content)
 
     def test_claude_hook_captures_before_files_and_passes_them_to_session_end(self) -> None:
         hook = load_python_script(CLAUDE_HOOK, "claude_agent_memory_hook_test")
@@ -1138,6 +1428,8 @@ project: Workplace
             "last_assistant_message": "测试 v0.3 hook 适配。",
         }
         with mock.patch.object(hook, "run_obs_mem", side_effect=fake_run_obs_mem), mock.patch.object(
+            hook, "log"
+        ), mock.patch.object(hook, "log_vault"), mock.patch.object(
             sys, "stdin", io.StringIO(json.dumps(payload, ensure_ascii=False))
         ):
             self.assertEqual(hook.main(), 0)
@@ -1145,6 +1437,63 @@ project: Workplace
         session_commands = [command for command in commands if len(command) > 1 and command[1] == "session-end"]
         self.assertEqual(len(session_commands), 1)
         self.assertIn("--capture-diff", session_commands[0])
+
+    def test_codex_stop_hook_extracts_readable_summary_and_title(self) -> None:
+        hook = load_python_script(CODEX_STOP_HOOK, "codex_stop_hook_json_summary_test")
+        commands: list[list[str]] = []
+
+        def fake_run_obs_mem(cmd, cwd, env, session_id, turn_id, action):
+            commands.append(cmd)
+            return subprocess.CompletedProcess(cmd, 0, "ok", "")
+
+        payload = {
+            "session_id": "unit-phase3-codex",
+            "turn_id": "turn-json",
+            "cwd": str(WORKSPACE_ROOT),
+            "model": "gpt-5.5",
+            "transcript_path": "/tmp/test.jsonl",
+            "last_assistant_message": """```json
+{"suggestions":["ignore me"]}
+```
+
+已完成 Stop hook 摘要提取。""",
+        }
+        with mock.patch.object(hook, "run_obs_mem", side_effect=fake_run_obs_mem), mock.patch.object(
+            hook, "log"
+        ), mock.patch.object(hook, "log_vault"), mock.patch.object(
+            sys, "stdin", io.StringIO(json.dumps(payload, ensure_ascii=False))
+        ):
+            self.assertEqual(hook.main(), 0)
+
+        session_command = [command for command in commands if len(command) > 1 and command[1] == "session-end"][0]
+        self.assertEqual(session_command[session_command.index("--goal") + 1], "已完成 Stop hook 摘要提取")
+        self.assertEqual(session_command[session_command.index("--summary") + 1], "已完成 Stop hook 摘要提取。")
+        self.assertNotIn("Codex 自动记录本轮响应结束", session_command)
+
+    def test_claude_stop_hook_extracts_readable_summary(self) -> None:
+        hook = load_python_script(CLAUDE_HOOK, "claude_agent_memory_stop_summary_test")
+        commands: list[tuple[str, ...]] = []
+        context = hook.MemoryContext(project="Workplace", vault=Path("/tmp/test-vault"))
+
+        def fake_run_obs_mem(context, *args, hook_event=""):
+            commands.append(args)
+
+        payload = {
+            "hook_event_name": "Stop",
+            "last_assistant_message": """{"suggestions":["ignore me"]}
+
+Claude hook 已提取自然语言摘要。""",
+        }
+
+        with mock.patch.object(hook, "run_obs_mem", side_effect=fake_run_obs_mem):
+            hook.handle_stop(context, payload)
+
+        event_command = commands[0]
+        self.assertIn("--note", event_command)
+        self.assertEqual(
+            event_command[event_command.index("--note") + 1],
+            "Claude final response: Claude hook 已提取自然语言摘要。",
+        )
 
     def test_migrate_project_dry_run_lists_legacy_project_files(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1160,11 +1509,11 @@ project: Workplace
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn(
                 "20-报错解决/workplace/2026-05-08--fix--workplace.md -> "
-                "projects/workplace/changes/2026-05-08--fix--workplace.md",
+                "10-projects/workplace/changes/2026-05-08--fix--workplace.md",
                 result.stdout,
             )
             self.assertNotIn("README.md", result.stdout)
-            self.assertFalse((vault / "projects" / "workplace" / "changes" / legacy_note.name).exists())
+            self.assertFalse((vault / "10-projects" / "workplace" / "changes" / legacy_note.name).exists())
 
     def test_migrate_project_full_copies_files_updates_links_and_backfills_progress(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1210,24 +1559,24 @@ agent: codex
             result = self.run_obs_mem(vault, "migrate-project", "Alpha Project")
 
             self.assertEqual(result.returncode, 0, result.stderr)
-            migrated = vault / "projects" / "alpha-project" / "changes" / legacy_note.name
+            migrated = vault / "10-projects" / "alpha-project" / "changes" / legacy_note.name
             self.assertTrue(migrated.exists())
             self.assertEqual(migrated.read_text(encoding="utf-8"), legacy_note.read_text(encoding="utf-8"))
             self.assertIn(
-                "[[projects/alpha-project/changes/2026-05-08--tooling--alpha-project]]",
+                "[[10-projects/alpha-project/changes/2026-05-08--tooling--alpha-project]]",
                 linked_note.read_text(encoding="utf-8"),
             )
-            progress = vault / "projects" / "alpha-project" / "progress.md"
+            progress = vault / "10-projects" / "alpha-project" / "progress.md"
             self.assertTrue(progress.exists())
             progress_content = progress.read_text(encoding="utf-8")
             self.assertIn("## 2026-05-08 00:00 — 迁移旧记录", progress_content)
-            self.assertIn("- **变更**: 搬迁工具配置记录。", progress_content)
+            self.assertIn("**变更摘要**: 搬迁工具配置记录。", progress_content)
             self.assertIn(
-                "- **详情**: [[projects/alpha-project/changes/2026-05-08--tooling--alpha-project]]",
+                "- [[10-projects/alpha-project/changes/2026-05-08--tooling--alpha-project|📋 变更详情]]",
                 progress_content,
             )
             self.assertIn(
-                "- **Session**: [[99-系统记录/Sessions/alpha-project/2026-05-08-alpha-session]]",
+                "- [[99-系统记录/Sessions/alpha-project/2026-05-08-alpha-session|🗂 Session 记录]]",
                 progress_content,
             )
             self.assertIn("migrated: 2 files", result.stdout)

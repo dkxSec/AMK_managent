@@ -17,8 +17,8 @@ OBS_MEM_VERSION = "0.3.0"
 DEFAULT_VAULT = Path("/Users/dkx/Documents/Workplace/Knowledge")
 DEFAULT_WORKSPACE = DEFAULT_VAULT.parent
 PROJECT_CONFIG = ".agent-memory.json"
-PROJECTS_DIR = "projects"
-LIBRARY_DIR = "library"
+PROJECTS_DIR = "10-projects"
+LIBRARY_DIR = "20-library"
 LIBRARY_SUBDIRS = ["errors", "patterns", "playbooks", "tooling", "decisions"]
 
 SEMANTIC_DIRS = [
@@ -592,6 +592,90 @@ def markdown_code_list(items: list[str]) -> str:
     return ", ".join(f"`{item}`" for item in unique)
 
 
+def progress_file_summary(items: Optional[list[str]]) -> str:
+    unique = []
+    for item in unique_lines(items or []):
+        display = Path(item).name if Path(item).is_absolute() else item
+        unique.append(display or item)
+    if not unique:
+        return "无"
+    if len(unique) <= 3:
+        return ", ".join(f"`{item}`" for item in unique)
+    return f"`{unique[0]}`, `{unique[1]}`（共 {len(unique)} 个）"
+
+
+def _progress_has_session(progress_path: Path, session_id: str) -> bool:
+    if not progress_path.exists():
+        return False
+    marker = f"session_id:{session_id}"
+    try:
+        return marker in progress_path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return False
+
+
+def _is_json_paragraph(value: str) -> bool:
+    stripped = value.strip()
+    if not stripped:
+        return False
+    if not ((stripped.startswith("{") and stripped.endswith("}")) or (stripped.startswith("[") and stripped.endswith("]"))):
+        return False
+    try:
+        json.loads(stripped)
+    except json.JSONDecodeError:
+        return False
+    return True
+
+
+def _normalize_human_text(value: str) -> str:
+    return re.sub(r"\s+", " ", str(redact(value))).strip()
+
+
+def extract_summary(message: str) -> str:
+    text = str(message or "")
+    text = re.sub(r"```[\s\S]*?```", "", text)
+    paragraphs: list[str] = []
+    for paragraph in re.split(r"\n\s*\n", text):
+        value = paragraph.strip()
+        if not value or _is_json_paragraph(value):
+            continue
+        normalized = _normalize_human_text(value)
+        if not normalized or normalized == "Codex 自动记录本轮响应结束":
+            continue
+        paragraphs.append(normalized)
+    if not paragraphs:
+        return "本轮 Agent 响应结束（无明确摘要）"
+    return paragraphs[-1][:120]
+
+
+def extract_title(message: str, slug: str = "auto") -> str:
+    if slug and slug != "auto":
+        title = slug.replace("-", " ").strip()
+        if title:
+            return title[:30]
+    summary = extract_summary(message)
+    if summary == "本轮 Agent 响应结束（无明确摘要）":
+        return f"Agent 响应 {now().strftime('%H:%M')}"
+    title = re.split(r"[。\n.!?！？]", summary, maxsplit=1)[0][:30].strip()
+    return title or f"Agent 响应 {now().strftime('%H:%M')}"
+
+
+def progress_link_with_alias(link_or_slug: Optional[str], project_slug: str, kind: str) -> Optional[str]:
+    if not link_or_slug:
+        return None
+    value = link_or_slug.strip()
+    if value.startswith("[[") and value.endswith("]]"):
+        target = value[2:-2].split("|", 1)[0]
+    elif "/" in value:
+        target = wiki_link_target(value)
+    elif kind == "change":
+        target = f"{PROJECTS_DIR}/{project_slug}/changes/{value}"
+    else:
+        target = f"99-系统记录/Sessions/{project_slug}/{value}"
+    alias = "📋 变更详情" if kind == "change" else "🗂 Session 记录"
+    return f"[[{target}|{alias}]]"
+
+
 def update_frontmatter_field(content: str, key: str, value: str) -> str:
     lines = content.splitlines()
     if not lines or lines[0] != "---":
@@ -615,29 +699,49 @@ def append_progress_entry(
     timestamp: str,
     title: str,
     summary: str,
-    files: list[str],
-    change_link: str,
-    session_link: str,
-    agent: str,
-    category: str,
-) -> Path:
+    files: Optional[list[str]] = None,
+    change_link: Optional[str] = None,
+    session_link: Optional[str] = None,
+    agent: str = "codex",
+    category: str = "change",
+    session_id: Optional[str] = None,
+    change_slug: Optional[str] = None,
+    session_slug: Optional[str] = None,
+) -> bool:
     progress_path = ensure_inside_vault(vault, vault / PROJECTS_DIR / project_slug / "progress.md")
     progress_path.parent.mkdir(parents=True, exist_ok=True)
     if not progress_path.exists():
         ensure_project_dirs(vault, project_slug, project_slug)
+    if session_id and _progress_has_session(progress_path, session_id):
+        return False
     marker = "<!-- 新条目追加到此行下方 -->"
+    change_entry = progress_link_with_alias(change_slug or change_link, project_slug, "change")
+    session_entry = progress_link_with_alias(session_slug or session_link, project_slug, "session")
+    callout_lines = [
+        "> [!summary]- 概览",
+        f"> **分类**: {category} | **Agent**: {agent}",
+        f"> **影响文件**: {progress_file_summary(files)}",
+    ]
+    if session_id:
+        callout_lines.append(f"> <!-- session_id:{session_id} -->")
     entry = f"""## {timestamp} — {title}
 
-- **变更**: {summary or "未记录"}
-- **文件**: {markdown_code_list(files)}
-- **详情**: {change_link}
-- **Session**: {session_link}
-- **Agent**: {agent} | **分类**: {category}
+{chr(10).join(callout_lines)}
+
+**变更摘要**: {summary or "未记录"}
 
 """
+    if change_entry:
+        entry += f"- {change_entry}\n"
+    if session_entry:
+        entry += f"- {session_entry}\n"
+    entry += "\n"
     with progress_path.open("r+", encoding="utf-8") as handle:
         fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
         content = handle.read()
+        if session_id and f"session_id:{session_id}" in content:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+            return False
         if marker not in content:
             content = content.rstrip() + f"\n\n{marker}\n"
         content = update_frontmatter_field(content, "updated", timestamp.split()[0])
@@ -649,7 +753,7 @@ def append_progress_entry(
         handle.write(updated)
         handle.truncate()
         fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
-    return progress_path
+    return True
 
 
 def change_record_before_section(before_snapshots: Optional[dict[str, str]]) -> str:
@@ -915,11 +1019,15 @@ project: {{project}}
 
 ## YYYY-MM-DD HH:MM — 示例条目
 
-- **变更**: 简要说明变更内容
-- **文件**: `path/to/file`
-- **详情**: [[projects/{{project_slug}}/changes/YYYY-MM-DD--example--{{project_slug}}]]
-- **Session**: [[99-系统记录/Sessions/{{project_slug}}/YYYY-MM-DD-example]]
-- **Agent**: codex | **分类**: example
+> [!summary]- 概览
+> **分类**: example | **Agent**: codex
+> **影响文件**: `path/to/file`
+> <!-- session_id:example -->
+
+**变更摘要**: 简要说明变更内容。
+
+- [[10-projects/{{project_slug}}/changes/YYYY-MM-DD--example--{{project_slug}}|📋 变更详情]]
+- [[99-系统记录/Sessions/{{project_slug}}/YYYY-MM-DD-example|🗂 Session 记录]]
 
 ---
 """
@@ -956,14 +1064,80 @@ project: {{project}}
 """
 
 
+def _ensure_documents_readme(vault: Path, project_slug: str, project_name: str) -> Path:
+    readme_path = ensure_inside_vault(vault, vault / PROJECTS_DIR / project_slug / "documents" / "README.md")
+    readme_path.parent.mkdir(parents=True, exist_ok=True)
+    if not readme_path.exists():
+        content = f"""# {project_name} — 文档版本索引
+
+| 版本 | 文档 | 创建时间 |
+|------|------|---------|
+"""
+        readme_path.write_text(content, encoding="utf-8")
+    return readme_path
+
+
+def update_documents_readme(
+    vault: Path,
+    project: str,
+    version: str,
+    doc_names: list[str],
+    date: str,
+    project_name: Optional[str] = None,
+) -> Path:
+    project_slug = safe_slug(project)
+    readme_path = _ensure_documents_readme(vault, project_slug, project_name or project)
+    content = readme_path.read_text(encoding="utf-8")
+    if f"| {version} |" in content:
+        return readme_path
+    links = ", ".join(
+        f"[[{PROJECTS_DIR}/{project_slug}/documents/{version}/{name}|{name}]]"
+        for name in doc_names
+    )
+    row = f"| {version} | {links} | {date} |\n"
+    readme_path.write_text(content.rstrip() + "\n" + row, encoding="utf-8")
+    return readme_path
+
+
+def update_status_version_docs(vault: Path, project: str, version: str, doc_names: list[str]) -> Path:
+    project_slug = safe_slug(project)
+    status_path = ensure_inside_vault(vault, vault / PROJECTS_DIR / project_slug / "status.md")
+    if not status_path.exists():
+        ensure_project_dirs(vault, project_slug, project)
+    content = status_path.read_text(encoding="utf-8")
+    links = "\n".join(
+        f"- [[{PROJECTS_DIR}/{project_slug}/documents/{version}/{name}]]"
+        for name in doc_names
+    )
+    section = f"""## 版本文档
+
+当前版本：{version}
+
+{links}
+"""
+    pattern = re.compile(r"^## 版本文档\s*$[\s\S]*?(?=^##\s+|\Z)", re.MULTILINE)
+    if pattern.search(content):
+        updated = pattern.sub(section.rstrip() + "\n\n", content).rstrip() + "\n"
+    else:
+        updated = content.rstrip() + "\n\n" + section
+    status_path.write_text(updated, encoding="utf-8")
+    return status_path
+
+
 def ensure_project_dirs(vault: Path, project_slug: str, project_name: str, workspace: Optional[Path] = None) -> list[Path]:
     ensure_standard_dirs(vault)
     current = now()
     date = current.date().isoformat()
     project_dir = vault / PROJECTS_DIR / project_slug
     changes_dir = project_dir / "changes"
+    documents_dir = project_dir / "documents"
     project_dir.mkdir(parents=True, exist_ok=True)
     changes_dir.mkdir(parents=True, exist_ok=True)
+    documents_dir.mkdir(parents=True, exist_ok=True)
+    gitkeep = documents_dir / ".gitkeep"
+    if not gitkeep.exists():
+        gitkeep.write_text("", encoding="utf-8")
+    documents_readme = _ensure_documents_readme(vault, project_slug, project_name)
 
     replacements = {
         "date": date,
@@ -994,7 +1168,7 @@ def ensure_project_dirs(vault: Path, project_slug: str, project_name: str, works
             continue
         path.write_text(content, encoding="utf-8")
         created.append(path)
-    return [project_dir, changes_dir, *created]
+    return [project_dir, changes_dir, documents_dir, gitkeep, documents_readme, *created]
 
 
 MIGRATION_SOURCE_DIRS = [
@@ -1362,7 +1536,7 @@ commit_after: {commit}
 
 ## 关联
 
-- 项目状态：[[projects/{context.project_slug}/status]]
+- 项目状态：[[{PROJECTS_DIR}/{context.project_slug}/status]]
 - 变更记录：{change_link}
 - Raw events: [[99-系统记录/Raw/{context.project_slug}/{date}.jsonl]]
 """
@@ -1390,7 +1564,7 @@ commit_after: {commit}
         before_snapshots=before_snapshots,
         diff_output=diff_output,
     )
-    progress_path = append_progress_entry(
+    append_progress_entry(
         context.vault,
         context.project_slug,
         timestamp,
@@ -1402,6 +1576,7 @@ commit_after: {commit}
         args.agent,
         category_key,
     )
+    progress_path = context.vault / PROJECTS_DIR / context.project_slug / "progress.md"
     print(path.relative_to(context.vault))
     if semantic_path:
         print(semantic_path.relative_to(context.vault))
@@ -1479,6 +1654,13 @@ health: unknown
 - 待补充
 """
     project_path = write_text(context.vault, f"{PROJECTS_DIR}/{context.project_slug}/status.md", content)
+    if args.current_version:
+        update_status_version_docs(
+            context.vault,
+            context.project_slug,
+            args.current_version,
+            args.version_doc or ["PRD", "project-design", "implementation-plan"],
+        )
     print(project_path.relative_to(context.vault))
     return 0
 
@@ -2006,6 +2188,13 @@ def build_parser() -> argparse.ArgumentParser:
     snapshot.add_argument("--issue", action="append", default=[])
     snapshot.add_argument("--command", action="append", default=[])
     snapshot.add_argument("--workspace")
+    snapshot.add_argument("--current-version", help="Current version for the status.md version documents section.")
+    snapshot.add_argument(
+        "--version-doc",
+        action="append",
+        default=[],
+        help="Version document basename to link from status.md. Defaults to PRD, project-design, implementation-plan.",
+    )
     snapshot.set_defaults(func=cmd_snapshot)
 
     distill = subparsers.add_parser("distill", help="Create candidate Skills/Incidents/Runbook notes from Raw and Sessions.")
@@ -2014,7 +2203,7 @@ def build_parser() -> argparse.ArgumentParser:
     distill.add_argument("--min-sessions", type=int, default=3)
     distill.add_argument("--global", dest="global_view", action="store_true")
     distill.add_argument("--cross-project", action="store_true", help="Aggregate Raw, Sessions, and project changes across all projects.")
-    distill.add_argument("--output-to-library", action="store_true", help="Write distillation candidates into library/ subdirectories.")
+    distill.add_argument("--output-to-library", action="store_true", help=f"Write distillation candidates into {LIBRARY_DIR}/ subdirectories.")
     distill.set_defaults(func=cmd_distill)
 
     search = subparsers.add_parser("search", help="Search Markdown notes in the vault.")
@@ -2035,7 +2224,7 @@ def build_parser() -> argparse.ArgumentParser:
     status.add_argument("--global", dest="global_view", action="store_true")
     status.set_defaults(func=cmd_status)
 
-    migrate_project = subparsers.add_parser("migrate-project", help="Migrate legacy project notes into projects/<project>/changes.")
+    migrate_project = subparsers.add_parser("migrate-project", help=f"Migrate legacy project notes into {PROJECTS_DIR}/<project>/changes.")
     migrate_project.add_argument("name", help="Project name.")
     migrate_project.add_argument("--dry-run", action="store_true", help="List planned migration without copying or rewriting notes.")
     migrate_project.add_argument("--skip-links", action="store_true", help="Do not update legacy wiki-links.")

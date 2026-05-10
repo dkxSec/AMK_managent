@@ -1494,7 +1494,7 @@ def write_distill_library_entries(
             "errors",
             f"{date}-{project_slug}-incident-candidates.md",
             "报错模式候选",
-            "issue",
+            "errors",
             "从 Raw/Sessions/changes 中提取到可复现失败、修复或风险信号。",
         ),
         (
@@ -1502,7 +1502,7 @@ def write_distill_library_entries(
             "playbooks",
             f"{date}-{project_slug}-skill-candidates.md",
             "复用手册候选",
-            "skill",
+            "playbooks",
             "从 Raw/Sessions/changes 中提取到可复用流程、检查清单或 skill 候选。",
         ),
         (
@@ -1510,7 +1510,7 @@ def write_distill_library_entries(
             "tooling",
             f"{date}-{project_slug}-runbook-candidates.md",
             "工具配置候选",
-            "config",
+            "tooling",
             "从 Raw/Sessions/changes 中提取到工具配置、验证命令或环境约定。",
         ),
         (
@@ -1518,7 +1518,7 @@ def write_distill_library_entries(
             "decisions",
             f"{date}-{project_slug}-decision-candidates.md",
             "决策候选",
-            "decision",
+            "decisions",
             "从 Raw/Sessions/changes 中提取到可跨项目复用的设计或流程决策。",
         ),
     ]

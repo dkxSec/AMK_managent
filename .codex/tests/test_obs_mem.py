@@ -588,17 +588,21 @@ project: {project_name}
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((vault / "90-待整理" / "Distill-Candidates" / "workplace" / "2026-05-08-candidates.md").exists())
             expected = {
-                "library/errors/2026-05-08-workplace-incident-candidates.md": "API 中转站 401 认证冲突",
-                "library/playbooks/2026-05-08-workplace-skill-candidates.md": "知识库迁移检查清单",
-                "library/tooling/2026-05-08-workplace-runbook-candidates.md": "OBS_MEM_VAULT 环境变量配置模式",
-                "library/decisions/2026-05-08-workplace-decision-candidates.md": "跨项目经验库默认人工复核后沉淀",
+                "library/errors/2026-05-08-workplace-incident-candidates.md": ("API 中转站 401 认证冲突", "category: errors"),
+                "library/playbooks/2026-05-08-workplace-skill-candidates.md": ("知识库迁移检查清单", "category: playbooks"),
+                "library/tooling/2026-05-08-workplace-runbook-candidates.md": ("OBS_MEM_VAULT 环境变量配置模式", "category: tooling"),
+                "library/decisions/2026-05-08-workplace-decision-candidates.md": ("跨项目经验库默认人工复核后沉淀", "category: decisions"),
             }
-            for relative_path, expected_text in expected.items():
+            for relative_path, expectations in expected.items():
                 note = vault / relative_path
                 self.assertTrue(note.exists(), relative_path)
                 content = note.read_text(encoding="utf-8")
                 self.assertIn("type: library-entry", content)
-                self.assertIn(expected_text, content)
+                if isinstance(expectations, tuple):
+                    for expected_text in expectations:
+                        self.assertIn(expected_text, content)
+                else:
+                    self.assertIn(expectations, content)
 
     def test_project_resolution_from_env_and_config_writes_project_directories(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

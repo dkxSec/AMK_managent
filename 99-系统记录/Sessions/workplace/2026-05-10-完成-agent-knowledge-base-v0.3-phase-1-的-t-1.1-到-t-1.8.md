@@ -35,7 +35,7 @@ commit_after:
 
 ## 改动摘要
 
-- 新增 projects/README.md；新增 library/README.md 和 errors/patterns/playbooks/tooling/decisions 子目录；新增 project-status、project-progress、project-progress-entry、change-record、library-entry、project-rules 六个模板。
+- 新增 10-projects/README.md；新增 20-library/README.md 和 errors/patterns/playbooks/tooling/decisions 子目录；新增 project-status、project-progress、project-progress-entry、change-record、library-entry、project-rules 六个模板。
 
 ## 为什么这样改
 
@@ -51,7 +51,7 @@ Phase 0 verified: git log --oneline -1, git tag --points-at HEAD, three backup d
 ## 文件变更
 
 - /Users/dkx/Documents/Workplace/Knowledge/README.md
-- projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md
+- 10-projects/README.md, 20-library/README.md, 20-library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md
 
 ## 失败和修复
 
@@ -59,7 +59,7 @@ Phase 0 verified: git log --oneline -1, git tag --points-at HEAD, three backup d
 
 ## 验证结果
 
-ls projects/README.md；ls library/；ls library/{errors,patterns,playbooks,tooling,decisions}；ls 六个 95-模板/project*.md/change-record/library-entry 文件；rg 检查 required frontmatter 字段、marker 和章节标题均通过。
+ls 10-projects/README.md；ls 20-library/；ls 20-library/{errors,patterns,playbooks,tooling,decisions}；ls 六个 95-模板/project*.md/change-record/library-entry 文件；rg 检查 required frontmatter 字段、marker 和章节标题均通过。
 
 ## 后续行动
 
@@ -67,5 +67,5 @@ ls projects/README.md；ls library/；ls library/{errors,patterns,playbooks,tool
 
 ## 关联
 
-- 项目状态：[[projects/workplace/status]]
+- 项目状态：[[10-projects/workplace/status]]
 - Raw events: [[99-系统记录/Raw/workplace/2026-05-10.jsonl]]

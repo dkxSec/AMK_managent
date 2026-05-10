@@ -51,7 +51,7 @@ Knowledge/
 
 **目标**：以项目为第一层级组织知识，agent 产生的记录自动路由到所属项目。
 
-- 新增 `projects/` 顶层目录，每个项目一个子目录。
+- 新增 `10-projects/` 顶层目录，每个项目一个子目录。
 - 现有 `.agent-memory.json` 项目解析链路保持不变，路由结果直接决定记录写入的项目目录。
 - 旧的 `10-项目状态` ~ `90-待整理` 编号目录逐步收敛为跨项目经验库和全局笔记的容器，不再作为项目级记录的主入口。
 
@@ -59,7 +59,7 @@ Knowledge/
 
 **目标**：每个项目维护一份按时间倒序的 changelog，作为该项目全部变更的主索引。
 
-- 文件位置：`projects/<project>/progress.md`
+- 文件位置：`10-projects/<project>/progress.md`
 - 每条记录包含精确时间戳（`YYYY-MM-DD HH:MM`）、变更摘要、涉及的文件/功能、指向详细变更记录的 wiki-link。
 - `session-end` 和手动 `event` 写入时自动在 progress.md 头部追加条目。
 - 支持按日期范围和关键词过滤浏览。
@@ -71,13 +71,13 @@ Knowledge/
 - 文件命名：`YYYY-MM-DD--<slug>--<project>.md`（沿用现有风格）
 - 记录结构包含：背景、修改前内容（代码块或引用块）、修改后内容、操作日志、验证、结论。
 - 对于配置文件、脚本等关键文件，`obs-mem` 在写入记录时自动捕获 `git diff` 或文件快照。
-- 变更记录存放于 `projects/<project>/changes/` 子目录。
+- 变更记录存放于 `10-projects/<project>/changes/` 子目录。
 
 ### R4 — 项目状态文件 status.md
 
 **目标**：标准化的活文档描述项目当前状态，使不同 agent 可快速接管。
 
-- 文件位置：`projects/<project>/status.md`
+- 文件位置：`10-projects/<project>/status.md`
 - 标准章节：项目概述、技术栈、目录结构、运行方式、当前状态、已知问题、下一步行动、关键联系人/依赖。
 - `snapshot` 命令更新此文件，保留章节结构只覆盖可变内容。
 - Frontmatter 包含 `last_agent`、`last_updated`、`health` 字段。
@@ -88,17 +88,17 @@ Knowledge/
 
 - Raw JSONL 继续写入 `99-系统记录/Raw/<project>/YYYY-MM-DD.jsonl`（不变）。
 - Session notes 继续写入 `99-系统记录/Sessions/<project>/`（不变）。
-- 新增：session-end 完成后自动在 `projects/<project>/progress.md` 插入一条带 wiki-link 的索引条目。
+- 新增：session-end 完成后自动在 `10-projects/<project>/progress.md` 插入一条带 wiki-link 的索引条目。
 
 ### R6 — 跨项目经验库（Experience Library）
 
 **目标**：在 vault 根目录维护一个从多项目经验中提炼的可复用知识库。
 
-- 顶层目录 `library/` 替代原有的编号分类作为跨项目知识的主入口。
+- 顶层目录 `20-library/` 替代原有的编号分类作为跨项目知识的主入口。
 - 子目录按知识类型组织：
 
   ```
-  library/
+  20-library/
   ├── errors/        # 跨项目报错模式与解法
   ├── patterns/      # 可复用架构/代码/配置模式
   ├── playbooks/     # SOP、检查清单、排障手册
@@ -106,7 +106,7 @@ Knowledge/
   └── decisions/     # 重大技术决策记录 (ADR 风格)
   ```
 
-- `distill` 命令增强：从多个项目的 session/变更记录中提取共性，生成候选条目到 `library/` 对应子目录。
+- `distill` 命令增强：从多个项目的 session/变更记录中提取共性，生成候选条目到 `20-library/` 对应子目录。
 - 每条经验笔记包含：来源项目列表、触发场景、解法/模式、适用条件、反例/边界。
 - 全局搜索 (`obs-mem search`) 默认同时搜项目记录和经验库。
 
@@ -120,7 +120,7 @@ Knowledge/
 |------|----------|-----------|
 | **MemGPT / Letta** | 分层记忆（核心/归档/召回），按关联度主动加载上下文 | 采用三层架构：hot (status.md) → warm (progress.md + changes) → cold (Raw/Sessions)；agent 接管时按层级逐步加载 |
 | **Claude Memory** | 短期对话 + 持久化 memory artifacts，用户可编辑 | status.md 作为可编辑的持久记忆；progress.md 作为事件流；经验库作为长期知识 |
-| **Cursor Rules** | `.cursorrules` 项目级规则文件，agent 启动时自动加载 | 每个项目的 status.md 和 `.agent-memory.json` 起类似作用；新增 `projects/<project>/rules.md` 存放项目级 agent 行为规则 |
+| **Cursor Rules** | `.cursorrules` 项目级规则文件，agent 启动时自动加载 | 每个项目的 status.md 和 `.agent-memory.json` 起类似作用；新增 `10-projects/<project>/rules.md` 存放项目级 agent 行为规则 |
 | **Hermes / Reflexion** | 反思循环：执行 → 评估 → 记忆写入 → 下次改进 | `session-end` + `distill` 构成反思闭环；经验库条目标注来源和触发条件 |
 | **OpenDevin / SWE-Agent** | 结构化工作记录 + 任务状态机 | progress.md 记录每步操作和状态转换；status.md 维护任务状态 |
 
@@ -133,7 +133,7 @@ Knowledge/
 ```
 Knowledge/
 │
-├── projects/                          # ★ 新增：项目优先层
+├── 10-projects/                          # ★ 新增：项目优先层
 │   ├── workplace/
 │   │   ├── status.md                  # R4 - 项目状态
 │   │   ├── progress.md                # R2 - 变更日志
@@ -147,7 +147,7 @@ Knowledge/
 │   │   └── changes/
 │       └── ...
 │
-├── library/                           # ★ 新增：跨项目经验库 (R6)
+├── 20-library/                           # ★ 新增：跨项目经验库 (R6)
 │   ├── errors/
 │   ├── patterns/
 │   ├── playbooks/
@@ -163,7 +163,7 @@ Knowledge/
 ├── 00-总览/                           # 保留：全局索引与仪表板
 │   ├── Home.md
 │   ├── 分类说明.md                     # 更新为新架构说明
-│   └── 项目索引.md                     # 更新为 projects/ 索引
+│   └── 项目索引.md                     # 更新为 10-projects/ 索引
 │
 ├── 90-待整理/                         # 保留：暂存区
 │
@@ -172,7 +172,7 @@ Knowledge/
 ├── 70-Agent-Memory/                   # 冻结：历史兼容只读
 │
 ├── 10~80 编号目录/                     # 过渡期保留，新记录不再写入
-│                                       # 迁移完成后归档或合并到 library/
+│                                       # 迁移完成后归档或合并到 20-library/
 │
 ├── README.md                          # 更新：指向新架构
 ├── AGENTS.md                          # 更新：新行为规则
@@ -188,14 +188,14 @@ Knowledge/
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│  HOT — projects/<project>/status.md                     │
+│  HOT — 10-projects/<project>/status.md                     │
 │  Agent 接管时第一个读取。包含当前状态、已知问题、下一步。  │
 │  体积小（< 200 行），由 snapshot 命令维护。               │
 ├─────────────────────────────────────────────────────────┤
-│  WARM — projects/<project>/progress.md + changes/       │
+│  WARM — 10-projects/<project>/progress.md + changes/       │
 │  需要了解近期发生了什么时查阅。按时间倒序的变更索引 +      │
 │  带源文件备份的详细记录。                                 │
-│  + library/ 跨项目经验（按需检索）                       │
+│  + 20-library/ 跨项目经验（按需检索）                       │
 ├─────────────────────────────────────────────────────────┤
 │  COLD — 99-系统记录/Raw + Sessions                      │
 │  完整的不可变审计日志。通常只在排查问题或做 distill 时访问。│
@@ -205,8 +205,8 @@ Knowledge/
 **Agent 接管协议**：
 
 1. 读 `README.md` → 了解 vault 结构和 obs-mem 用法
-2. 读 `projects/<project>/status.md` → 了解项目当前状态（HOT 层）
-3. 按需读 `projects/<project>/progress.md` 最近 N 条 → 了解近期变更（WARM 层）
+2. 读 `10-projects/<project>/status.md` → 了解项目当前状态（HOT 层）
+3. 按需读 `10-projects/<project>/progress.md` 最近 N 条 → 了解近期变更（WARM 层）
 4. 按需 `obs-mem search` → 检索特定问题（跨层）
 5. 按需读 `99-系统记录/Sessions/` → 查原始日志（COLD 层）
 
@@ -218,13 +218,13 @@ Agent 工作中
     ├─── obs-mem event ──────────→ 99-系统记录/Raw/<proj>/YYYY-MM-DD.jsonl
     │
     ├─── obs-mem session-end ───→ 99-系统记录/Sessions/<proj>/YYYY-MM-DD-slug.md
-    │                            → projects/<proj>/progress.md  (追加索引条目)
-    │                            → projects/<proj>/changes/YYYY-MM-DD--slug--proj.md
+    │                            → 10-projects/<proj>/progress.md  (追加索引条目)
+    │                            → 10-projects/<proj>/changes/YYYY-MM-DD--slug--proj.md
     │                               (含修改前/后内容)
     │
-    ├─── obs-mem snapshot ──────→ projects/<proj>/status.md  (覆盖更新)
+    ├─── obs-mem snapshot ──────→ 10-projects/<proj>/status.md  (覆盖更新)
     │
-    └─── obs-mem distill ──────→ library/  (候选经验条目，待人工复核)
+    └─── obs-mem distill ──────→ 20-library/  (候选经验条目，待人工复核)
                                 → 90-待整理/  (不确定分类的候选)
 ```
 
@@ -237,14 +237,14 @@ Agent 工作中
 | 命令 | 现有行为 | v0.3 变更 |
 |------|---------|----------|
 | `event` | 写 JSONL 到 Raw | **不变** |
-| `session-end` | 写 Session note + 语义笔记到编号目录 | 语义笔记改写到 `projects/<proj>/changes/`；自动追加 progress.md 条目；变更记录模板增加"修改前/后"章节 |
-| `snapshot` | 写 `10-项目状态/<proj>/Status.md` | 改写到 `projects/<proj>/status.md`；扩展模板章节 |
-| `distill` | 写到 `90-待整理/Distill-Candidates/` | 增加输出到 `library/` 的能力；增加跨项目聚合模式 |
-| `search` | 搜编号目录语义层 | 默认同时搜 `projects/` 和 `library/`；`--system` 搜 Raw/Sessions；`--legacy` 搜旧编号目录 |
-| `doctor` | 检查目录和配置 | 增加检查 `projects/` 目录完整性（status.md、progress.md 是否存在） |
+| `session-end` | 写 Session note + 语义笔记到编号目录 | 语义笔记改写到 `10-projects/<proj>/changes/`；自动追加 progress.md 条目；变更记录模板增加"修改前/后"章节 |
+| `snapshot` | 写 `10-项目状态/<proj>/Status.md` | 改写到 `10-projects/<proj>/status.md`；扩展模板章节 |
+| `distill` | 写到 `90-待整理/Distill-Candidates/` | 增加输出到 `20-library/` 的能力；增加跨项目聚合模式 |
+| `search` | 搜编号目录语义层 | 默认同时搜 `10-projects/` 和 `20-library/`；`--system` 搜 Raw/Sessions；`--legacy` 搜旧编号目录 |
+| `doctor` | 检查目录和配置 | 增加检查 `10-projects/` 目录完整性（status.md、progress.md 是否存在） |
 | `status` | 显示项目状态 | 输出增加 progress.md 最近 5 条和 changes/ 文件计数 |
-| `init-project` | **不存在** | ★ 新增：初始化 `projects/<proj>/` 目录结构（status.md、progress.md、rules.md、changes/） |
-| `migrate-project` | **不存在** | ★ 新增：将编号目录中的项目子目录记录迁移到 `projects/<proj>/changes/`；更新 wiki-links |
+| `init-project` | **不存在** | ★ 新增：初始化 `10-projects/<proj>/` 目录结构（status.md、progress.md、rules.md、changes/） |
+| `migrate-project` | **不存在** | ★ 新增：将编号目录中的项目子目录记录迁移到 `10-projects/<proj>/changes/`；更新 wiki-links |
 
 ### 4.2 Hook 变更
 
@@ -287,7 +287,7 @@ project: workplace
 
 - **变更**: 确定 Codex.app 和 CLI 都走 jmrai 中转站
 - **文件**: `~/.codex/config.toml`, `~/.codex-cli/config.toml`, `~/.zshrc`
-- **详情**: [[projects/workplace/changes/2026-05-10--codex-dual-track-config--workplace]]
+- **详情**: [[10-projects/workplace/changes/2026-05-10--codex-dual-track-config--workplace]]
 - **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-dual-track-config]]
 - **Agent**: codex | **分类**: tooling
 
@@ -297,7 +297,7 @@ project: workplace
 
 - **变更**: 将 Knowledge/README.md 扩展为新线程接管指南
 - **文件**: `Knowledge/README.md`
-- **详情**: [[projects/workplace/changes/2026-05-10--agent-memory-readme--workplace]]
+- **详情**: [[10-projects/workplace/changes/2026-05-10--agent-memory-readme--workplace]]
 - **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-agent-memory-readme-handoff-guide]]
 - **Agent**: codex | **分类**: documentation
 
@@ -433,7 +433,7 @@ Agent 记忆库 v0.2 → v0.3 迁移中。新架构采用 project-first 组织..
 
 ## 已知问题
 
-- [ ] 编号目录中的历史记录待迁移到 projects/
+- [ ] 编号目录中的历史记录待迁移到 10-projects/
 
 ## 下一步行动
 
@@ -483,7 +483,7 @@ source_projects:
 
 ## 来源
 
-- [[projects/workplace/changes/2026-05-10--codex-dual-track-config--workplace]]
+- [[10-projects/workplace/changes/2026-05-10--codex-dual-track-config--workplace]]
 ```
 
 ---
@@ -533,7 +533,7 @@ source_projects:
 
 ```
 Phase 1 — 基础结构 (本次)
-├── 创建 projects/ 和 library/ 目录
+├── 创建 10-projects/ 和 20-library/ 目录
 ├── 实现 obs-mem init-project 命令
 ├── 更新 session-end 写入路径和 progress.md 追加逻辑
 ├── 更新 snapshot 写入路径
@@ -547,7 +547,7 @@ Phase 2 — 变更记录增强
 
 Phase 3 — 历史迁移
 ├── 实现 obs-mem migrate-project 命令
-├── 将编号目录中的项目子目录迁移到 projects/
+├── 将编号目录中的项目子目录迁移到 10-projects/
 ├── 生成 progress.md 历史条目（从 Sessions 反向构建）
 ├── 更新 wiki-links
 └── 验证搜索和导航
@@ -555,7 +555,7 @@ Phase 3 — 历史迁移
 Phase 4 — 经验库
 ├── 增强 distill 命令支持跨项目聚合
 ├── 手动创建 3-5 条种子经验条目
-├── 更新搜索包含 library/
+├── 更新搜索包含 20-library/
 └── 编写经验库贡献指南
 
 Phase 5 — 清理
@@ -615,16 +615,16 @@ obs-mem search "codex" --all-vault | head -20
 
 ## 10. 验收标准
 
-- [ ] `obs-mem init-project <name>` 可正确创建 `projects/<name>/` 含 status.md、progress.md、rules.md、changes/
-- [ ] `obs-mem session-end` 自动追加 progress.md 条目并生成变更记录到 `projects/<proj>/changes/`
+- [ ] `obs-mem init-project <name>` 可正确创建 `10-projects/<name>/` 含 status.md、progress.md、rules.md、changes/
+- [ ] `obs-mem session-end` 自动追加 progress.md 条目并生成变更记录到 `10-projects/<proj>/changes/`
 - [ ] 变更记录包含修改前和修改后内容（至少对 git tracked 文件）
-- [ ] `obs-mem snapshot` 写到 `projects/<proj>/status.md`，保留标准章节结构
-- [ ] `obs-mem search` 默认搜索 `projects/` + `library/`
-- [ ] `obs-mem distill` 可输出到 `library/`
+- [ ] `obs-mem snapshot` 写到 `10-projects/<proj>/status.md`，保留标准章节结构
+- [ ] `obs-mem search` 默认搜索 `10-projects/` + `20-library/`
+- [ ] `obs-mem distill` 可输出到 `20-library/`
 - [ ] 现有 Raw/Sessions 路径不变，写入行为不受影响
 - [ ] 全部单测通过，hooks py_compile 通过，doctor 通过
-- [ ] 至少 1 个项目完成从编号目录到 `projects/` 的迁移
-- [ ] `library/` 至少包含 3 条种子经验条目
+- [ ] 至少 1 个项目完成从编号目录到 `10-projects/` 的迁移
+- [ ] `20-library/` 至少包含 3 条种子经验条目
 
 ---
 
@@ -632,8 +632,8 @@ obs-mem search "codex" --all-vault | head -20
 
 | 术语 | 含义 |
 |------|------|
-| HOT 层 | `projects/<proj>/status.md` — agent 接管时首先读取的项目快照 |
-| WARM 层 | `projects/<proj>/progress.md` + `changes/` + `library/` — 近期变更和可复用经验 |
+| HOT 层 | `10-projects/<proj>/status.md` — agent 接管时首先读取的项目快照 |
+| WARM 层 | `10-projects/<proj>/progress.md` + `changes/` + `20-library/` — 近期变更和可复用经验 |
 | COLD 层 | `99-系统记录/Raw` + `Sessions` — 不可变原始日志 |
 | 变更记录 | 一次具体变更的详细文档，含修改前/后内容 |
 | 经验条目 | 从多项目经验提炼的可复用知识 |

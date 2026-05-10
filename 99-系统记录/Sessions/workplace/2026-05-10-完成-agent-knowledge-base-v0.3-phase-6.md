@@ -36,7 +36,7 @@ commit_after:
 
 ## 改动摘要
 
-- 完成 distill 跨项目聚合与 output-to-library 输出；创建 library/errors、library/tooling、library/playbooks 三条种子经验；补充跨项目与 library 输出单测；修复自动 library 条目 category 与目录分类一致。提交 2540135。
+- 完成 distill 跨项目聚合与 output-to-library 输出；创建 20-library/errors、20-library/tooling、20-library/playbooks 三条种子经验；补充跨项目与 library 输出单测；修复自动 library 条目 category 与目录分类一致。提交 2540135。
 
 ## 为什么这样改
 
@@ -47,7 +47,7 @@ commit_after:
 ```bash
 python3 /Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py && python3 -m py_compile /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem /Users/dkx/Documents/Workplace/.claude/hooks/agent-memory.py && /usr/bin/python3 -m py_compile /Users/dkx/.codex/hooks/obs_mem_session_end.py && python3 -m json.tool /Users/dkx/Documents/Workplace/.claude/settings.local.json && obs-mem doctor/status && simulated Codex Stop hook
 Phase 0 verified: git log --oneline -1, git tag --points-at HEAD, three backup diffs, backup ls
-Phase 1 T-1.17: python3 .codex/tests/test_obs_mem.py; python3 -m py_compile .codex/bin/obs-mem; obs-mem doctor; ls projects/workplace/{status.md,progress.md,rules.md,changes}; ls library/{errors,patterns,playbooks,tooling,decisions}
+Phase 1 T-1.17: python3 .codex/tests/test_obs_mem.py; python3 -m py_compile .codex/bin/obs-mem; obs-mem doctor; ls 10-projects/workplace/{status.md,progress.md,rules.md,changes}; ls 20-library/{errors,patterns,playbooks,tooling,decisions}
 python3 .codex/tests/test_obs_mem.py; python3 -m py_compile .codex/bin/obs-mem; obs-mem doctor/status/search --help
 python3 .codex/tests/test_obs_mem.py && python3 -m py_compile .codex/bin/obs-mem
 test
@@ -59,7 +59,7 @@ obs-mem session-end --category code-change
 ## 文件变更
 
 - /Users/dkx/Documents/Workplace/Knowledge/README.md
-- projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md
+- 10-projects/README.md, 20-library/README.md, 20-library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md
 - .codex/bin/obs-mem
 - .codex/tests/test_obs_mem.py
 - .codex/tests/test_obs_mem.py
@@ -72,7 +72,7 @@ obs-mem session-end --category code-change
 
 ## 验证结果
 
-PYTHONDONTWRITEBYTECODE=1 python3 .codex/tests/test_obs_mem.py 通过（Ran 23 tests OK）；compile ok: .codex/bin/obs-mem 和 .codex/tests/test_obs_mem.py；obs-mem doctor 返回 directories ok；search 401/obs-mem --all-vault 能搜到 library 条目；ls library/errors library/tooling library/playbooks 显示三条种子。
+PYTHONDONTWRITEBYTECODE=1 python3 .codex/tests/test_obs_mem.py 通过（Ran 23 tests OK）；compile ok: .codex/bin/obs-mem 和 .codex/tests/test_obs_mem.py；obs-mem doctor 返回 directories ok；search 401/obs-mem --all-vault 能搜到 library 条目；ls 20-library/errors 20-library/tooling 20-library/playbooks 显示三条种子。
 
 ## 后续行动
 
@@ -80,7 +80,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 .codex/tests/test_obs_mem.py 通过（Ran 23 t
 
 ## 关联
 
-- 项目状态：[[projects/workplace/status]]
-- 项目状态（旧路径）：[[projects/workplace/status]]
-- 变更记录：[[projects/workplace/changes/2026-05-10--完成-agent-knowledge-base-v0.3-phase-6--workplace]]
+- 项目状态：[[10-projects/workplace/status]]
+- 项目状态（旧路径）：[[10-projects/workplace/status]]
+- 变更记录：[[10-projects/workplace/changes/2026-05-10--完成-agent-knowledge-base-v0.3-phase-6--workplace]]
 - Raw events: [[99-系统记录/Raw/workplace/2026-05-10.jsonl]]

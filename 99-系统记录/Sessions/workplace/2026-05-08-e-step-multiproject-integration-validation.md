@@ -78,5 +78,5 @@ python3 Knowledge/.codex/tests/test_obs_mem.py; python3 -m py_compile Knowledge/
 
 ## 关联
 
-- 项目状态：[[projects/workplace/status]]
+- 项目状态：[[10-projects/workplace/status]]
 - Raw events: [[99-系统记录/Raw/workplace/2026-05-08.jsonl]]

@@ -18,10 +18,10 @@ tags:
 
 ## 快速入口
 
-- [[projects/README|Projects]]
-- [[projects/workplace/status|Workplace status]]
-- [[projects/workplace/progress|Workplace progress]]
-- [[library/README|Library]]
+- [[10-projects/README|Projects]]
+- [[10-projects/workplace/status|Workplace status]]
+- [[10-projects/workplace/progress|Workplace progress]]
+- [[20-library/README|Library]]
 - [[90-待整理/Distill-Candidates|Distill candidates]]
 - [[90-待整理]]
 - [[99-系统记录]]
@@ -39,4 +39,4 @@ OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge /Users/dkx/Documents/Work
 ## 维护
 
 - [ ] 为长期项目补齐 `.agent-memory.json`。
-- [ ] 定期从 [[90-待整理/Distill-Candidates]] 提升高价值记录到 [[library/README]]。
+- [ ] 定期从 [[90-待整理/Distill-Candidates]] 提升高价值记录到 [[20-library/README]]。

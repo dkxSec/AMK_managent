@@ -16,8 +16,8 @@ tags:
 
 - [[99-系统记录/Migration/2026-05-08-agent-memory-archive/Workplace Status|Workplace Status]]
 - [[99-系统记录/Migration/2026-05-08-agent-memory-archive/Sessions README|Sessions]]
-- [[library/errors/README|Incidents]]
-- [[library/playbooks/README|Skills]]
+- [[20-library/errors/README|Incidents]]
+- [[20-library/playbooks/README|Skills]]
 - [[99-系统记录/Migration/2026-05-08-agent-memory-archive/Personal README|Personal]]
 - [[99-系统记录/Migration/2026-05-08-agent-memory-archive/Raw README|Raw]]
 - [[99-系统记录/Migration/2026-05-08-agent-memory-archive/Distilled README|Distilled]]

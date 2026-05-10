@@ -29,5 +29,5 @@ source_projects:
 
 ## 来源
 
-- [[projects/{{project}}/changes/{{source_change}}]]
+- [[10-projects/{{project}}/changes/{{source_change}}]]
 

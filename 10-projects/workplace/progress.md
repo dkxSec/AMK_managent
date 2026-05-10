@@ -9,6 +9,171 @@ project: Workplace
 
 <!-- 新条目追加到此行下方 -->
 
+## 2026-05-10 21:28 — Agent 响应 21:28
+
+> [!summary]- 概览
+> **分类**: inbox | **Agent**: codex
+> **影响文件**: `README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`（共 7 个）
+
+**变更摘要**: 本轮 Agent 响应结束（无明确摘要）
+
+- [[10-projects/workplace/changes/2026-05-10--codex-stop-019e120f-019e120f--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e120f-019e120f|🗂 Session 记录]]
+
+## 2026-05-10 21:28 — 应排除的其他候选： - `v0
+
+> [!summary]- 概览
+> **分类**: change | **Agent**: codex
+> **影响文件**: `README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`（共 7 个）
+
+**变更摘要**: 应排除的其他候选： - `v0.4 Phase 1-4`：已在状态页标完成，recent threads 也明确要求避免重复。 - `README 接管指南补写`：刚完成并验证过，不再是大任务。 - `v0.3 历史迁移/旧目录搬运`：需要
+
+- [[10-projects/workplace/changes/2026-05-10--codex-stop-019e1211-019e1211--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1211-019e1211|🗂 Session 记录]]
+
+## 2026-05-10 21:26 — 处理待合并分支中的未提交脏改动
+
+> [!summary]- 概览
+> **分类**: tooling | **Agent**: codex
+> **影响文件**: 无
+
+**变更摘要**: 盘点并收口 codex/agent-memory-multiproject 分支工作区：确认 456 条状态项主要来自项目优先目录迁移、系统记录自动证据和少量说明文件更新；采用保留证据、纳入 Git 历史的方式清理未提交状态。
+
+- [[10-projects/workplace/changes/2026-05-10--clean-uncommitted-merge-state--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-10-clean-uncommitted-merge-state|🗂 Session 记录]]
+
+## 2026-05-10 21:24 — 1
+
+> [!summary]- 概览
+> **分类**: change | **Agent**: codex
+> **影响文件**: `README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`（共 7 个）
+
+**变更摘要**: 1. 先把改动分成两个意图：结构迁移和自动记录。不要混在一个提交或一次清理里判断。 2. 优先确认 `projects/ -> 10-projects/`、`library/ -> 20-library/` 是否是本分支的目标迁移；这部分像
+
+- [[10-projects/workplace/changes/2026-05-10--codex-stop-019e120d-019e120d--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e120d-019e120d|🗂 Session 记录]]
+
+## 2026-05-10 21:22 — Agent 响应 21:22
+
+> [!summary]- 概览
+> **分类**: inbox | **Agent**: codex
+> **影响文件**: `README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`（共 7 个）
+
+**变更摘要**: 本轮 Agent 响应结束（无明确摘要）
+
+- [[10-projects/workplace/changes/2026-05-10--codex-stop-019e120a-019e120a--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e120a-019e120a|🗂 Session 记录]]
+
+## 2026-05-10 21:21 — 这次我只做了只读梳理，没有改文件
+
+> [!summary]- 概览
+> **分类**: inbox | **Agent**: codex
+> **影响文件**: `README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`（共 7 个）
+
+**变更摘要**: 这次我只做了只读梳理，没有改文件。
+
+- [[10-projects/workplace/changes/2026-05-10--codex-stop-019e120a-019e120b--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e120a-019e120b|🗂 Session 记录]]
+
+## 2026-05-10 21:20 — Agent 响应 21:20
+
+> [!summary]- 概览
+> **分类**: inbox | **Agent**: codex
+> **影响文件**: `README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`（共 7 个）
+
+**变更摘要**: 本轮 Agent 响应结束（无明确摘要）
+
+- [[10-projects/workplace/changes/2026-05-10--codex-stop-019e1206-019e1206--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1206-019e1206|🗂 Session 记录]]
+
+## 2026-05-10 21:19 — 所以那句话的意思是：本轮 Phase 3 代码之外，obs-
+
+> [!summary]- 概览
+> **分类**: inbox | **Agent**: codex
+> **影响文件**: `README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`（共 7 个）
+
+**变更摘要**: 所以那句话的意思是：本轮 Phase 3 代码之外，obs-mem 也按规则写了日志/进展；同时仓库里早就有一批从旧结构 `projects/`、`library/` 迁到新结构 `10-projects/`、`20-library/` 的
+
+- [[10-projects/workplace/changes/2026-05-10--codex-stop-019e11db-019e1206--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e11db-019e1206|🗂 Session 记录]]
+
+## 2026-05-10 21:18 — Agent 响应 21:18
+
+> [!summary]- 概览
+> **分类**: inbox | **Agent**: codex
+> **影响文件**: `README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`（共 7 个）
+
+**变更摘要**: 本轮 Agent 响应结束（无明确摘要）
+
+- [[10-projects/workplace/changes/2026-05-10--codex-stop-019e1206-019e1206--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1206-019e1206|🗂 Session 记录]]
+
+## 2026-05-10 21:17 — - 不该再建议重做 `v0
+
+> [!summary]- 概览
+> **分类**: inbox | **Agent**: codex
+> **影响文件**: `README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`（共 7 个）
+
+**变更摘要**: - 不该再建议重做 `v0.4` Phase 1-4。状态页和提交都已经把它们标成完成：[10-projects/workplace/status.md](/Users/dkx/Documents/Workplace/Knowledge/1
+
+- [[10-projects/workplace/changes/2026-05-10--codex-stop-019e1207-019e1207--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1207-019e1207|🗂 Session 记录]]
+
+## 2026-05-10 21:17 — 候选任务，避开你刚给过的 recent Codex thre
+
+> [!summary]- 概览
+> **分类**: inbox | **Agent**: codex
+> **影响文件**: `README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`（共 7 个）
+
+**变更摘要**: 候选任务，避开你刚给过的 recent Codex threads： 1. 完成 v0.4 Phase 5 收尾：补 `README` 的 `register` / `index-projects` 命令文档，并逐项验收 A3-A9。 2.
+
+- [[10-projects/workplace/changes/2026-05-10--codex-stop-019e1207-019e1207--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1207-019e1207|🗂 Session 记录]]
+
+## 2026-05-10 21:15 — 我没有把 `progress
+
+> [!summary]- 概览
+> **分类**: change | **Agent**: codex
+> **影响文件**: `README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`（共 7 个）
+
+**变更摘要**: 我没有把 `progress.md` 和 Raw 日志纳入提交，因为里面混有自动 Stop 条目和非 Phase 4 审计内容。当前工作树仍有大量此前遗留的未提交迁移/自动记录改动。
+
+- [[10-projects/workplace/changes/2026-05-10--codex-stop-019e11f0-019e1203--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e11f0-019e1203|🗂 Session 记录]]
+
+## 2026-05-10 21:09 — 另外已按 vault 规则写入本轮 Phase 4 的 `s
+
+> [!summary]- 概览
+> **分类**: inbox | **Agent**: codex
+> **影响文件**: `README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`（共 7 个）
+
+**变更摘要**: 另外已按 vault 规则写入本轮 Phase 4 的 `session-end` 和 `snapshot`，所以 `10-projects/workplace/progress.md`、`status.md`、Raw/Session/ch
+
+- [[10-projects/workplace/changes/2026-05-10--codex-stop-019e11f0-019e11f2--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e11f0-019e11f2|🗂 Session 记录]]
+
+## 2026-05-10 21:08 — 完成 Agent Knowledge Base v0.4 Phase 4
+
+> [!summary]- 概览
+> **分类**: change | **Agent**: codex
+> **影响文件**: `README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`（共 7 个）
+
+**变更摘要**: 实现多项目 hook 落地：新增 pre-init 守卫、init-project --workspace/--register/--no-index、index-projects 命令，以及 doctor 未初始化提示；补充 Phase 4 回归测试。
+
+- [[10-projects/workplace/changes/2026-05-10--v04-phase4-multiproject-hooks--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-10-v04-phase4-multiproject-hooks|🗂 Session 记录]]
+
+## 2026-05-10 20:58 — 若要验证 Phase 3 hook 端到端，还应额外跑：
+
+> [!summary]- 概览
+> **分类**: tooling | **Agent**: codex
+> **影响文件**: `README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`（共 7 个）
+
+**变更摘要**: 若要验证 Phase 3 hook 端到端，还应额外跑：
+
+- [[10-projects/workplace/changes/2026-05-10--codex-stop-019e11f3-019e11f3--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e11f3-019e11f3|🗂 Session 记录]]
+
 ## 2026-05-10 20:53 — Agent 响应 20:53
 
 > [!summary]- 概览

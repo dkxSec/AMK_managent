@@ -93,5 +93,5 @@ rg 确认 PRD 包含本地 Agent 知识库、本机所有项目、全局、跨�
 
 ## 关联
 
-- 项目状态：[[projects/workplace/status]]
+- 项目状态：[[10-projects/workplace/status]]
 - Raw events: [[99-系统记录/Raw/workplace/2026-05-08.jsonl]]

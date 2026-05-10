@@ -286,12 +286,12 @@ scope: project | global
 ### 目录处理建议
 
 - 现有 `70-Agent-Memory/Sessions` 降级迁移到 `99-系统记录/Sessions`，作为证据链，不作为主浏览入口。
-- 现有 `library/errors` 和失败类 Raw 事件提炼后迁移到 `20-报错解决`。
+- 现有 `20-library/errors` 和失败类 Raw 事件提炼后迁移到 `20-报错解决`。
 - 现有 `.codex`、`.claude` 相关说明和配置记录迁移到 `30-工具配置`。
 - 现有 `70-Agent-Memory/Projects` 迁移到 `10-项目状态`；具体项目变更摘要迁移到 `40-项目变更记录`。
 - 现有 PRD、方案讨论、设计取舍迁移到 `50-想法碰撞`。
 - 现有解释型总结、学习型 session 摘要迁移到 `60-学习记录`。
-- 现有 `library/playbooks`、高价值 `Distilled` 候选迁移到 `70-复用手册`。
+- 现有 `20-library/playbooks`、高价值 `Distilled` 候选迁移到 `70-复用手册`。
 - 现有 `70-Agent-Memory/Personal` 中经确认且必要的协作信息迁移到 `80-协作上下文`。
 - 现有 `70-Agent-Memory/Distilled` 迁移到 `90-待整理/Distill-Candidates`。
 - 现有 `70-Agent-Memory/Raw`、旧 `70-Agent-Memory` 目录索引、旧 PKM 目录和废弃模板迁移或归档到 `99-系统记录`。

@@ -50,7 +50,7 @@ Phase 0 verified: git log --oneline -1, git tag --points-at HEAD, three backup d
 ## 文件变更
 
 - /Users/dkx/Documents/Workplace/Knowledge/README.md
-- projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md
+- 10-projects/README.md, 20-library/README.md, 20-library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md
 
 ## 失败和修复
 
@@ -66,5 +66,5 @@ python3 .codex/tests/test_obs_mem.py 通过，12 tests OK；python3 -m py_compil
 
 ## 关联
 
-- 项目状态：[[projects/workplace/status]]
+- 项目状态：[[10-projects/workplace/status]]
 - Raw events: [[99-系统记录/Raw/workplace/2026-05-10.jsonl]]

@@ -87,8 +87,8 @@ Paths:
 
 - Raw events: `99-系统记录/Raw/<project>/YYYY-MM-DD.jsonl`.
 - Session notes: `99-系统记录/Sessions/<project>/YYYY-MM-DD-<slug>.md`.
-- Project snapshots: `projects/<project>/status.md`.
+- Project snapshots: `10-projects/<project>/status.md`.
 - Distillation candidates: `90-待整理/Distill-Candidates/<project>/YYYY-MM-DD-candidates.md`.
-- Change records: `projects/<project>/changes/YYYY-MM-DD--<slug>--<project>.md`.
+- Change records: `10-projects/<project>/changes/YYYY-MM-DD--<slug>--<project>.md`.
 
 `70-Agent-Memory` remains readable for compatibility in search/status commands, but it is not recreated by standard initialization. New writes use the current structure.

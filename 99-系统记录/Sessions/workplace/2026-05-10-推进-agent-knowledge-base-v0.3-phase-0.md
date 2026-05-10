@@ -61,9 +61,9 @@ git log --oneline -1 => 471418f；git tag --points-at HEAD => v0.2-baseline；�
 
 ## 后续行动
 
-- [ ] 进入 Phase 1：创建 projects/library 结构、模板和 init-project 命令。
+- [ ] 进入 Phase 1：创建 10-projects/library 结构、模板和 init-project 命令。
 
 ## 关联
 
-- 项目状态：[[projects/workplace/status]]
+- 项目状态：[[10-projects/workplace/status]]
 - Raw events: [[99-系统记录/Raw/workplace/2026-05-10.jsonl]]

@@ -13,16 +13,16 @@ tags:
 ## 项目视图
 
 - [[00-总览/项目索引]]
-- [[projects/README|projects/]]
-- [[projects/workplace/status|Workplace status]]
-- [[projects/workplace/progress|Workplace progress]]
+- [[10-projects/README|10-projects/]]
+- [[10-projects/workplace/status|Workplace status]]
+- [[10-projects/workplace/progress|Workplace progress]]
 
 ## 经验库视图
 
-- [[library/README|library/]]
-- [[library/errors/api-proxy-401-auth-conflict|API 中转站 401 认证冲突]]
-- [[library/playbooks/knowledge-base-migration-checklist|知识库迁移检查清单]]
-- [[library/tooling/obs-mem-env-config-pattern|OBS_MEM_VAULT 环境变量配置模式]]
+- [[20-library/README|20-library/]]
+- [[20-library/errors/api-proxy-401-auth-conflict|API 中转站 401 认证冲突]]
+- [[20-library/playbooks/knowledge-base-migration-checklist|知识库迁移检查清单]]
+- [[20-library/tooling/obs-mem-env-config-pattern|OBS_MEM_VAULT 环境变量配置模式]]
 
 ## 待整理视图
 

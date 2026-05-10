@@ -53,6 +53,6 @@ project: Workplace
 ## Review Checklist
 
 - [ ] 删除噪音或重复项。
-- [ ] 将可复现问题提升到 `library/errors`。
-- [ ] 将可复用流程提升到 `library/playbooks`。
+- [ ] 将可复现问题提升到 `20-library/errors`。
+- [ ] 将可复用流程提升到 `20-library/playbooks`。
 - [ ] 更新项目状态中的下一步。

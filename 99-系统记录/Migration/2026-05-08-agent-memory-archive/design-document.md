@@ -617,8 +617,8 @@ obs-mem 0.2.0
 | `70-Agent-Memory/Raw` | `99-系统记录/Raw` |
 | `70-Agent-Memory/Distilled` | `90-待整理/Distill-Candidates` |
 | `70-Agent-Memory/Projects` | `10-项目状态` |
-| `library/errors` | `20-报错解决` |
-| `library/playbooks` | `70-复用手册` |
+| `20-library/errors` | `20-报错解决` |
+| `20-library/playbooks` | `70-复用手册` |
 | `70-Agent-Memory/Personal` | `80-协作上下文` |
 | `80-Templates/Agent*.md` | `95-模板` |
 | PKM templates | `99-系统记录/Archive/Templates` 或迁出 |

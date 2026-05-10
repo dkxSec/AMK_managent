@@ -6,7 +6,7 @@
 /Users/dkx/Documents/Workplace/Knowledge
 ```
 
-它保存 Codex、Claude 和其它 AI agent 协作产生的记录、结论、配置、错误修复、项目变化、想法碰撞、学习沉淀和复用手册。v0.3 起采用“项目优先 + 跨项目经验库 + 系统证据层”的三层模型：项目当前状态先落在 `projects/`，可复用经验沉淀到 `library/`，Raw 和 Session 保留在 `99-系统记录/`。
+它保存 Codex、Claude 和其它 AI agent 协作产生的记录、结论、配置、错误修复、项目变化、想法碰撞、学习沉淀和复用手册。v0.3 起采用“项目优先 + 跨项目经验库 + 系统证据层”的三层模型：项目当前状态先落在 `10-projects/`，可复用经验沉淀到 `20-library/`，Raw 和 Session 保留在 `99-系统记录/`。
 
 新线程接管本项目时，优先阅读本文件，然后运行：
 
@@ -25,19 +25,19 @@ OBS_MEM_AGENT=codex \
 - `obs-mem 0.3.0` 已切换到 project-first 信息架构。
 - 新 Raw 写入 `99-系统记录/Raw/<project>/YYYY-MM-DD.jsonl`。
 - 新 Session 写入 `99-系统记录/Sessions/<project>/YYYY-MM-DD-<slug>.md`。
-- `session-end` 会生成 `projects/<project>/changes/` 变更记录，并追加 `projects/<project>/progress.md`。
-- `snapshot` 写入 `projects/<project>/status.md`。
-- `distill` 可输出跨项目候选经验到 `library/`。
-- `search` 默认包含 `projects/` 和 `library/`；系统记录需显式 `--system` 或 `--all-vault`。
-- 旧编号目录和 `70-Agent-Memory` 已迁移整理：项目记录进入 `projects/`，跨项目经验进入 `library/`，证据层进入 `99-系统记录/`，distill 候选进入 `90-待整理/Distill-Candidates/`。
+- `session-end` 会生成 `10-projects/<project>/changes/` 变更记录，并追加 `10-projects/<project>/progress.md`。
+- `snapshot` 写入 `10-projects/<project>/status.md`。
+- `distill` 可输出跨项目候选经验到 `20-library/`。
+- `search` 默认包含 `10-projects/` 和 `20-library/`；系统记录需显式 `--system` 或 `--all-vault`。
+- 旧编号目录和 `70-Agent-Memory` 已迁移整理：项目记录进入 `10-projects/`，跨项目经验进入 `20-library/`，证据层进入 `99-系统记录/`，distill 候选进入 `90-待整理/Distill-Candidates/`。
 - Codex Stop hook 和 Claude hooks 都已接入本 vault。
 
 ## 目录结构
 
 | 路径 | 作用 |
 | --- | --- |
-| `projects` | 项目优先层；每个项目包含 `status.md`、`progress.md`、`rules.md`、`changes/` |
-| `library` | 跨项目经验库；沉淀 errors、patterns、playbooks、tooling、decisions |
+| `10-projects` | 项目优先层；每个项目包含 `status.md`、`progress.md`、`rules.md`、`changes/` |
+| `20-library` | 跨项目经验库；沉淀 errors、patterns、playbooks、tooling、decisions |
 | `00-总览` | dashboard、分类说明、项目索引、跨项目视图 |
 | `90-待整理` | 暂不确定分类的候选、distill 结果和待人工复核内容 |
 | `95-模板` | 新分类模板 |
@@ -97,11 +97,11 @@ obs-mem codex-import --dry-run --latest
 写入行为：
 
 - `event`: 追加 Raw JSONL 到 `99-系统记录/Raw/<project>/YYYY-MM-DD.jsonl`。
-- `init-project`: 初始化 `projects/<project>/status.md`、`progress.md`、`rules.md` 和 `changes/`。
-- `session-end`: 写完整 Session note 到 `99-系统记录/Sessions/<project>/`，生成 `projects/<project>/changes/` 变更记录，并在 `progress.md` 追加索引条目；需要旧编号语义笔记时显式加 `--legacy-semantic`。
-- `snapshot`: 覆盖更新 `projects/<project>/status.md`。
-- `distill`: 生成候选报告到 `90-待整理/Distill-Candidates/<project>/`，并输出候选经验条目到 `library/`。
-- `migrate-project`: 将旧编号目录下的项目记录迁移到 `projects/<project>/changes/`，建议先用 `--dry-run`。
+- `init-project`: 初始化 `10-projects/<project>/status.md`、`progress.md`、`rules.md` 和 `changes/`。
+- `session-end`: 写完整 Session note 到 `99-系统记录/Sessions/<project>/`，生成 `10-projects/<project>/changes/` 变更记录，并在 `progress.md` 追加索引条目；需要旧编号语义笔记时显式加 `--legacy-semantic`。
+- `snapshot`: 覆盖更新 `10-projects/<project>/status.md`。
+- `distill`: 生成候选报告到 `90-待整理/Distill-Candidates/<project>/`，并输出候选经验条目到 `20-library/`。
+- `migrate-project`: 将旧编号目录下的项目记录迁移到 `10-projects/<project>/changes/`，建议先用 `--dry-run`。
 - `codex-import`: 从 Codex 本地会话做漏记补偿；先用 `--dry-run`。
 
 ## 项目解析
@@ -218,8 +218,8 @@ OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge \
 /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem doctor
 ```
 
-1. HOT：先读 `projects/<project>/status.md`，确认当前状态、问题和下一步。
-2. WARM：按需读 `projects/<project>/progress.md` 最近条目、对应 `changes/` 变更记录，并检索 `library/`。
+1. HOT：先读 `10-projects/<project>/status.md`，确认当前状态、问题和下一步。
+2. WARM：按需读 `10-projects/<project>/progress.md` 最近条目、对应 `changes/` 变更记录，并检索 `20-library/`。
 3. COLD：需要审计细节时再读 `99-系统记录/Sessions/<project>/` 和 Raw JSONL。
 
 辅助命令：
@@ -234,7 +234,7 @@ OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge \
 
 常用检索范围：
 
-- 默认：搜 `projects/` 和 `library/`。
+- 默认：搜 `10-projects/` 和 `20-library/`。
 - `--system`: 搜 `99-系统记录`。
 - `--legacy`: 仅用于检查历史提交或恢复出的旧编号语义目录。
 - `--all-vault`: 搜整个 vault。
@@ -271,6 +271,6 @@ printf '%s' '{"session_id":"test-codex-hook","turn_id":"test-turn","cwd":"/Users
 
 - 不记录密钥、token、cookie、私钥、客户敏感信息或大段源码。
 - 不直接删除、移动或重命名用户笔记；结构迁移前先复核 `99-系统记录/Migration/` 中的迁移记录。
-- 新记录优先写 `projects/`、`library/`、`90-待整理/` 和 `99-系统记录/`。
+- 新记录优先写 `10-projects/`、`20-library/`、`90-待整理/` 和 `99-系统记录/`。
 - 文档和总结默认中文，除非来源内容本身是其它语言。
 - 改动非纯问答任务时，任务结束后应确保 Agent Memory 有 session 记录；Codex Stop hook 通常会自动完成，必要时再用 `obs-mem event`/`snapshot` 补充关键上下文。

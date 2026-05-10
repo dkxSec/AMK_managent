@@ -296,6 +296,31 @@ def read_all_events(vault: Path, project: str, project_slug: str, date: Optional
     return read_jsonl_events(raw_event_paths(vault, project_slug, date), project)
 
 
+def read_cross_project_events(vault: Path, date: Optional[str] = None) -> list[dict[str, Any]]:
+    raw_dirs = [vault / "99-系统记录" / "Raw", vault / "70-Agent-Memory" / "Raw"]
+    paths: list[Path] = []
+    for raw_dir in raw_dirs:
+        if not raw_dir.exists():
+            continue
+        if date:
+            paths.extend(sorted(raw_dir.glob(f"*/{date}.jsonl")))
+            paths.extend(sorted(raw_dir.glob(f"{date}.jsonl")))
+        else:
+            paths.extend(sorted(raw_dir.glob("*/*.jsonl")))
+            paths.extend(sorted(raw_dir.glob("*.jsonl")))
+
+    events: list[dict[str, Any]] = []
+    seen: set[Path] = set()
+    for path in paths:
+        if path in seen or not path.exists():
+            continue
+        seen.add(path)
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                events.append(json.loads(line))
+    return events
+
+
 def read_session_notes(vault: Path, project: str, project_slug: str, date: Optional[str] = None) -> list[tuple[Path, str]]:
     notes: list[tuple[Path, str]] = []
     session_dirs = [vault / "99-系统记录" / "Sessions", vault / "70-Agent-Memory" / "Sessions"]
@@ -317,6 +342,46 @@ def read_session_notes(vault: Path, project: str, project_slug: str, date: Optio
         text = path.read_text(encoding="utf-8", errors="ignore")
         if f"project: {project}" in text or project.lower() in text.lower():
             notes.append((path, text))
+    return notes
+
+
+def read_cross_project_session_notes(vault: Path, date: Optional[str] = None) -> list[tuple[Path, str]]:
+    notes: list[tuple[Path, str]] = []
+    session_dirs = [vault / "99-系统记录" / "Sessions", vault / "70-Agent-Memory" / "Sessions"]
+    paths: list[Path] = []
+    for sessions_dir in session_dirs:
+        if not sessions_dir.exists():
+            continue
+        paths.extend(sorted(sessions_dir.glob("*/*.md")))
+        paths.extend(sorted(sessions_dir.glob("*.md")))
+    seen: set[Path] = set()
+    for path in paths:
+        if path in seen or path.name == "README.md":
+            continue
+        seen.add(path)
+        if date and not path.name.startswith(date):
+            continue
+        notes.append((path, path.read_text(encoding="utf-8", errors="ignore")))
+    return notes
+
+
+def read_change_notes(vault: Path, project_slug: Optional[str] = None, date: Optional[str] = None) -> list[tuple[Path, str]]:
+    projects_dir = vault / PROJECTS_DIR
+    if not projects_dir.exists():
+        return []
+    if project_slug:
+        change_dirs = [projects_dir / project_slug / "changes"]
+    else:
+        change_dirs = sorted(projects_dir.glob("*/changes"))
+
+    notes: list[tuple[Path, str]] = []
+    for change_dir in change_dirs:
+        if not change_dir.exists():
+            continue
+        for path in sorted(change_dir.glob("*.md")):
+            if date and not path.name.startswith(date):
+                continue
+            notes.append((path, path.read_text(encoding="utf-8", errors="ignore")))
     return notes
 
 
@@ -447,6 +512,19 @@ def markdown_links(paths: Iterable[Path], vault: Path) -> str:
         relative = path.relative_to(vault).with_suffix("")
         links.append(f"- [[{relative.as_posix()}]]")
     return "\n".join(links) if links else "- none"
+
+
+def project_names_from_sources(events: Iterable[dict[str, Any]], notes: Iterable[tuple[Path, str]]) -> list[str]:
+    names: list[str] = []
+    for event in events:
+        project = str(event.get("project") or "").strip()
+        if project:
+            names.append(project)
+    for _, text in notes:
+        match = re.search(r"(?m)^project:\s*(.+?)\s*$", text)
+        if match:
+            names.append(match.group(1).strip().strip('"\''))
+    return unique_lines(names, limit=50)
 
 
 def yaml_list(items: Iterable[str]) -> str:
@@ -1399,12 +1477,110 @@ health: unknown
     return 0
 
 
+def write_distill_library_entries(
+    vault: Path,
+    date: str,
+    project_slug: str,
+    source_projects: list[str],
+    sessions: list[tuple[Path, str]],
+    change_notes: list[tuple[Path, str]],
+    candidates_by_kind: dict[str, list[str]],
+) -> list[Path]:
+    source_links = markdown_links((path for path, _ in [*sessions, *change_notes]), vault)
+    source_project_yaml = yaml_list(source_projects)
+    definitions = [
+        (
+            "incident",
+            "errors",
+            f"{date}-{project_slug}-incident-candidates.md",
+            "报错模式候选",
+            "issue",
+            "从 Raw/Sessions/changes 中提取到可复现失败、修复或风险信号。",
+        ),
+        (
+            "skill",
+            "playbooks",
+            f"{date}-{project_slug}-skill-candidates.md",
+            "复用手册候选",
+            "skill",
+            "从 Raw/Sessions/changes 中提取到可复用流程、检查清单或 skill 候选。",
+        ),
+        (
+            "runbook",
+            "tooling",
+            f"{date}-{project_slug}-runbook-candidates.md",
+            "工具配置候选",
+            "config",
+            "从 Raw/Sessions/changes 中提取到工具配置、验证命令或环境约定。",
+        ),
+        (
+            "decision",
+            "decisions",
+            f"{date}-{project_slug}-decision-candidates.md",
+            "决策候选",
+            "decision",
+            "从 Raw/Sessions/changes 中提取到可跨项目复用的设计或流程决策。",
+        ),
+    ]
+
+    written: list[Path] = []
+    for kind, subdir, filename, title, category, trigger in definitions:
+        candidates = candidates_by_kind.get(kind, [])
+        if not candidates:
+            continue
+        content = f"""---
+created: {date}
+updated: {date}
+type: library-entry
+category: {category}
+tags:
+  - agent-memory
+source_projects:
+{source_project_yaml}
+---
+
+# {title}
+
+## 触发场景
+
+{trigger}
+
+## 解法
+
+{bullet_lines(candidates, "- 无")}
+
+## 适用条件
+
+- 候选内容来自多个 agent 记录层，需要人工复核后再沉淀为稳定经验。
+
+## 反例 / 边界
+
+- 单次偶发现象、缺少验证证据或包含敏感信息的内容，不应直接提升为经验库条目。
+
+## 来源
+
+{source_links}
+"""
+        written.append(write_text(vault, f"{LIBRARY_DIR}/{subdir}/{filename}", content))
+    return written
+
+
 def cmd_distill(args: argparse.Namespace) -> int:
     current = now()
     context = resolve_context(args)
     date = args.date or current.date().isoformat()
-    events = read_all_events(context.vault, context.project, context.project_slug, args.date)
-    sessions = read_session_notes(context.vault, context.project, context.project_slug, args.date)
+    if args.cross_project:
+        project = "cross-project"
+        project_slug = "cross-project"
+        events = read_cross_project_events(context.vault, args.date)
+        sessions = read_cross_project_session_notes(context.vault, args.date)
+        change_notes = read_change_notes(context.vault, None, args.date)
+    else:
+        project = context.project
+        project_slug = context.project_slug
+        events = read_all_events(context.vault, context.project, context.project_slug, args.date)
+        sessions = read_session_notes(context.vault, context.project, context.project_slug, args.date)
+        change_notes = read_change_notes(context.vault, context.project_slug, args.date)
 
     issue_events = [
         event_label(event)
@@ -1432,24 +1608,46 @@ def cmd_distill(args: argparse.Namespace) -> int:
         if event.get("category") in {"config", "agent-config", "environment"}
     ]
 
+    text_sources = [*sessions, *change_notes]
     session_skill_clues = [
         candidate
-        for _, text in sessions
+        for _, text in text_sources
         for line in text.splitlines()
         for candidate in [candidate_line(line)]
         if candidate and any(keyword in candidate.lower() for keyword in ("skill", "runbook", "提炼", "沉淀", "可复用"))
     ]
     session_runbook_clues = [
         candidate
-        for _, text in sessions
+        for _, text in text_sources
         for line in text.splitlines()
         for candidate in [candidate_line(line)]
         if candidate and any(keyword in candidate.lower() for keyword in ("obs_mem_vault", "自定义指令", "验证", "py_compile", "json.tool", "从 workspace 根目录"))
     ]
 
-    skill_candidates = unique_lines([*skill_events, *session_skill_clues, *decision_events])
+    skill_candidates = unique_lines([*skill_events, *session_skill_clues])
     incident_candidates = unique_lines(issue_events)
     runbook_candidates = unique_lines([*verification_events, *config_events, *session_runbook_clues])
+    decision_candidates = unique_lines(decision_events)
+
+    if args.output_to_library:
+        paths = write_distill_library_entries(
+            context.vault,
+            date,
+            project_slug,
+            project_names_from_sources(events, text_sources) or [project],
+            sessions,
+            change_notes,
+            {
+                "incident": incident_candidates,
+                "skill": skill_candidates,
+                "runbook": runbook_candidates,
+                "decision": decision_candidates,
+            },
+        )
+        for path in paths:
+            print(path.relative_to(context.vault))
+        return 0
+
     sample_warning = ""
     if len(sessions) < args.min_sessions:
         sample_warning = f"\n> 样本不足：Sessions reviewed: {len(sessions)}，低于建议阈值 {args.min_sessions}。先作为候选报告，不自动提升为正式 Skills/Incidents。\n"
@@ -1462,17 +1660,18 @@ status: active
 tags:
   - agent-memory
   - distillation
-project: {context.project}
+project: {project}
 workspace: {context.workspace}
 repo: {context.repo}
 ---
 
-# {date} {context.project} Distillation Candidates
+# {date} {project} Distillation Candidates
 
 {sample_warning}
 ## Source Summary
 
 - Sessions reviewed: {len(sessions)}
+- Change notes reviewed: {len(change_notes)}
 - Raw events reviewed: {len(events)}
 - Output policy: candidate-only; do not promote to `Skills` or `Incidents` until reviewed.
 
@@ -1488,9 +1687,17 @@ repo: {context.repo}
 
 {bullet_lines(runbook_candidates, "- none")}
 
+## Decision Candidates
+
+{bullet_lines(decision_candidates, "- none")}
+
 ## Source Sessions
 
 {markdown_links((path for path, _ in sessions), context.vault)}
+
+## Source Changes
+
+{markdown_links((path for path, _ in change_notes), context.vault)}
 
 ## Review Checklist
 
@@ -1499,7 +1706,7 @@ repo: {context.repo}
 - [ ] 将可复用流程提升到 `70-复用手册`。
 - [ ] 更新项目状态中的下一步。
 """
-    path = write_text(context.vault, f"90-待整理/Distill-Candidates/{context.project_slug}/{date}-candidates.md", content)
+    path = write_text(context.vault, f"90-待整理/Distill-Candidates/{project_slug}/{date}-candidates.md", content)
     index = context.vault / "90-待整理" / "Distill-Candidates" / "README.md"
     if not index.exists():
         write_text(
@@ -1800,6 +2007,8 @@ def build_parser() -> argparse.ArgumentParser:
     distill.add_argument("--date", help="Limit distillation to one YYYY-MM-DD date.")
     distill.add_argument("--min-sessions", type=int, default=3)
     distill.add_argument("--global", dest="global_view", action="store_true")
+    distill.add_argument("--cross-project", action="store_true", help="Aggregate Raw, Sessions, and project changes across all projects.")
+    distill.add_argument("--output-to-library", action="store_true", help="Write distillation candidates into library/ subdirectories.")
     distill.set_defaults(func=cmd_distill)
 
     search = subparsers.add_parser("search", help="Search Markdown notes in the vault.")

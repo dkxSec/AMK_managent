@@ -449,6 +449,157 @@ python3 .codex/tests/test_obs_mem.py: OK
             self.assertIn("python3 .codex/tests/test_obs_mem.py", content)
             self.assertFalse((vault / "70-复用手册" / "非纯问答任务结束时默认写 session-end 和 snapshot.md").exists())
 
+    def test_distill_cross_project_includes_multiple_projects(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            for project_slug, project_name, note in [
+                ("workplace", "Workplace", "Workplace session 提炼 obs-mem 验证流程"),
+                ("projectbeta", "ProjectBeta", "ProjectBeta session 提炼 API 401 排查流程"),
+            ]:
+                sessions = vault / "99-系统记录" / "Sessions" / project_slug
+                sessions.mkdir(parents=True)
+                sessions.joinpath(f"2026-05-08-{project_slug}.md").write_text(
+                    f"""---
+created: 2026-05-08
+type: agent-session
+project: {project_name}
+---
+
+# {project_name} Session
+
+- {note}
+""",
+                    encoding="utf-8",
+                )
+                raw_dir = vault / "99-系统记录" / "Raw" / project_slug
+                raw_dir.mkdir(parents=True)
+                raw_dir.joinpath("2026-05-08.jsonl").write_text(
+                    json.dumps(
+                        {
+                            "project": project_name,
+                            "date": "2026-05-08",
+                            "type": "decision",
+                            "category": "skill-candidate",
+                            "status": "ok",
+                            "note": f"{project_name} 可复用流程",
+                        },
+                        ensure_ascii=False,
+                    )
+                    + "\n",
+                    encoding="utf-8",
+                )
+                change = vault / "projects" / project_slug / "changes" / f"2026-05-08--{project_slug}.md"
+                change.parent.mkdir(parents=True)
+                change.write_text(f"project: {project_name}\n\n- {project_name} change 提炼项\n", encoding="utf-8")
+
+            result = self.run_obs_mem(
+                vault,
+                "distill",
+                "--project",
+                "Workplace",
+                "--date",
+                "2026-05-08",
+                "--cross-project",
+                "--min-sessions",
+                "1",
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            note = vault / "90-待整理" / "Distill-Candidates" / "cross-project" / "2026-05-08-candidates.md"
+            self.assertTrue(note.exists())
+            content = note.read_text(encoding="utf-8")
+            self.assertIn("project: cross-project", content)
+            self.assertIn("Sessions reviewed: 2", content)
+            self.assertIn("Raw events reviewed: 2", content)
+            self.assertIn("Workplace 可复用流程", content)
+            self.assertIn("ProjectBeta 可复用流程", content)
+            self.assertIn("[[99-系统记录/Sessions/workplace/2026-05-08-workplace]]", content)
+            self.assertIn("[[99-系统记录/Sessions/projectbeta/2026-05-08-projectbeta]]", content)
+            self.assertIn("[[projects/projectbeta/changes/2026-05-08--projectbeta]]", content)
+
+    def test_distill_output_to_library(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+            raw_dir = vault / "99-系统记录" / "Raw" / "workplace"
+            raw_dir.mkdir(parents=True)
+            raw_dir.joinpath("2026-05-08.jsonl").write_text(
+                "\n".join(
+                    [
+                        json.dumps(
+                            {
+                                "project": "Workplace",
+                                "date": "2026-05-08",
+                                "type": "failure",
+                                "category": "issue",
+                                "status": "failed",
+                                "note": "API 中转站 401 认证冲突",
+                            },
+                            ensure_ascii=False,
+                        ),
+                        json.dumps(
+                            {
+                                "project": "Workplace",
+                                "date": "2026-05-08",
+                                "type": "decision",
+                                "category": "skill-candidate",
+                                "status": "ok",
+                                "note": "知识库迁移检查清单",
+                            },
+                            ensure_ascii=False,
+                        ),
+                        json.dumps(
+                            {
+                                "project": "Workplace",
+                                "date": "2026-05-08",
+                                "type": "command",
+                                "category": "config",
+                                "status": "ok",
+                                "note": "OBS_MEM_VAULT 环境变量配置模式",
+                            },
+                            ensure_ascii=False,
+                        ),
+                        json.dumps(
+                            {
+                                "project": "Workplace",
+                                "date": "2026-05-08",
+                                "type": "decision",
+                                "category": "decision",
+                                "status": "ok",
+                                "note": "跨项目经验库默认人工复核后沉淀",
+                            },
+                            ensure_ascii=False,
+                        ),
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+            result = self.run_obs_mem(
+                vault,
+                "distill",
+                "--project",
+                "Workplace",
+                "--date",
+                "2026-05-08",
+                "--output-to-library",
+            )
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertFalse((vault / "90-待整理" / "Distill-Candidates" / "workplace" / "2026-05-08-candidates.md").exists())
+            expected = {
+                "library/errors/2026-05-08-workplace-incident-candidates.md": "API 中转站 401 认证冲突",
+                "library/playbooks/2026-05-08-workplace-skill-candidates.md": "知识库迁移检查清单",
+                "library/tooling/2026-05-08-workplace-runbook-candidates.md": "OBS_MEM_VAULT 环境变量配置模式",
+                "library/decisions/2026-05-08-workplace-decision-candidates.md": "跨项目经验库默认人工复核后沉淀",
+            }
+            for relative_path, expected_text in expected.items():
+                note = vault / relative_path
+                self.assertTrue(note.exists(), relative_path)
+                content = note.read_text(encoding="utf-8")
+                self.assertIn("type: library-entry", content)
+                self.assertIn(expected_text, content)
+
     def test_project_resolution_from_env_and_config_writes_project_directories(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             vault = Path(tmp) / "vault"

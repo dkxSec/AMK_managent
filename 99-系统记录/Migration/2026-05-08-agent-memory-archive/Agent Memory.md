@@ -15,12 +15,12 @@ tags:
 ## 快速入口
 
 - [[99-系统记录/Migration/2026-05-08-agent-memory-archive/Workplace Status|Workplace Status]]
-- [[70-Agent-Memory/Sessions/README|Sessions]]
+- [[99-系统记录/Migration/2026-05-08-agent-memory-archive/Sessions README|Sessions]]
 - [[library/errors/README|Incidents]]
 - [[library/playbooks/README|Skills]]
-- [[70-Agent-Memory/Personal/README|Personal]]
-- [[70-Agent-Memory/Raw/README|Raw]]
-- [[70-Agent-Memory/Distilled/README|Distilled]]
+- [[99-系统记录/Migration/2026-05-08-agent-memory-archive/Personal README|Personal]]
+- [[99-系统记录/Migration/2026-05-08-agent-memory-archive/Raw README|Raw]]
+- [[99-系统记录/Migration/2026-05-08-agent-memory-archive/Distilled README|Distilled]]
 
 ## 多项目布局
 

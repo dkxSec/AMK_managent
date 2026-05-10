@@ -15,8 +15,6 @@ tags:
 - [[00-总览/项目索引]]
 - [[projects/README|projects/]]
 - [[projects/workplace/status|Workplace status]]
-- [[projects/projectalpha/status|ProjectAlpha status]]
-- [[projects/projectbeta/status|ProjectBeta status]]
 - [[projects/workplace/progress|Workplace progress]]
 
 ## 经验库视图

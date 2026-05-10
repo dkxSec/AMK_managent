@@ -141,12 +141,10 @@ Knowledge/
 │   │   └── changes/                   # R3 - 详细变更记录
 │   │       ├── 2026-05-10--codex-dual-track-config--workplace.md
 │   │       └── ...
-│   ├── projectalpha/
 │   │   ├── status.md
 │   │   ├── progress.md
 │   │   ├── rules.md
 │   │   └── changes/
-│   └── projectbeta/
 │       └── ...
 │
 ├── library/                           # ★ 新增：跨项目经验库 (R6)
@@ -460,7 +458,6 @@ tags:
   - auth
 source_projects:
   - workplace
-  - projectalpha
 ---
 
 # API 中转站 401 错误排查模式
@@ -538,7 +535,6 @@ source_projects:
 Phase 1 — 基础结构 (本次)
 ├── 创建 projects/ 和 library/ 目录
 ├── 实现 obs-mem init-project 命令
-├── 为已知项目 (workplace, projectalpha, projectbeta) 初始化目录
 ├── 更新 session-end 写入路径和 progress.md 追加逻辑
 ├── 更新 snapshot 写入路径
 └── 更新 search 默认搜索范围

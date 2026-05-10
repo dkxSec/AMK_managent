@@ -15,7 +15,7 @@ project: Workplace
 
 - Workspace: `/Users/dkx/Documents/Workplace`
 - Vault: `/Users/dkx/Documents/Workplace/Knowledge`
-- Agent memory index: [[70-Agent-Memory/Agent Memory]]
+- Agent memory index: [[99-系统记录/Migration/2026-05-08-agent-memory-archive/Agent Memory]]
 
 ## 当前状态
 
@@ -35,5 +35,5 @@ project: Workplace
 
 ## 近期日志
 
-- [[70-Agent-Memory/Sessions/workplace]]
+- [[99-系统记录/Sessions/workplace]]
 - [[99-系统记录/Raw/workplace/2026-05-08.jsonl]]

@@ -9,6 +9,45 @@ project: Workplace
 
 <!-- 新条目追加到此行下方 -->
 
+## 2026-05-10 18:21 — Codex 自动记录本轮响应结束
+
+- **变更**: 1. 这是一个双层 git 场景。`/Users/dkx/Documents/Workplace` 本身有 `.git`，但还是未初始化提交状态，当前分支是 `master`，`git log` 为空，所有内容都还是未跟踪。真正有历史的是 `Knowledge/`，它自己也是独立仓库，当前分支是 `codex/agent-memory-multiproject`，还有本地 `main`。`HEAD` 在 `54cd684`（`2026-05-10 18:13:53 +0800`，`vault auto backup`），最近更有意义的提交包括 `4a8bf50`（tag `v0.3.0`，`2026-05-10 17:47:24 +0800`，Phase 7 release ready）、`2540135`（Phase 6 cross-project distill）、`dfa3082`（Phase 5 migrate-project）、`3819020`（Phase 3 capture-diff）。结论上，Codex 若要继续做事，应以 `Knowledge/` 为主仓库，而不是顶层 `Workplace/`。 2. 最近修改最密集的文件都在 `Knowledge/`，而且时间非常新。按 mtime 看，最新一批是 `2026-05-10 18:20:56 +0800`：`Knowledge/projects/workplace/progress.md`、`Knowledge/projects/workplace/changes/2026-05-10--codex-stop-019e1164-019e1164--workplace.md`、`Knowledge/99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1164-019e1164.md`、`Knowledge/99-系统记录/Raw/workplace/2026-05-10.jsonl`、`Knowledge/99-系统记录/Logs/2026-05-10-codex-hook.log`。再往前一批是 `18:18:56`，集中在 `projects/workplace/status.md`、`rules.md` 和大量 `projects/workplace/changes/*.md`。`git status` 也印证了这一点：工作树里主要是 `progress.md`、大量 `Sessions/workplace/*.md`、`projects/workplace/changes/*.md`、`99-系统记录/Logs/...`、`Raw/...` 在变，且有几条最新 `codex-stop-*` 文件还处于未跟踪状态。整体上像是 S...
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e1164-019e1164--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1164-019e1164]]
+- **Agent**: codex | **分类**: tooling
+
+## 2026-05-10 18:20 — Codex 自动记录本轮响应结束
+
+- **变更**: {"suggestions":[{"appId":"md.obsidian","description":"`projects/workplace/status.md` still lists Stop-hook noise cleanup as the only next action, and today’s `2026-05-10-codex-hook.log` plus `progress.md` show fresh `Tools` sessions and raw suggestion JSON still landing in `workplace`. Codex can fix the routing/noise path, add the key regression test, and clean today’s polluted records in one pass.","prompt":"请在 `/Users/dkx/Documents/Workplace/Knowledge` 修复 Codex Stop hook 的自动记录污染问题。最新证据是 `projects/workplace/status.md` 仍把“观察 Codex Stop hook 自动摘要噪音并按需单独清理”列为唯一下一步，而 `99-系统记录/Logs/2026-05-10-codex-hook.log` 今天还在把 `cwd=/Users/dkx/Documents/Tools` 的会话写进 `Sessions/workplace`，`projects/workplace/progress.md` 也混入了 suggestions JSON 和长篇分析文本。请检查 `Knowledge/.codex/bin/obs-mem`、`/Users/dkx/.codex/hooks/obs_mem_session_end.py` 和项目解析链路，做最小但可靠的修复，并清理今天这批受污染的 session/change/progress 记录；补上最关键的回归测试，最后说明清理范围和如何避免再次污染。","title":"Fix Stop-hook misfiling and noisy progress entries"}]}
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e1164-019e1164--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1164-019e1164]]
+- **Agent**: codex | **分类**: fix
+
+## 2026-05-10 18:17 — Codex 自动记录本轮响应结束
+
+- **变更**: 已清理截图中两个测试项目在 vault 里的记录：删除了它们的 `projects/`、Raw、Sessions、Distill-Candidates 和迁移归档记录，并从 [Home.md](/Users/dkx/Documents/Workplace/Knowledge/00-总览/Home.md) 与 [项目索引.md](/Users/dkx/Documents/Workplace/Knowledge/00-总览/项目索引.md) 移除了入口。 验证结果： - `rg` 搜索这两个项目名：无匹配 - 对项目/Raw/Session/待整理路径做 `find`：无残留目录 - `obs-mem status --global`：不再显示这两个项目 这些改动还未提交。
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e1160-019e1161--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1160-019e1161]]
+- **Agent**: codex | **分类**: change
+
+## 2026-05-10 18:15 — Codex 自动记录本轮响应结束
+
+- **变更**: {"suggestions":[{"appId":"md.obsidian","description":"`projects/workplace/status.md` still lists Stop-hook noise cleanup as the only next action, and today’s `codex-hook.log` plus `progress.md` show fresh misfiled `Tools` sessions and raw suggestion JSON landing in Workplace memory after `v0.3.0`. Codex can fix the routing and summary path, add the key regression test, and clean today’s polluted records in one pass.","prompt":"请在 `/Users/dkx/Documents/Workplace/Knowledge` 修复 Codex Stop hook 的自动记录污染问题。最新证据是 `projects/workplace/status.md` 仍把“观察 Codex Stop hook 自动摘要噪音并按需单独清理”列为唯一下一步，而 `99-系统记录/Logs/2026-05-10-codex-hook.log` 今天还在把 `cwd=/Users/dkx/Documents/Tools` 的会话写进 `Sessions/workplace`，`projects/workplace/progress.md` 也混入了 suggestions JSON 和长篇分析文本。请检查 `Knowledge/.codex/bin/obs-mem`、`/Users/dkx/.codex/hooks/obs_mem_session_end.py` 和项目解析链路，做最小但可靠的修复，并清理今天这批受污染的 session/change/progress 记录；补上最关键的回归测试，最后说明清理范围和如何避免再次污染。","title":"Fix Stop-hook misfiling and noise in workplace memory"}]}
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e115f-019e115f--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e115f-019e115f]]
+- **Agent**: codex | **分类**: fix
+
+## 2026-05-10 18:15 — Codex 自动记录本轮响应结束
+
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e1160-019e1160--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1160-019e1160]]
+- **Agent**: codex | **分类**: tooling
+
 ## 2026-05-10 18:06 — Codex 自动记录本轮响应结束
 
 - **变更**: {"suggestions":[{"appId":"md.obsidian","description":"`projects/workplace/status.md` still lists Stop-hook noise as the only next action, and today's `codex-hook.log` plus `progress.md` show fresh polluted entries and even `Tools` sessions landing in `workplace`. Codex can fix the routing and summary path together, then clean today's bad records in one pass.","prompt":"请在 `/Users/dkx/Documents/Workplace/Knowledge` 修复 Codex Stop hook 的自动记录污染问题。最新证据是 `projects/workplace/status.md` 仍把“观察 Codex Stop hook 自动摘要噪音并按需单独清理”列为唯一下一步，而 `99-系统记录/Logs/2026-05-10-codex-hook.log` 今天还在把 `cwd=/Users/dkx/Documents/Tools` 的会话写进 `Sessions/workplace`，`projects/workplace/progress.md` 也混入了 suggestions JSON 和长篇分析文本。请检查 `Knowledge/.codex/bin/obs-mem`、`/Users/dkx/.codex/hooks/obs_mem_session_end.py` 和项目解析链路，做最小但可靠的修复，并清理今天这批受污染的 session/change/progress 记录；补上最关键的回归测试，最后说明清理范围和如何避免再次污染。","title":"Fix Stop-hook misfiling and noise in workplace memory"},{"appId":"","description":"`Knowledge` is the only active repo here, but it is still on `codex/agent-memory-multiproject` and sits 43 commits ahead of `main`, with the newest commits being auto backups and hook artifacts after `v0.3.0`. Codex can separate rele...
@@ -27,7 +66,6 @@ project: Workplace
 
 ## 2026-05-10 18:05 — Codex 自动记录本轮响应结束
 
-- **变更**: 1. `Knowledge` 分支收口/合并值得优先处理。证据：`Knowledge` 是唯一活跃子仓库，当前在 `codex/agent-memory-multiproject`，`main...codex/agent-memory-multiproject = 0 43`；最新提交是 `6d29e79 vault auto backup: 2026-05-10 18:03:53`，其前一条人工提交是 `1bedfef Record Phase 7 follow-up verification status`，而 `v0.3.0` 标签还停在 `4a8bf50`。 2. 还有一个明确未闭环信号是 Stop hook 自动摘要噪音。证据：`Knowledge/projects/workplace/status.md` 当前唯一“下一步行动”仍是“观察 Codex Stop hook 自动摘要噪音并按需单独清理”；`Knowledge/projects/workplace/progress.md` 今天的新增条目已混入 suggestion JSON 和长分析文本，不像正常项目进度摘要。 3. `ProjectAlpha` / `ProjectBeta` 已开始被纳入项目制记忆，但都停在“初始化后未接管”状态。证据：最近 7 天仅看到各自 `README.md` 与 `.agent-memory.json` 有活动；`Knowledge/projects/projectalpha/status.md` 和 `Knowledge/projects/projectbeta/status.md` 都写着“初始化完成，等待记录项目状态”，下一步均是“补充项目状态”。
 - **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
 - **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e1157-019e1157--workplace]]
 - **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1157-019e1157]]
@@ -51,7 +89,6 @@ project: Workplace
 
 ## 2026-05-10 17:56 — Codex 自动记录本轮响应结束
 
-- **变更**: 没有全部进 git。 `/Users/dkx/Documents/Workplace` 根仓库： - 还没有任何 commit，分支是 `master` - 大量未跟踪内容：`.agent-memory.json`、`.claude/`、`AGENTS.md`、`CLAUDE.md`、`Knowledge/`、`ProjectAlpha/`、`ProjectBeta/`、`outputs/`、`.DS_Store` `/Users/dkx/Documents/Workplace/Knowledge` 仓库： - 分支：`codex/agent-memory-multiproject` - 有未提交的自动记忆产物： - `99-系统记录/Logs/2026-05-10-codex-hook.log` - `99-系统记录/Raw/workplace/2026-05-10.jsonl` - `projects/workplace/progress.md` - 新增 `99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e113a-019e114b.md` - 新增 `projects/workplace/changes/2026-05-10--codex-stop-019e113a-019e114b--workplace.md` 所以目前不是干净状态。
 - **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
 - **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e113a-019e1151--workplace]]
 - **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e113a-019e1151]]
@@ -131,7 +168,6 @@ project: Workplace
 
 ## 2026-05-10 17:44 — Codex 自动记录本轮响应结束
 
-- **变更**: `/Users/dkx/Documents/Workplace` 根仓库本身没有可用历史：`master` 还是 unborn，`git log` 为空，当前只有未跟踪项 `Knowledge/`、`ProjectAlpha/`、`ProjectBeta/`、`.agent-memory.json` 等。所以“recent git history” 实际上要看活跃子仓库 [`Knowledge`](</Users/dkx/Documents/Workplace/Knowledge/README.md:1>)。 在 [`Knowledge`](</Users/dkx/Documents/Workplace/Knowledge/README.md:1>) 里，最近明确完成的主线是 v0.3 Phase 1/2/3/5/6：`812c9d5`、`b805589`、`3819020`、`dfa3082`、`2540135`，当前 `HEAD` `17dee47` 只是 auto backup。`projects/workplace/status.md` 也写明 “Phase 6 已完成并提交”，下一步是 “进入 Phase 7 文档更新与清理”([status.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/status.md:20))。这条线今天已经被 Codex 做完的部分应视为已完成，不适合再作为建议重提：Phase 6 本身、cross-project distill、library seed entries、回归测试记录都已落到 [`changes/2026-05-10--完成-agent-knowledge-base-v0.3-phase-6--workplace.md`](</Users/dkx/Documents/Workplace/Knowledge/projects/workplace/changes/2026-05-10--完成-agent-knowledge-base-v0.3-phase-6--workplace.md:1>) 和 `progress.md`。 还明显未收口、适合变成用户建议的线程有 3 条： - Phase 7 文档与发布清理仍未做完。证据是 [`projects/workplace/status.md`](</Users/dkx/Documents/Workplace/Knowledge/projects/workplace/status.md:20>) 的 next action 仍是 Phase 7，而今天的 Codex 线程只是在 [`changes/2026-05-10--codex-stop-019e113a-019e113a...
 - **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
 - **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e1143-019e1143--workplace]]
 - **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1143-019e1143]]
@@ -155,7 +191,6 @@ project: Workplace
 
 ## 2026-05-10 17:39 — Codex 自动记录本轮响应结束
 
-- **变更**: `/Users/dkx/Documents/Workplace` 里当前能确认的 Git 仓库只有 2 个：工作区根目录和 [`Knowledge`](</Users/dkx/Documents/Workplace/Knowledge/README.md:1>)。其中根仓库基本不算“活跃”：`master` 还是 unborn，`git log` 为空，当前只有未跟踪项 `Knowledge/`、`ProjectAlpha/`、`ProjectBeta/`、`.agent-memory.json` 等，没有可供判断近期开发方向的提交历史。 真正活跃的仓库是 [`Knowledge`](</Users/dkx/Documents/Workplace/Knowledge/AGENTS.md:1>)。它当前在分支 `codex/agent-memory-multiproject`，相对 `main` 明显在推进 v0.3 工作；最近非自动备份的关键提交依次是 `b805589` Phase 2、`3819020` Phase 3、`dfa3082` Phase 5、`2540135` Phase 6，而 `HEAD` `17dee47` 只是自动备份提交。工作树现在未清理，主要是 `.codex/bin/obs-mem`、若干入口文档、`projects/workplace/progress.md`、hook 日志和当天 Raw/Session 记录都有改动或新增，这说明分支上还有一轮未收口的本地工作。 最明确的近期待办信号来自项目状态和进度记录，而不是根仓库历史。[`projects/workplace/status.md`](</Users/dkx/Documents/Workplace/Knowledge/projects/workplace/status.md:20>) 已把“进入 Phase 7 文档更新与清理”标成下一步；[`projects/workplace/progress.md`](</Users/dkx/Documents/Workplace/Knowledge/projects/workplace/progress.md:17>) 同时暴露了两个未解决的质量问题：一是 Stop hook/项目解析仍把外部 `cwd` 归档到 `Sessions/workplace`，二是自动进度追加里出现了把建议 JSON 直接写进摘要的脏记录。这两个点比继续泛化新建议更适合生成“fresh, concrete Codex suggestions”，因为它们直接落在当前分支、当前文件和当天日志上。 如果要基于仓库现状给 Codex 提新建议，我会优先这 3 类，且它们都能避开“重复最近线程”的泛泛建议： 1. 收口 `Knowledge` 的 Pha...
 - **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
 - **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e113f-019e113f--workplace]]
 - **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e113f-019e113f]]
@@ -179,7 +214,6 @@ project: Workplace
 
 ## 2026-05-10 17:34 — Codex 自动记录本轮响应结束
 
-- **变更**: 最强信号都指向 `Knowledge/`，不是 `/Users/dkx/Documents/Workplace` 根仓库。根目录虽然有 `.git`，但还是 unborn `master`，`git log` 为空，只有未跟踪项 `Knowledge/`、`ProjectAlpha/`、`ProjectBeta/` 等，所以它本身没有可用的近期 git 历史；对 Codex 建议来说，活跃主线应视为 [Knowledge](</Users/dkx/Documents/Workplace/Knowledge/AGENTS.md:1>) 这个独立 repo。 `Knowledge` 当前状态非常明确：项目状态页已经写明 “Phase 6 已完成并提交”，并把下一步标成 “进入 Phase 7 文档更新与清理” [projects/workplace/status.md](</Users/dkx/Documents/Workplace/Knowledge/projects/workplace/status.md:20>) [projects/workplace/status.md](</Users/dkx/Documents/Workplace/Knowledge/projects/workplace/status.md:50>)。git 历史也和这点一致，当前活跃分支是 `codex/agent-memory-multiproject`，当天的关键语义提交包括 `b805589` (`v0.3 Phase 2: session-end/snapshot/search write to projects/`), `3819020` (`v0.3 Phase 3: --capture-diff + before/after content in change records`), `dfa3082` (`v0.3 Phase 5: migrate-project + workplace migration complete`), `2540135` (`v0.3 Phase 6: cross-project distill + library seed entries`)。Phase 2 的 session 记录直接写到 “实现 session-end 写入 `projects/<project>/changes`、追加 `progress.md`” [2026-05-10-phase2-t2-1-t2-5.md](</Users/dkx/Documents/Workplace/Knowledge/99-系统记录/Sessions/workplace/2026-05-10-phase2-t2-1-t2-5.md:38>)；Phase 4 的 session 记...
 - **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
 - **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e113b-019e113b--workplace]]
 - **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e113b-019e113b]]
@@ -291,7 +325,6 @@ project: Workplace
 
 ## 2026-05-10 17:08 — Codex 自动记录本轮响应结束
 
-- **变更**: - `Workplace` 顶层是一个 git repo，但还是未出生分支：`git -C /Users/dkx/Documents/Workplace rev-parse --is-inside-work-tree`=`true`，当前分支 `master`，`git log` 报 `fatal: your current branch 'master' does not have any commits yet`，`git status --short` 只有未跟踪项：`.agent-memory.json`、`Knowledge/`、`ProjectAlpha/`、`ProjectBeta/` 等。说明顶层仓库本身没有可复用提交历史，建议不要把这里当主线仓库。 - `Knowledge` 是真正活跃的独立仓库，当前分支 `codex/agent-memory-multiproject`，今天已有功能提交和自动备份提交；高信号提交包括 `dfa3082 v0.3 Phase 5: migrate-project + workplace migration complete`、`3819020 v0.3 Phase 3: --capture-diff + before/after content in change records`、`b805589 v0.3 Phase 2: session-end/snapshot/search write to projects/`、`812c9d5 v0.3 Phase 1...`。证据来自 `git -C /Users/dkx/Documents/Workplace/Knowledge log --since='2026-05-10 00:00' ...`。 - `Knowledge` 当前工作树是干净的：`git -C /Users/dkx/Documents/Workplace/Knowledge status --short` 无输出。状态页也已回填到 Phase 5 完成，[projects/workplace/status.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/status.md:20) 和 [projects/workplace/status.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/status.md:52) 明确写着“Phase 5 历史迁移已完成”，下一步是 “进入 Phase 6 跨项目经验库；另需决定是否单独处理 90-待整理 和自动记录噪音清理”。 - 近端 open TODO 主要不在源码，而在文档/运营面：...
 - **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
 - **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e1122-019e1122--workplace]]
 - **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1122-019e1122]]
@@ -331,7 +364,6 @@ project: Workplace
 
 ## 2026-05-10 00:00 — 完成 Agent Knowledge Base v0.3 Phase 1 的 T-1.9 到 T-1.16
 
-- **变更**: 将 obs-mem 升级到 0.3.0，新增 projects/library 常量、ensure_project_dirs、init-project 子命令与 argparse 注册；补充 init-project 单测；为 Workplace、ProjectAlpha、ProjectBeta 初始化 projects/<slug>/ 标准结构。
 - **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`
 - **详情**: [[projects/workplace/changes]]
 - **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-完成-agent-knowledge-base-v0.3-phase-1-的-t-1.9-到-t-1.16]]
@@ -355,7 +387,6 @@ project: Workplace
 
 ## 2026-05-10 00:00 — Codex 自动记录本轮响应结束
 
-- **变更**: **Top-Level Repo** `/Users/dkx/Documents/Workplace` is a git repo shell, but it has no commits yet as of `2026-05-10`. Current branch is `master`. `git status` shows only untracked files/directories: - `/Users/dkx/Documents/Workplace/.DS_Store` - `/Users/dkx/Documents/Workplace/.agent-memory.json` - `/Users/dkx/Documents/Workplace/.claude/` - `/Users/dkx/Documents/Workplace/AGENTS.md` - `/Users/dkx/Documents/Workplace/CLAUDE.md` - `/Users/dkx/Documents/Workplace/Knowledge/` - `/Users/dkx/Documents/Workplace/ProjectAlpha/` - `/Users/dkx/Documents/Workplace/ProjectBeta/` - `/Users/dkx/Documents/Workplace/outputs/` Worktree list at the top level contains only `/Users/dkx/Documents/Workplace 0000000 [master]`, which is consistent with an unborn branch. **Relevant Instructions** Top-level guidance is in: - `/Users/dkx/Documents/Workplace/AGENTS.md` dated `2026-05-09 21:27` - `/Users/dkx/Documents/Workplace/CLAUDE.md` dated `2026-05-09 21:16` Those explicitly say `Knowledge/` has its own instructions, so `Knowledge/AGENTS.md` is relevant when reasoning about that subrepo: - `/Users/dkx/Documents/Workplace/Knowledge/AGENTS.md` dated `2026-05-09 21:16` **Active Nested Repo** The meaning...
 - **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`
 - **详情**: [[projects/workplace/changes]]
 - **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10da-019e10da]]
@@ -387,7 +418,6 @@ project: Workplace
 
 ## 2026-05-10 00:00 — Codex 自动记录本轮响应结束
 
-- **变更**: 只读 spec review 结果如下。 **已满足项** - T-1.9：`OBS_MEM_VERSION = "0.3.0"` 已在 [.codex/bin/obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:14)。 - T-1.10：`PROJECTS_DIR`、`LIBRARY_DIR`、`LIBRARY_SUBDIRS` 已定义在 [.codex/bin/obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:18)。 - T-1.11：`ensure_project_dirs()` 已实现，创建 `projects/<slug>/`、`changes/`，并从模板生成 `status.md`、`progress.md`、`rules.md`；已存在文件会跳过，具备幂等行为，见 [.codex/bin/obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:668)。 - T-1.12 / T-1.13：`cmd_init_project()` 和 argparse 注册已存在，支持 `name` 与 `--workspace`，见 [.codex/bin/obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:709) 和 [.codex/bin/obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:1210)。 - T-1.14：`projects/workplace/`、`projects/projectalpha/`、`projects/projectbeta/` 都存在，并各含 `status.md`、`progress.md`、`rules.md`、`changes/`。 - T-1.15：`ensure_standard_dirs()` 已包含顶层 `projects/`、`library/`，并创建 `library/errors|patterns|playbooks|tooling|decisions`，见 [.codex/bin/obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:555)。 - T-1.16：测试 `test_init_project_creates_standard_project_files_idempot...
 - **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`
 - **详情**: [[projects/workplace/changes]]
 - **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10cd-019e10cd]]
@@ -419,7 +449,6 @@ project: Workplace
 
 ## 2026-05-10 00:00 — Codex 自动记录本轮响应结束
 
-- **变更**: 已继续完成 `T-1.9` 到 `T-1.16`。 主要改动： - [.codex/bin/obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:14) 升级到 `OBS_MEM_VERSION = "0.3.0"` - 新增 `PROJECTS_DIR`、`LIBRARY_DIR`、`LIBRARY_SUBDIRS` - 新增 `ensure_project_dirs()`、`cmd_init_project()`，并注册 `init-project name --workspace` - 更新 `ensure_standard_dirs()`，会确保 `projects/`、`library/` 及 5 个 library 子目录存在 - [.codex/tests/test_obs_mem.py](/Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py:475) 新增 `test_init_project_creates_standard_project_files_idempotently` - 已运行： - `obs-mem init-project Workplace` - `obs-mem init-project ProjectAlpha` - `obs-mem init-project ProjectBeta` 验证已通过： - `python3 .codex/tests/test_obs_mem.py`：`Ran 12 tests ... OK` - `python3 -m py_compile .codex/bin/obs-mem`：返回 0 - `.codex/bin/obs-mem --version`：`obs-mem 0.3.0` - `.codex/bin/obs-mem init-project --help`：显示 `--workspace` - `.codex/bin/obs-mem doctor --project Workplace`：返回 0 注意：vault 的自动备份机制已经创建了提交 `0178e72 vault auto backup: 2026-05-10 15:33:42`，把这批 Phase 1 相关改动纳入了 git 历史。最后按规则写入了本轮 Agent Memory，所以当前工作区又有新的 memory/session/log 记录处于未提交状态。
 - **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`
 - **详情**: [[projects/workplace/changes]]
 - **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10c6-019e10cc]]
@@ -779,7 +808,6 @@ project: Workplace
 
 ## 2026-05-10 16:20 — Codex 自动记录本轮响应结束
 
-- **变更**: Findings for `/Users/dkx/Documents/Workplace`: - Root git repo: `/Users/dkx/Documents/Workplace/.git` - Branch: `master` - Commit state: `No commits yet on master` - Status: all current content is untracked, including `.agent-memory.json`, `AGENTS.md`, `CLAUDE.md`, `Knowledge/`, `ProjectAlpha/`, `ProjectBeta/`, `outputs/`, `.claude/`, and `.DS_Store` - Recent commits: none exist in the root repo - Top-level structure under `/Users/dkx/Documents/Workplace`: - `/Users/dkx/Documents/Workplace/Knowledge` - `/Users/dkx/Documents/Workplace/ProjectAlpha` - `/Users/dkx/Documents/Workplace/ProjectBeta` - `/Users/dkx/Documents/Workplace/outputs` - `/Users/dkx/Documents/Workplace/.claude` - `/Users/dkx/Documents/Workplace/.git` - Agent-memory routing is configured at: - `/Users/dkx/Documents/Workplace/.agent-memory.json` - `/Users/dkx/Documents/Workplace/ProjectAlpha/.agent-memory.json` - `/Users/dkx/Documents/Workplace/ProjectBeta/.agent-memory.json` - All three point to vault `/Users/dkx/Documents/Workplace/Knowledge` - Obvious active project directory: `/Users/dkx/Documents/Workplace/Knowledge` - It is the only directory showing an established git history - Current branch: `codex/agent-...
 - **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
 - **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e10f7-019e10f7--workplace]]
 - **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10f7-019e10f7]]

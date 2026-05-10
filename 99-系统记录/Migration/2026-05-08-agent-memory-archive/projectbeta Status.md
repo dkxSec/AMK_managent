@@ -35,5 +35,5 @@ Claude Code session ended: e-step-projectbeta-hook-validation
 
 ## 近期日志
 
-- [[70-Agent-Memory/Sessions/projectbeta]]
+- [[99-系统记录/Sessions/projectbeta]]
 - [[99-系统记录/Raw/projectbeta/2026-05-08.jsonl]]

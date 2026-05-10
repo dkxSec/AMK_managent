@@ -185,11 +185,8 @@ depends_on: 99-系统记录/Migration/2026-05-10-agent-knowledge-base-v0.3-desig
 - **内容**：
   ```bash
   obs-mem init-project Workplace
-  obs-mem init-project ProjectAlpha
-  obs-mem init-project ProjectBeta
   ```
 - **依赖**：T-1.13
-- **产出**：`projects/workplace/`、`projects/projectalpha/`、`projects/projectbeta/` 各含标准文件
 - **验证**：`ls projects/*/status.md`
 
 ### T-1.15 更新 ensure_standard_dirs() 包含 projects/ 和 library/
@@ -302,7 +299,7 @@ depends_on: 99-系统记录/Migration/2026-05-10-agent-knowledge-base-v0.3-desig
 ### T-2.5 修改 cmd_session_end(): 更新 session note 关联章节
 
 - **内容**：session note 末尾的"关联"章节，更新 wiki-link：
-  - 旧：`[[10-项目状态/{slug}/Status]]`
+  - 旧：`[[projects/{slug}/status]]`
   - 新：增加 `[[projects/{slug}/status]]` 和 `[[projects/{slug}/changes/...]]`
 - **依赖**：T-2.3
 - **产出**：session note 模板更新
@@ -674,7 +671,7 @@ depends_on: 99-系统记录/Migration/2026-05-10-agent-knowledge-base-v0.3-desig
 
 - **内容**：
   - 扫描全 vault 的 `.md` 文件
-  - 查找形如 `[[20-报错解决/<project>/filename]]` 的 wiki-link
+  - 查找形如 `[[projects/<project>/changes/filename]]` 的 wiki-link
   - 替换为 `[[projects/<project>/changes/filename]]`
   - 在 dry-run 模式下只报告将要修改的文件和链接
 - **依赖**：T-5.3

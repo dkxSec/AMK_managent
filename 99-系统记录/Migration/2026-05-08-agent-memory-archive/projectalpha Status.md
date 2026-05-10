@@ -35,5 +35,5 @@ Claude Code session ended: e-step-projectalpha-hook-validation
 
 ## 近期日志
 
-- [[70-Agent-Memory/Sessions/projectalpha]]
+- [[99-系统记录/Sessions/projectalpha]]
 - [[99-系统记录/Raw/projectalpha/2026-05-08.jsonl]]

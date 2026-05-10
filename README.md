@@ -130,8 +130,6 @@ obs-mem codex-import --dry-run --latest
 已知接入点：
 
 - `/Users/dkx/Documents/Workplace/.agent-memory.json`
-- `/Users/dkx/Documents/Workplace/ProjectAlpha/.agent-memory.json`
-- `/Users/dkx/Documents/Workplace/ProjectBeta/.agent-memory.json`
 
 Workplace 外部项目必须显式配置 `.agent-memory.json`，避免误写入本 vault。
 

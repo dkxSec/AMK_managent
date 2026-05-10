@@ -46,7 +46,6 @@ commit_after: e43a974
 ## 命令记录
 
 ```bash
-ProjectAlpha/ProjectBeta obs-mem manual calls, Claude hook stdin simulation, Workplace compatibility search/distill, unit/compile/json/diff checks
 python3 /Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py
 python3 -m py_compile /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem /Users/dkx/Documents/Workplace/.claude/hooks/agent-memory.py
 python3 -m json.tool /Users/dkx/Documents/Workplace/.claude/settings.local.json
@@ -60,8 +59,6 @@ python3 .codex/tests/test_obs_mem.py
 - /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem
 - /Users/dkx/Documents/Workplace/.claude/hooks/agent-memory.py
 - /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem
-- /Users/dkx/Documents/Workplace/ProjectAlpha/.agent-memory.json
-- /Users/dkx/Documents/Workplace/ProjectBeta/.agent-memory.json
 - /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem
 - /Users/dkx/Documents/Workplace/.claude/hooks/agent-memory.py
 - /Users/dkx/Documents/Workplace/Knowledge/99-系统记录/Migration/2026-05-08-agent-memory-archive/PRD.md

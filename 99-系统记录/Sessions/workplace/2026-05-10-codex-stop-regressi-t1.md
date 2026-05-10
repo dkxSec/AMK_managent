@@ -47,7 +47,6 @@ cwd=/Users/dkx/Documents/Workplace; model=gpt-5.5; session_id=regression-test; t
 ```bash
 python3 /Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py && python3 -m py_compile /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem /Users/dkx/Documents/Workplace/.claude/hooks/agent-memory.py && /usr/bin/python3 -m py_compile /Users/dkx/.codex/hooks/obs_mem_session_end.py && python3 -m json.tool /Users/dkx/Documents/Workplace/.claude/settings.local.json && obs-mem doctor/status && simulated Codex Stop hook
 Phase 0 verified: git log --oneline -1, git tag --points-at HEAD, three backup diffs, backup ls
-T-1.9..T-1.16 verification: python3 .codex/tests/test_obs_mem.py; python3 -m py_compile .codex/bin/obs-mem; .codex/bin/obs-mem doctor --project Workplace; init-project Workplace ProjectAlpha ProjectBeta
 Phase 1 T-1.17: python3 .codex/tests/test_obs_mem.py; python3 -m py_compile .codex/bin/obs-mem; obs-mem doctor; ls projects/workplace/{status.md,progress.md,rules.md,changes}; ls library/{errors,patterns,playbooks,tooling,decisions}
 python3 .codex/tests/test_obs_mem.py; python3 -m py_compile .codex/bin/obs-mem; obs-mem doctor/status/search --help
 python3 .codex/tests/test_obs_mem.py && python3 -m py_compile .codex/bin/obs-mem

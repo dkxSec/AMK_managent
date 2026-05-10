@@ -45,7 +45,6 @@ commit_after: 6acef0c
 ## 命令记录
 
 ```bash
-ProjectAlpha/ProjectBeta obs-mem manual calls, Claude hook stdin simulation, Workplace compatibility search/distill, unit/compile/json/diff checks
 python3 .codex/tests/test_obs_mem.py
 ```
 
@@ -54,8 +53,6 @@ python3 .codex/tests/test_obs_mem.py
 - /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem
 - /Users/dkx/Documents/Workplace/.claude/hooks/agent-memory.py
 - /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem
-- /Users/dkx/Documents/Workplace/ProjectAlpha/.agent-memory.json
-- /Users/dkx/Documents/Workplace/ProjectBeta/.agent-memory.json
 - /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem
 - /Users/dkx/Documents/Workplace/.claude/hooks/agent-memory.py
 - .codex/tests/test_obs_mem.py

@@ -189,7 +189,6 @@ tags:
 项目不作为顶层目录。所有分类默认是全局分类，每条笔记通过 frontmatter 标注 `project`、`workspace`、`repo`、`applies_to`。这样可以同时支持：
 
 - 按分类全局浏览：例如查看所有项目中的报错解决。
-- 按项目过滤：例如只看 ProjectAlpha 相关记录。
 - 跨项目复用：例如把某个项目中验证过的 hook 配置沉淀为全局手册。
 
 目录名优先中文、短句、可直接理解；数字前缀只用于稳定排序，不表达 PARA 或 PKM 层级。
@@ -272,12 +271,7 @@ YYYY-MM-DD--简短主题--项目.md
 frontmatter 示例：
 
 ```yaml
-project: ProjectAlpha
-workspace: /Users/dkx/Documents/Workplace/ProjectAlpha
-repo: ProjectAlpha
 applies_to:
-  - ProjectAlpha
-  - ProjectBeta
 scope: project | global
 ```
 
@@ -450,14 +444,9 @@ Raw event -> Session evidence -> Distill candidate -> 人工语义分类笔记
    - 至少一条人工语义分类笔记，按内容进入 `20-报错解决`、`30-工具配置`、`40-项目变更记录`、`50-想法碰撞`、`60-学习记录`、`70-复用手册` 或 `90-待整理`
    - 必要时更新 `10-项目状态/workplace/Status.md`
 
-2. 在 `/Users/dkx/Documents/Workplace/ProjectAlpha` 运行一次任务后，生成：
-   - `99-系统记录/Sessions/projectalpha/YYYY-MM-DD-*.md`
-   - 人工语义分类笔记 frontmatter 中 `project` 为 `ProjectAlpha`
-   - Raw event 中 `project` 为 `ProjectAlpha`，并存入 `99-系统记录/Raw/projectalpha/`
 
 3. 在两个不同项目中出现同类报错或同类工具配置时，可以在全局分类下形成一条 `scope: global` 的 `20-报错解决` 或 `70-复用手册` 记录，并用 `applies_to` 标明适用项目。
 
-4. `00-总览` 能按全局视角展示最近记录，也能按项目筛选查看 ProjectAlpha、ProjectBeta、Workplace 等项目的状态和历史。
 
 5. 在 Workplace 外部新项目配置 `.agent-memory.json` 后，运行：
    ```bash

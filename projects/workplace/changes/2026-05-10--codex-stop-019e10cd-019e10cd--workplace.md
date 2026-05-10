@@ -21,7 +21,6 @@ tags:
 
 ## 结论
 
-只读 spec review 结果如下。 **已满足项** - T-1.9：`OBS_MEM_VERSION = "0.3.0"` 已在 [.codex/bin/obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:14)。 - T-1.10：`PROJECTS_DIR`、`LIBRARY_DIR`、`LIBRARY_SUBDIRS` 已定义在 [.codex/bin/obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:18)。 - T-1.11：`ensure_project_dirs()` 已实现，创建 `projects/<slug>/`、`changes/`，并从模板生成 `status.md`、`progress.md`、`rules.md`；已存在文件会跳过，具备幂等行为，见 [.codex/bin/obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:668)。 - T-1.12 / T-1.13：`cmd_init_project()` 和 argparse 注册已存在，支持 `name` 与 `--workspace`，见 [.codex/bin/obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:709) 和 [.codex/bin/obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:1210)。 - T-1.14：`projects/workplace/`、`projects/projectalpha/`、`projects/projectbeta/` 都存在，并各含 `status.md`、`progress.md`、`rules.md`、`changes/`。 - T-1.15：`ensure_standard_dirs()` 已包含顶层 `projects/`、`library/`，并创建 `library/errors|patterns|playbooks|tooling|decisions`，见 [.codex/bin/obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:555)。 - T-1.16：测试 `test_init_project_creates_standard_project_files_idempot...
 
 ## 背景
 

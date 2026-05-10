@@ -36,7 +36,6 @@ E step multi-project integration validation and retained samples
 
 ## 改动摘要
 
-- Created retained ProjectAlpha and ProjectBeta samples, generated manual Codex and Claude hook Agent Memory outputs for both, verified old Workplace compatibility, and ran regression checks.
 
 ## 为什么这样改
 
@@ -45,7 +44,6 @@ E step multi-project integration validation and retained samples
 ## 命令记录
 
 ```bash
-ProjectAlpha/ProjectBeta obs-mem manual calls, Claude hook stdin simulation, Workplace compatibility search/distill, unit/compile/json/diff checks
 python3 .codex/tests/test_obs_mem.py
 ```
 
@@ -54,8 +52,6 @@ python3 .codex/tests/test_obs_mem.py
 - /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem
 - /Users/dkx/Documents/Workplace/.claude/hooks/agent-memory.py
 - /Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem
-- /Users/dkx/Documents/Workplace/ProjectAlpha/.agent-memory.json
-- /Users/dkx/Documents/Workplace/ProjectBeta/.agent-memory.json
 - .codex/tests/test_obs_mem.py
 - .codex/README.md
 - .codex/bin/obs-mem
@@ -79,7 +75,6 @@ python3 Knowledge/.codex/tests/test_obs_mem.py; python3 -m py_compile Knowledge/
 
 ## 后续行动
 
-- [ ] Keep ProjectAlpha and ProjectBeta as regression evidence for future multi-project Agent Memory checks.
 
 ## 关联
 

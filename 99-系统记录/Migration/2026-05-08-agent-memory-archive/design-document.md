@@ -358,7 +358,6 @@ MemoryContext(vault, project, project_slug, workspace, repo)
 新增参数：
 
 ```bash
-obs-mem search <query> --project ProjectAlpha
 obs-mem search <query> --global
 obs-mem search <query> --system
 obs-mem search <query> --all-vault
@@ -400,7 +399,6 @@ obs-mem doctor
 
 ```bash
 obs-mem status
-obs-mem status --project ProjectAlpha
 obs-mem status --global
 ```
 
@@ -652,8 +650,6 @@ obs-mem 0.2.0
 场景：
 
 1. Workplace 根目录任务。
-2. Workplace 子项目 `ProjectAlpha`。
-3. Workplace 子项目 `ProjectBeta`。
 4. 外部临时项目加 `.agent-memory.json`。
 5. Claude hook stdin 模拟。
 6. hook 失败模拟。

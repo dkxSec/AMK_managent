@@ -9,6 +9,70 @@ project: Workplace
 
 <!-- 新条目追加到此行下方 -->
 
+## 2026-05-10 16:03 — Codex 自动记录本轮响应结束
+
+- **变更**: {"suggestions":[{"appId":"md.obsidian","description":"今天 15:55-15:56 你已经把 Phase 2 主功能落地了，但 `implementation-plan.md` 里的 `T-2.14` 还没被测试收口。Stop hook 现在每轮都会追加 `projects/workplace/progress.md`，缺这条并发回归会让最常跑的写路径继续裸奔。","prompt":"请在 Workplace 的 `Knowledge` 项目里补完 `append_progress_entry()` 的并发回归测试，收口 `Knowledge/implementation-plan.md` 里的 `T-2.14 test_append_progress_entry_concurrency`。我希望你直接检查 `Knowledge/.codex/bin/obs-mem` 和 `Knowledge/.codex/tests/test_obs_mem.py`，实现一个能覆盖 marker 定位、frontmatter `updated` 更新时间、以及连续/并发追加不破坏 `progress.md` 结构的测试；如果实现里有并发安全缺口，也一起修掉。最后告诉我测试怎么验证。","title":"Close the missing progress append concurrency test in Phase 2"},{"appId":"md.obsidian","description":"Phase 2 刚完成，但你现在生成的 change record 还都写着“Phase 3 再补修改前/后内容”。既然 Stop hook 已经开始高频落库，现在就把 `--capture-diff` 做掉，能立刻把记忆从“有索引”升级成“可回放”。","prompt":"请继续推进 Workplace 里的 Agent Knowledge Base v0.3，直接实现 `Knowledge/implementation-plan.md` 里 Phase 3 的 `--capture-diff` 主链路。请从 `Knowledge/.codex/bin/obs-mem` 入手，优先完成 `capture_git_diff()`、`write_change_record()` 的修改前/后章节填充、`session-end --capture-diff` 参数接线，以及最关键的回归测试，让新生成的 `projects/<project>/changes/*.md` 不再只有占位说明。最后说明你完成了哪些 T-3.x、怎么验证。","title":"Add capture-diff so new change rec...
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e10e5-019e10e5--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10e5-019e10e5]]
+- **Agent**: codex | **分类**: tooling
+
+## 2026-05-10 16:03 — 测试 v0.3 写入路径
+
+- **变更**: 验证 progress.md 追加
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--phase2-integration-write-path--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-phase2-integration-write-path]]
+- **Agent**: codex | **分类**: change
+
+## 2026-05-10 16:02 — Codex 自动记录本轮响应结束
+
+- **变更**: 近期活跃工作几乎都在 [Knowledge](/Users/dkx/Documents/Workplace/Knowledge) 这个独立 git 仓库里，不在 `/Users/dkx/Documents/Workplace` 根仓库。根目录目前还是未初始化状态，`git status` 只有未跟踪文件，没有可用提交历史。真正的活跃分支是 `Knowledge` 的 `codex/agent-memory-multiproject`，最近提交是 `6322e53085ccbd2dd35a52e2d220cc014c3949e1`，其前一个关键功能提交是 `812c9d5d85d20e6cb3bf411dd0e0d388dbbc83be`。 和生成个性化 Codex 建议最相关的近期文档在这几处： - [projects/workplace/progress.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/progress.md) 连续记录了今天 15:53-16:01 的审阅与实现结果。 - [projects/workplace/status.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/status.md) 是当前项目状态页，但内容已经有些滞后。 - [99-系统记录/Logs/2026-05-10-codex-hook.log](/Users/dkx/Documents/Workplace/Knowledge/99-系统记录/Logs/2026-05-10-codex-hook.log) 还保留了今天 Stop hook 的异常与写入轨迹。 - [projects/workplace/changes/2026-05-10--codex-stop-019e10e6-019e10e6--workplace.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/changes/2026-05-10--codex-stop-019e10e6-019e10e6--workplace.md) 是最新只读审阅记录。 - [99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10e6-019e10e6.md](/Users/dkx/Documents/Workplace/Knowledge/99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10e6-019e10e6.md) 汇总了最新 open loop。 排除你提到的 ...
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e10e6-019e10e6--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10e6-019e10e6]]
+- **Agent**: codex | **分类**: tooling
+
+## 2026-05-10 16:01 — Codex 自动记录本轮响应结束
+
+- **变更**: 只读审阅结果如下。 | 任务 | 状态 | 依据 | |---|---|---| | T-2.10 `search --legacy` | Done | argparse 已注册 `--legacy`：[.codex/bin/obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:1494)。`python3 .codex/bin/obs-mem search --help` 也显示 `--legacy`。另有显式测试 `test_search_help_registers_legacy_flag`：[.codex/tests/test_obs_mem.py](/Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py:528)。 | | T-2.11 `test_session_end_writes_progress` | Done | 显式测试存在：[.codex/tests/test_obs_mem.py](/Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py:85)。覆盖 `progress.md` 创建/更新、时间戳、wiki-link、`projects/<proj>/changes/` 变更记录。 | | T-2.12 `test_snapshot_writes_to_projects` | Done | 显式测试存在：[.codex/tests/test_obs_mem.py](/Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py:173)。覆盖 `projects/workplace/status.md`、标准章节、`last_agent`、`health`，也检查旧路径双写。 | | T-2.13 `test_search_includes_projects_and_library` | Done | 显式测试存在：[.codex/tests/test_obs_mem.py](/Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py:459)。覆盖默认搜索 `projects/`、`library/`、语义层，并验证 `--legacy` 排除 `projects/` 和 `library/`。 | | T-2.14 `test_append_progress_entry_concurrency` | Missing / f...
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e10e6-019e10e6--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10e6-019e10e6]]
+- **Agent**: codex | **分类**: tooling
+
+## 2026-05-10 15:56 — Codex 自动记录本轮响应结束
+
+- **变更**: 已推进 Phase 2 T2.1-T2.5： - 在 [.codex/bin/obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem) 增加 `append_progress_entry()` 和 `write_change_record()`。 - `session-end` 现在会确保 `projects/<project>/` 存在，写入 `projects/<project>/changes/...`，追加 `projects/<project>/progress.md`，并在 Session note 关联 `projects/<project>/status` 和 change record。 - 旧编号目录语义笔记保持双写兼容，并新增 `--legacy-semantic` / `--no-legacy-semantic` 控制。 - 在 [.codex/tests/test_obs_mem.py](/Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py) 补了对应断言。 - 当前测试集中已有项目优先 `snapshot/search/status/doctor` 断言，我也保持了这些兼容逻辑通过，避免全量测试红灯。 验证已跑： ```bash python3 .codex/tests/test_obs_mem.py # Ran 12 tests in 1.123s, OK python3 -m py_compile .codex/bin/obs-mem # OK ``` 按 vault 指令也记录了 Agent Memory。当前源码改动已进入最新 vault auto backup commit `6322e53`；工作区剩余脏文件主要是本轮 `obs-mem`/hook 生成的记忆记录、progress/status 更新。
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e10d7-019e10d9--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10d7-019e10d9]]
+- **Agent**: codex | **分类**: tooling
+
+## 2026-05-10 15:55 — Codex 自动记录本轮响应结束
+
+- **变更**: 已推进 Phase 2 的 T2.6-T2.9。 改动集中在 [obs-mem](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem) 和 [test_obs_mem.py](/Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py)： - `snapshot` 现在写入 `projects/<project>/status.md`，并继续双写旧路径 `10-项目状态/<project>/Status.md` - `status.md` 模板扩展为项目状态结构，包含 `last_agent`、`health`、概述、技术栈、关键路径、依赖与接口等章节 - `search` 默认搜索 `projects/`、`library/` 和旧语义层；新增 `--legacy` 只搜旧编号目录 - `doctor` 输出 `projects/<project>/` 下 `status.md` / `progress.md` 完整性 - `status` 输出最近 progress 条目和 `changes/` 变更记录数量 - 补充了对应回归测试 验证已通过： ```bash python3 .codex/tests/test_obs_mem.py # Ran 12 tests in 1.225s # OK python3 -m py_compile .codex/bin/obs-mem # exit 0 ``` 另外按 vault 规则写入了本次 Agent Memory，并更新了 `projects/workplace/status.md` / `progress.md`。子代理按要求尝试启动过，但遇到 `429 Too Many Requests` 限流，所以后续由主线程完成。 注意：vault 的自动备份 hook 已生成 commit `6322e53`，当前工作树还有后续 hook/obs-mem 自动生成的日志与记录文件变动。
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e10d9-019e10d9--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10d9-019e10d9]]
+- **Agent**: codex | **分类**: tooling
+
+## 2026-05-10 15:55 — 推进 Agent Knowledge Base v0.3 Phase 2 T2.1-T2.5
+
+- **变更**: 实现 session-end 写入 projects/<project>/changes、追加 progress.md、更新 Session 关联章节，并保持旧语义笔记双写兼容；同时补齐当前测试集要求的项目优先搜索和状态展示兼容。
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--phase2-t2-1-t2-5--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-phase2-t2-1-t2-5]]
+- **Agent**: codex | **分类**: tooling
+
+## 2026-05-10 15:54 — Codex 自动记录本轮响应结束
+
+- **变更**: {"suggestions":[{"appId":"md.obsidian","description":"`2026-05-10-codex-hook.log` shows fresh Stop-hook failures at 2026-05-10 15:50:03 and repeated cases where `cwd=/Users/dkx/Documents/Tools` was still written into `Sessions/workplace`. Codex can fix the project-resolution bug and the `str | Path` compatibility crash, then add the regression test that prevents more Workplace memory pollution.","prompt":"请在这个 Workplace 项目里修复 Codex Stop hook 的跨项目归档错误和 Python 兼容性崩溃：`Knowledge/99-系统记录/Logs/2026-05-10-codex-hook.log` 今天在 2026-05-10 15:50:03 记录了 `TypeError: unsupported operand type(s) for |: 'type' and 'type'`，同时同一份日志里多次出现 `cwd=/Users/dkx/Documents/Tools` 却仍然写进 `99-系统记录/Sessions/workplace/...`。请检查 `/Users/dkx/.codex/hooks/obs_mem_session_end.py`、`Knowledge/.codex/bin/obs-mem`、`.agent-memory.json` 解析链路和 `obs-mem session-end` 的项目推断，直接实现可验证的修复，并补上最关键的回归测试，确保 Tools 这类未配置目录不会再串写到 Workplace。","title":"Fix Stop hook routing Tools sessions into Workplace memory"}]}
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e10dd-019e10dd--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10dd-019e10dd]]
+- **Agent**: codex | **分类**: fix
+
 ## 2026-05-10 15:53 — 推进 Agent Knowledge Base v0.3 Phase 2 T2.6-T2.9
 
 - **变更**: 完成 snapshot、search、doctor、status 的项目优先路径切换与展示增强，并补充对应测试。

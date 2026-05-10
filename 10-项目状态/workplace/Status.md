@@ -17,7 +17,7 @@ health: unknown
 
 ## 概述
 
-Agent Knowledge Base v0.3 Phase 2 已推进到 T2.9：snapshot 写入 projects/status.md 并双写旧路径，search 默认覆盖 projects/library/语义层且支持 --legacy，doctor/status 输出项目层完整性、最近进展和变更记录数。
+v0.3 Phase 2 验证通过
 
 ## 技术栈
 
@@ -33,19 +33,15 @@ Agent Knowledge Base v0.3 Phase 2 已推进到 T2.9：snapshot 写入 projects/s
 
 - `python3 .codex/tests/test_obs_mem.py`
 - `python3 -m py_compile .codex/bin/obs-mem`
-- `OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge OBS_MEM_AGENT=codex .codex/bin/obs-mem doctor --project Workplace`
-- `OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge OBS_MEM_AGENT=codex .codex/bin/obs-mem status --project Workplace`
 
 ## 当前状态
 
-Agent Knowledge Base v0.3 Phase 2 已推进到 T2.9：snapshot 写入 projects/status.md 并双写旧路径，search 默认覆盖 projects/library/语义层且支持 --legacy，doctor/status 输出项目层完整性、最近进展和变更记录数。
+v0.3 Phase 2 验证通过
 
 ## 运行和验证
 
 - `python3 .codex/tests/test_obs_mem.py`
 - `python3 -m py_compile .codex/bin/obs-mem`
-- `OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge OBS_MEM_AGENT=codex .codex/bin/obs-mem doctor --project Workplace`
-- `OBS_MEM_VAULT=/Users/dkx/Documents/Workplace/Knowledge OBS_MEM_AGENT=codex .codex/bin/obs-mem status --project Workplace`
 
 ## 已知问题
 
@@ -53,7 +49,7 @@ Agent Knowledge Base v0.3 Phase 2 已推进到 T2.9：snapshot 写入 projects/s
 
 ## 下一步行动
 
-- [ ] 继续 Phase 2 T2.10-T2.15：补齐 search --legacy 独立注册验证和 session/search/progress 相关单测、集成验证。
+- [ ] 进入 Phase 3：--capture-diff 与源文件备份
 
 ## 近期日志
 

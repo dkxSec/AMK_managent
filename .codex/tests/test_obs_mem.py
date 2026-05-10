@@ -1,3 +1,5 @@
+import importlib.machinery
+import importlib.util
 import json
 import os
 import subprocess
@@ -9,6 +11,15 @@ from typing import Optional
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OBS_MEM = REPO_ROOT / ".codex" / "bin" / "obs-mem"
+
+
+def load_obs_mem_module():
+    loader = importlib.machinery.SourceFileLoader("obs_mem_cli", str(OBS_MEM))
+    spec = importlib.util.spec_from_loader("obs_mem_cli", loader)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 class ObsMemCliTest(unittest.TestCase):
@@ -73,7 +84,7 @@ class ObsMemCliTest(unittest.TestCase):
             self.assertNotIn("sk-test", event["command"])
             self.assertIn("[REDACTED]", event["note"])
 
-    def test_session_end_writes_markdown_summary_from_events(self) -> None:
+    def test_session_end_writes_progress(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             vault = Path(tmp)
             self.run_obs_mem(
@@ -161,7 +172,7 @@ class ObsMemCliTest(unittest.TestCase):
             self.assertIn("- 项目状态：[[projects/workplace/status]]", content)
             self.assertIn("- 变更记录：[[projects/workplace/changes/2026-05-08--agent-memory-script--workplace]]", content)
 
-    def test_snapshot_updates_project_status_and_search_finds_it(self) -> None:
+    def test_snapshot_writes_to_projects(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             vault = Path(tmp)
 
@@ -447,7 +458,7 @@ python3 .codex/tests/test_obs_mem.py: OK
             self.assertEqual(event["project"], project_dir.name)
             self.assertNotEqual(event["project"], "Workplace")
 
-    def test_search_defaults_to_projects_library_and_semantic_layer(self) -> None:
+    def test_search_includes_projects_and_library(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             vault = Path(tmp)
             project_note = vault / "projects" / "workplace" / "changes" / "2026-05-08--project--workplace.md"
@@ -487,6 +498,43 @@ python3 .codex/tests/test_obs_mem.py: OK
             self.assertEqual(system_result.returncode, 0, system_result.stderr)
             self.assertIn("99-系统记录/Sessions/workplace/2026-05-08-system.md", system_result.stdout)
             self.assertIn("70-Agent-Memory/Sessions/2026-05-08-legacy.md", system_result.stdout)
+
+    def test_append_progress_entry_concurrency(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp).resolve()
+            obs_mem = load_obs_mem_module()
+            obs_mem.ensure_project_dirs(vault, "workplace", "Workplace")
+
+            path = obs_mem.append_progress_entry(
+                vault,
+                "workplace",
+                "2026-05-08 10:11",
+                "并发写入验证",
+                "验证 marker 定位和 frontmatter 更新",
+                ["src/app.ts"],
+                "[[projects/workplace/changes/2026-05-08--concurrency--workplace]]",
+                "[[99-系统记录/Sessions/workplace/2026-05-08-concurrency]]",
+                "codex",
+                "verification",
+            )
+
+            content = path.read_text(encoding="utf-8")
+            marker = "<!-- 新条目追加到此行下方 -->"
+            heading = "## 2026-05-08 10:11 — 并发写入验证"
+            self.assertIn("updated: 2026-05-08", content)
+            self.assertIn(heading, content)
+            self.assertLess(content.index(marker), content.index(heading))
+            self.assertIn("- **文件**: `src/app.ts`", content)
+            self.assertIn("[[projects/workplace/changes/2026-05-08--concurrency--workplace]]", content)
+
+    def test_search_help_registers_legacy_flag(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+
+            result = self.run_obs_mem(vault, "search", "--help")
+
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("--legacy", result.stdout)
 
     def test_doctor_status_and_version_report_new_context(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

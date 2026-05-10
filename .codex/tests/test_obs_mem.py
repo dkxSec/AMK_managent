@@ -470,7 +470,71 @@ python3 .codex/tests/test_obs_mem.py: OK
                 check=False,
             )
             self.assertEqual(version.returncode, 0, version.stderr)
-            self.assertRegex(version.stdout, r"obs-mem 0\.2\.0")
+            self.assertRegex(version.stdout, r"obs-mem 0\.3\.0")
+
+    def test_init_project_creates_standard_project_files_idempotently(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Path(tmp)
+
+            first = self.run_obs_mem(
+                vault,
+                "init-project",
+                "Alpha Project",
+                "--workspace",
+                "/tmp/alpha-project",
+            )
+
+            self.assertEqual(first.returncode, 0, first.stderr)
+            project_dir = vault / "projects" / "alpha-project"
+            self.assertTrue((project_dir / "status.md").exists())
+            self.assertTrue((project_dir / "progress.md").exists())
+            self.assertTrue((project_dir / "rules.md").exists())
+            self.assertTrue((project_dir / "changes").is_dir())
+
+            status = (project_dir / "status.md").read_text(encoding="utf-8")
+            for heading in [
+                "## 概述",
+                "## 技术栈",
+                "## 关键路径",
+                "## 运行方式",
+                "## 当前状态",
+                "## 已知问题",
+                "## 下一步行动",
+                "## 依赖与接口",
+            ]:
+                self.assertIn(heading, status)
+            self.assertIn("type: project-status", status)
+            self.assertIn("project: Alpha Project", status)
+            self.assertIn("workspace: /tmp/alpha-project", status)
+            self.assertIn("health: unknown", status)
+
+            progress = (project_dir / "progress.md").read_text(encoding="utf-8")
+            self.assertIn("type: progress", progress)
+            self.assertIn("project: Alpha Project", progress)
+            self.assertIn("<!-- 新条目追加到此行下方 -->", progress)
+
+            rules = (project_dir / "rules.md").read_text(encoding="utf-8")
+            self.assertIn("type: project-rules", rules)
+            self.assertIn("## agent 行为指引", rules)
+
+            for path in [
+                vault / "library" / "errors",
+                vault / "library" / "patterns",
+                vault / "library" / "playbooks",
+                vault / "library" / "tooling",
+                vault / "library" / "decisions",
+            ]:
+                self.assertTrue(path.is_dir())
+
+            before_status = (project_dir / "status.md").read_text(encoding="utf-8")
+            second = self.run_obs_mem(vault, "init-project", "Alpha Project")
+
+            self.assertEqual(second.returncode, 0, second.stderr)
+            self.assertEqual(before_status, (project_dir / "status.md").read_text(encoding="utf-8"))
+
+            help_result = self.run_obs_mem(vault, "init-project", "--help")
+            self.assertEqual(help_result.returncode, 0, help_result.stderr)
+            self.assertIn("--workspace", help_result.stdout)
 
 
 if __name__ == "__main__":

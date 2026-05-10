@@ -11,10 +11,13 @@ from pathlib import Path
 from typing import Any, Iterable, Optional
 
 
-OBS_MEM_VERSION = "0.2.0"
+OBS_MEM_VERSION = "0.3.0"
 DEFAULT_VAULT = Path("/Users/dkx/Documents/Workplace/Knowledge")
 DEFAULT_WORKSPACE = DEFAULT_VAULT.parent
 PROJECT_CONFIG = ".agent-memory.json"
+PROJECTS_DIR = "projects"
+LIBRARY_DIR = "library"
+LIBRARY_SUBDIRS = ["errors", "patterns", "playbooks", "tooling", "decisions"]
 
 SEMANTIC_DIRS = [
     "10-项目状态",
@@ -224,6 +227,20 @@ def write_text(vault: Path, relative_path: str, content: str) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(content, encoding="utf-8")
     return path
+
+
+def template_text(vault: Path, template_name: str, fallback: str) -> str:
+    path = vault / "95-模板" / template_name
+    if path.exists():
+        return path.read_text(encoding="utf-8")
+    return fallback
+
+
+def render_template(content: str, replacements: dict[str, str]) -> str:
+    rendered = content
+    for key, value in replacements.items():
+        rendered = rendered.replace("{{" + key + "}}", value)
+    return rendered
 
 
 def append_jsonl(vault: Path, relative_path: str, event: dict[str, Any]) -> Path:
@@ -536,8 +553,168 @@ def display_path(path: Optional[Path], vault: Path) -> str:
 
 
 def ensure_standard_dirs(vault: Path) -> None:
-    for directory in [*SEMANTIC_DIRS, "00-总览", "95-模板", *SYSTEM_DIRS]:
+    for directory in [*SEMANTIC_DIRS, "00-总览", "95-模板", PROJECTS_DIR, LIBRARY_DIR, *SYSTEM_DIRS]:
         (vault / directory).mkdir(parents=True, exist_ok=True)
+    for subdir in LIBRARY_SUBDIRS:
+        (vault / LIBRARY_DIR / subdir).mkdir(parents=True, exist_ok=True)
+
+
+DEFAULT_PROJECT_STATUS_TEMPLATE = """---
+created: {{date}}
+updated: {{date}}
+type: project-status
+status: active
+project: {{project}}
+workspace: {{workspace}}
+repo: {{repo}}
+last_agent: {{agent}}
+health: unknown
+---
+
+# {{project}} 项目状态
+
+## 概述
+
+待补充。
+
+## 技术栈
+
+- 待补充
+
+## 关键路径
+
+| 资源 | 路径 |
+|------|------|
+| Workspace | `{{workspace}}` |
+
+## 运行方式
+
+```bash
+# 待补充
+```
+
+## 当前状态
+
+初始化完成，等待记录项目状态。
+
+## 已知问题
+
+- [ ] 无
+
+## 下一步行动
+
+- [ ] 补充项目状态。
+
+## 依赖与接口
+
+- 待补充
+"""
+
+
+DEFAULT_PROJECT_PROGRESS_TEMPLATE = """---
+created: {{date}}
+updated: {{date}}
+type: progress
+project: {{project}}
+---
+
+# {{project}} 变更日志
+
+<!-- 新条目追加到此行下方 -->
+
+## YYYY-MM-DD HH:MM — 示例条目
+
+- **变更**: 简要说明变更内容
+- **文件**: `path/to/file`
+- **详情**: [[projects/{{project_slug}}/changes/YYYY-MM-DD--example--{{project_slug}}]]
+- **Session**: [[99-系统记录/Sessions/{{project_slug}}/YYYY-MM-DD-example]]
+- **Agent**: codex | **分类**: example
+
+---
+"""
+
+
+DEFAULT_PROJECT_RULES_TEMPLATE = """---
+created: {{date}}
+updated: {{date}}
+type: project-rules
+project: {{project}}
+---
+
+# {{project}} Agent 规则
+
+## 通用规则
+
+- 遵循项目现有约定。
+
+## 代码风格
+
+- 保持与现有代码一致。
+
+## 测试要求
+
+- 修改后运行相关验证。
+
+## 部署约定
+
+- 待补充。
+
+## agent 行为指引
+
+- 需求不清晰时先提问。
+"""
+
+
+def ensure_project_dirs(vault: Path, project_slug: str, project_name: str, workspace: Optional[Path] = None) -> list[Path]:
+    ensure_standard_dirs(vault)
+    current = now()
+    date = current.date().isoformat()
+    project_dir = vault / PROJECTS_DIR / project_slug
+    changes_dir = project_dir / "changes"
+    project_dir.mkdir(parents=True, exist_ok=True)
+    changes_dir.mkdir(parents=True, exist_ok=True)
+
+    replacements = {
+        "date": date,
+        "project": project_name,
+        "project_slug": project_slug,
+        "workspace": str(workspace or ""),
+        "repo": project_name,
+        "agent": os.environ.get("OBS_MEM_AGENT", "codex"),
+    }
+    files = {
+        "status.md": render_template(
+            template_text(vault, "project-status.md", DEFAULT_PROJECT_STATUS_TEMPLATE),
+            replacements,
+        ),
+        "progress.md": render_template(
+            template_text(vault, "project-progress.md", DEFAULT_PROJECT_PROGRESS_TEMPLATE),
+            replacements,
+        ),
+        "rules.md": render_template(
+            template_text(vault, "project-rules.md", DEFAULT_PROJECT_RULES_TEMPLATE),
+            replacements,
+        ),
+    }
+    created: list[Path] = []
+    for filename, content in files.items():
+        path = ensure_inside_vault(vault, project_dir / filename)
+        if path.exists():
+            continue
+        path.write_text(content, encoding="utf-8")
+        created.append(path)
+    return [project_dir, changes_dir, *created]
+
+
+def cmd_init_project(args: argparse.Namespace) -> int:
+    context = resolve_context(args)
+    project_name = args.name
+    project_slug = safe_slug(project_name)
+    workspace = Path(args.workspace).expanduser() if args.workspace else context.workspace
+    paths = ensure_project_dirs(context.vault, project_slug, project_name, workspace)
+    for path in paths:
+        print(path.relative_to(context.vault))
+    return 0
 
 
 def cmd_event(args: argparse.Namespace) -> int:
@@ -1029,6 +1206,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--vault", help="Obsidian vault path. Overrides OBS_MEM_VAULT.")
     parser.add_argument("--version", action="version", version=f"obs-mem {OBS_MEM_VERSION}")
     subparsers = parser.add_subparsers(dest="command", required=True)
+
+    init_project = subparsers.add_parser("init-project", help="Initialize a project-first memory directory.")
+    init_project.add_argument("name", help="Project name.")
+    init_project.add_argument("--workspace", help="Workspace path for the project.")
+    init_project.set_defaults(func=cmd_init_project)
 
     event = subparsers.add_parser("event", help="Append one raw memory event as JSONL.")
     event.add_argument("--project")

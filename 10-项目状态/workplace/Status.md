@@ -21,11 +21,11 @@ repo: Workplace
 
 ## 当前状态
 
-Agent Knowledge Base v0.3 Phase 0 completed: v0.2 baseline commit/tag created and obs-mem plus hook backups generated.
+Agent Knowledge Base v0.3 Phase 1 T-1.1 到 T-1.8 已完成：projects/ 与 library/ 骨架和 6 个模板文件已创建并通过字段/章节验收。
 
 ## 运行和验证
 
-- `git commit 471418f; git tag v0.2-baseline; cp backup files`
+- 未记录
 
 ## 已知问题
 
@@ -33,7 +33,7 @@ Agent Knowledge Base v0.3 Phase 0 completed: v0.2 baseline commit/tag created an
 
 ## 下一步行动
 
-- [ ] Proceed to Phase 1: create projects/library structure, templates, and init-project command.
+- [ ] 继续 Phase 1 T-1.9：obs-mem CLI 版本号升级到 0.3.0，并推进 init-project 相关实现。
 
 ## 近期日志
 

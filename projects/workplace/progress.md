@@ -9,6 +9,30 @@ project: Workplace
 
 <!-- 新条目追加到此行下方 -->
 
+## 2026-05-10 16:08 — 完成 Agent Knowledge Base v0.3 Phase 2
+
+- **变更**: 补齐 T2.10-T2.14 显式测试，修正 T2.14 为真实多进程并发追加测试，完成 T2.15 集成验证并准备 T2.16 提交。
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--phase2-complete--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-phase2-complete]]
+- **Agent**: codex | **分类**: change
+
+## 2026-05-10 16:07 — Codex 自动记录本轮响应结束
+
+- **变更**: 最强证据指向的近期开工项在 `Knowledge/` 这个独立仓库，不在 `/Users/dkx/Documents/Workplace` 根仓库。根仓库当前还是 `master` 且 `No commits yet`，所有顶层内容都还是未跟踪；因此根仓库本身没有“分支推进中”的有效历史，只有初始化/提交整理这类低信号动作。 `Knowledge` 仓库当前分支是 `codex/agent-memory-multiproject`，最近唯一明确的功能提交还是 `812c9d5`，信息是 `v0.3 Phase 1: projects/ + library/ + init-project + templates`；其后的提交全是 `vault auto backup`。这说明真正未落地的近端工作还停留在 Phase 2/3 交界，而不是已经形成新的功能里程碑。计划文档 [implementation-plan.md](/Users/dkx/Documents/Workplace/Knowledge/implementation-plan.md:402) 到 [implementation-plan.md](/Users/dkx/Documents/Workplace/Knowledge/implementation-plan.md:424) 明确把 T-2.15/T-2.16 定义为“Phase 2 集成验证”和最终 Git Commit，但当前工作树仍有未提交改动：`.codex/tests/test_obs_mem.py`、`projects/workplace/progress.md`、以及本轮 hook 生成的日志/Raw。这里唯一实质性的源码改动是 [test_obs_mem.py](/Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py:506) 把原本名不副实的 `test_append_progress_entry_concurrency` 改成了 5 个子进程的真实并发写入验证，直接对应 [implementation-plan.md](/Users/dkx/Documents/Workplace/Knowledge/implementation-plan.md:392) 的 T-2.14。换句话说，最直接的近端动作不是再找新需求，而是验证这条测试补丁并完成 Phase 2 正式提交；因为当前 `projects/workplace/status.md` 已写成 “v0.3 Phase 2 验证通过”，但仓库状态还没把它落成一个非自动备份的功能提交。 第二强信号是 Phase 3 已经被明确排到下一步，而且价值高于继续清理文档。`projects/wor...
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e10eb-019e10eb--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10eb-019e10eb]]
+- **Agent**: codex | **分类**: tooling
+
+## 2026-05-10 16:04 — Codex 自动记录本轮响应结束
+
+- **变更**: **阻塞问题** 1. [`.codex/tests/test_obs_mem.py:502`](/Users/dkx/Documents/Workplace/Knowledge/.codex/tests/test_obs_mem.py:502) 的 `test_append_progress_entry_concurrency` 名称存在，但实际只调用了一次 `append_progress_entry()`，没有并发执行，也没有连续多次追加验证。因此 T-2.14 还没有被真实覆盖。实现里有 `fcntl.flock()` 锁保护 [`.codex/bin/obs-mem:509`](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:509)，但当前测试无法证明并发追加不会丢条目或破坏 marker 结构。 **非阻塞建议** - `search --legacy` 已满足：参数已注册 [`.codex/bin/obs-mem:1494`](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:1494)，搜索根也会只返回旧语义目录 [`.codex/bin/obs-mem:1238`](/Users/dkx/Documents/Workplace/Knowledge/.codex/bin/obs-mem:1238)。 - 显式测试名已基本满足：`test_session_end_writes_progress`、`test_snapshot_writes_to_projects`、`test_search_includes_projects_and_library`、`test_search_help_registers_legacy_flag` 都存在。 - T-2.15 集成记录存在：`projects/workplace/progress.md` 里有 `2026-05-10 16:03 — 测试 v0.3 写入路径`，`projects/workplace/status.md` 当前状态为 `v0.3 Phase 2 验证通过`。 - 当前测试通过：`python3 .codex/tests/test_obs_mem.py` 结果为 `Ran 14 tests ... OK`。 **是否可提交** 不建议作为 Phase 2 最终提交。唯一阻塞点是 T-2.14：把当前单次调用测试改成真正的并发/多次追加测试，并断言所有条目都保留、marker 位置稳定、frontmatter `updated` 正确后，再提交更稳。
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e10e9-019e10e9--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e10e9-019e10e9]]
+- **Agent**: codex | **分类**: tooling
+
 ## 2026-05-10 16:03 — Codex 自动记录本轮响应结束
 
 - **变更**: {"suggestions":[{"appId":"md.obsidian","description":"今天 15:55-15:56 你已经把 Phase 2 主功能落地了，但 `implementation-plan.md` 里的 `T-2.14` 还没被测试收口。Stop hook 现在每轮都会追加 `projects/workplace/progress.md`，缺这条并发回归会让最常跑的写路径继续裸奔。","prompt":"请在 Workplace 的 `Knowledge` 项目里补完 `append_progress_entry()` 的并发回归测试，收口 `Knowledge/implementation-plan.md` 里的 `T-2.14 test_append_progress_entry_concurrency`。我希望你直接检查 `Knowledge/.codex/bin/obs-mem` 和 `Knowledge/.codex/tests/test_obs_mem.py`，实现一个能覆盖 marker 定位、frontmatter `updated` 更新时间、以及连续/并发追加不破坏 `progress.md` 结构的测试；如果实现里有并发安全缺口，也一起修掉。最后告诉我测试怎么验证。","title":"Close the missing progress append concurrency test in Phase 2"},{"appId":"md.obsidian","description":"Phase 2 刚完成，但你现在生成的 change record 还都写着“Phase 3 再补修改前/后内容”。既然 Stop hook 已经开始高频落库，现在就把 `--capture-diff` 做掉，能立刻把记忆从“有索引”升级成“可回放”。","prompt":"请继续推进 Workplace 里的 Agent Knowledge Base v0.3，直接实现 `Knowledge/implementation-plan.md` 里 Phase 3 的 `--capture-diff` 主链路。请从 `Knowledge/.codex/bin/obs-mem` 入手，优先完成 `capture_git_diff()`、`write_change_record()` 的修改前/后章节填充、`session-end --capture-diff` 参数接线，以及最关键的回归测试，让新生成的 `projects/<project>/changes/*.md` 不再只有占位说明。最后说明你完成了哪些 T-3.x、怎么验证。","title":"Add capture-diff so new change rec...

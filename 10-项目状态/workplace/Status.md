@@ -17,7 +17,7 @@ health: unknown
 
 ## 概述
 
-v0.3 Phase 2 验证通过
+Agent Knowledge Base v0.3 Phase 2 已全部完成：T2.10-T2.14 显式测试齐备，T2.14 覆盖多进程 progress 追加；T2.15 集成验证通过；准备创建 T2.16 语义提交。
 
 ## 技术栈
 
@@ -33,15 +33,17 @@ v0.3 Phase 2 验证通过
 
 - `python3 .codex/tests/test_obs_mem.py`
 - `python3 -m py_compile .codex/bin/obs-mem`
+- `obs-mem doctor/status/search 验证`
 
 ## 当前状态
 
-v0.3 Phase 2 验证通过
+Agent Knowledge Base v0.3 Phase 2 已全部完成：T2.10-T2.14 显式测试齐备，T2.14 覆盖多进程 progress 追加；T2.15 集成验证通过；准备创建 T2.16 语义提交。
 
 ## 运行和验证
 
 - `python3 .codex/tests/test_obs_mem.py`
 - `python3 -m py_compile .codex/bin/obs-mem`
+- `obs-mem doctor/status/search 验证`
 
 ## 已知问题
 

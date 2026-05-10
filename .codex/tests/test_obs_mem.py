@@ -3,6 +3,7 @@ import importlib.util
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -505,27 +506,57 @@ python3 .codex/tests/test_obs_mem.py: OK
             obs_mem = load_obs_mem_module()
             obs_mem.ensure_project_dirs(vault, "workplace", "Workplace")
 
-            path = obs_mem.append_progress_entry(
-                vault,
-                "workplace",
-                "2026-05-08 10:11",
-                "并发写入验证",
-                "验证 marker 定位和 frontmatter 更新",
-                ["src/app.ts"],
-                "[[projects/workplace/changes/2026-05-08--concurrency--workplace]]",
-                "[[99-系统记录/Sessions/workplace/2026-05-08-concurrency]]",
-                "codex",
-                "verification",
-            )
+            worker_code = """
+import importlib.machinery
+import importlib.util
+import pathlib
+import sys
 
+obs_mem_path = pathlib.Path(sys.argv[1])
+vault = pathlib.Path(sys.argv[2]).resolve()
+index = int(sys.argv[3])
+loader = importlib.machinery.SourceFileLoader(f"obs_mem_worker_{index}", str(obs_mem_path))
+spec = importlib.util.spec_from_loader(f"obs_mem_worker_{index}", loader)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+module.append_progress_entry(
+    vault,
+    "workplace",
+    f"2026-05-08 10:{10 + index}",
+    f"并发写入验证 {index}",
+    "验证 marker 定位和 frontmatter 更新",
+    [f"src/app-{index}.ts"],
+    f"[[projects/workplace/changes/2026-05-08--concurrency-{index}--workplace]]",
+    f"[[99-系统记录/Sessions/workplace/2026-05-08-concurrency-{index}]]",
+    "codex",
+    "verification",
+)
+"""
+            workers = [
+                subprocess.Popen(
+                    [sys.executable, "-c", worker_code, str(OBS_MEM), str(vault), str(index)],
+                    cwd=REPO_ROOT,
+                    text=True,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                )
+                for index in range(5)
+            ]
+            results = [worker.communicate(timeout=10) for worker in workers]
+            for worker, (_, stderr) in zip(workers, results):
+                self.assertEqual(worker.returncode, 0, stderr)
+
+            path = vault / "projects" / "workplace" / "progress.md"
             content = path.read_text(encoding="utf-8")
             marker = "<!-- 新条目追加到此行下方 -->"
-            heading = "## 2026-05-08 10:11 — 并发写入验证"
+            self.assertEqual(content.count(marker), 1)
             self.assertIn("updated: 2026-05-08", content)
-            self.assertIn(heading, content)
-            self.assertLess(content.index(marker), content.index(heading))
-            self.assertIn("- **文件**: `src/app.ts`", content)
-            self.assertIn("[[projects/workplace/changes/2026-05-08--concurrency--workplace]]", content)
+            for index in range(5):
+                heading = f"## 2026-05-08 10:{10 + index} — 并发写入验证 {index}"
+                self.assertIn(heading, content)
+                self.assertLess(content.index(marker), content.index(heading))
+                self.assertIn(f"- **文件**: `src/app-{index}.ts`", content)
+                self.assertIn(f"[[projects/workplace/changes/2026-05-08--concurrency-{index}--workplace]]", content)
 
     def test_search_help_registers_legacy_flag(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -9,6 +9,22 @@ project: Workplace
 
 <!-- 新条目追加到此行下方 -->
 
+## 2026-05-10 18:34 — Codex 自动记录本轮响应结束
+
+- **变更**: {"suggestions":[{"appId":"md.obsidian","description":"`Knowledge` 的主线功能已经到 v0.3 release-ready，但今天 18:20、18:27、18:29 的 `progress.md` 和 hook 日志还在持续写入 `{\"suggestions\":...}` 噪音与 `unit-phase4-codex` 测试 Stop 事件。Codex 现在就能补去噪修复、加回归测试，并一次性清理今天受污染的 memory 记录。","prompt":"请在 `/Users/dkx/Documents/Workplace/Knowledge` 修复 Codex Stop 自动记录污染。重点看 `projects/workplace/status.md` 里唯一遗留的 open loop、`projects/workplace/progress.md` 今天 18:20/18:27/18:29 写进去的 suggestions JSON、以及 `99-系统记录/Logs/2026-05-10-codex-hook.log` 里还在落库的 `unit-phase4-codex` 测试 Stop 事件。请检查 `Knowledge/.codex/bin/obs-mem`、`/Users/dkx/.codex/hooks/obs_mem_session_end.py` 和摘要/项目解析链路，做最小但可靠的去噪修复，补上防止 `codex-stop` 污染的关键回归测试，并清理今天这批受污染的 `progress/session/change/raw` 记录。","title":"Stop codex-stop noise from polluting Workplace memory"}]}
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e1170-019e1170--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1170-019e1170]]
+- **Agent**: codex | **分类**: fix
+
+## 2026-05-10 18:33 — Codex 自动记录本轮响应结束
+
+- **变更**: **高信号证据** - `status.md` 口径和当天实际写入已经冲突：状态页写的是 “已知问题无”，但唯一下一步仍是“观察 Codex Stop hook 自动摘要噪音并按需单独清理” [status.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/status.md:52) [status.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/status.md:58)。 - `progress.md` 在 18:20、18:27、18:29 连续写入污染条目，内容直接包含 `{"suggestions":[...]}` JSON，而不是干净摘要，说明噪音不是历史遗留，而是仍在发生 [progress.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/progress.md:12) [progress.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/progress.md:14) [progress.md](/Users/dkx/Documents/Workplace/Knowledge/projects/workplace/progress.md:20)。 - hook 日志显示测试 Stop 事件 `unit-phase4-codex` 仍在被记录，且 17:45、17:51、18:15、18:19、18:20、18:21、18:27、18:29 这一串都继续落到 `Sessions/...`、`changes/...`、`progress.md`，说明回归验证通过后写入链路仍没有真正去噪 [2026-05-10-codex-hook.log](/Users/dkx/Documents/Workplace/Knowledge/99-系统记录/Logs/2026-05-10-codex-hook.log:113) [2026-05-10-codex-hook.log](/Users/dkx/Documents/Workplace/Knowledge/99-系统记录/Logs/2026-05-10-codex-hook.log:127) [2026-05-10-codex-hook.log](/Users/dkx/Documents/Workplace/Knowledge/99-系统记录/Logs/2026-05-10-codex-hook.log:132) [2026-05-10-codex-hook.log](/Users/dkx/D...
+- **文件**: `/Users/dkx/Documents/Workplace/Knowledge/README.md`, `projects/README.md, library/README.md, library/{errors,patterns,playbooks,tooling,decisions}, 95-模板/project-status.md, 95-模板/project-progress.md, 95-模板/project-progress-entry.md, 95-模板/change-record.md, 95-模板/library-entry.md, 95-模板/project-rules.md`, `.codex/bin/obs-mem`, `.codex/tests/test_obs_mem.py`
+- **详情**: [[projects/workplace/changes/2026-05-10--codex-stop-019e1171-019e1171--workplace]]
+- **Session**: [[99-系统记录/Sessions/workplace/2026-05-10-codex-stop-019e1171-019e1171]]
+- **Agent**: codex | **分类**: tooling
+
 ## 2026-05-10 18:33 — Codex 自动记录本轮响应结束
 
 - **变更**: **Evidence** - Root repo: `/Users/dkx/Documents/Workplace` is on `master` and `git status` shows `## No commits yet on master`. Everything at root is effectively uncommitted: `.agent-memory.json`, `AGENTS.md`, `CLAUDE.md`, `Knowledge/`, `ProjectAlpha/`, `ProjectBeta/`, `outputs/`, plus `.DS_Store`. - Nested active repo: `Knowledge/.git` exists. `Knowledge` is on branch `codex/agent-memory-multiproject`, so the real active git history is there, not at the root. - Fresh commits in last 2 days: root has none; `Knowledge` has multiple commits today, including `v0.3 Phase 6: cross-project distill + library seed entries`, `v0.3 Phase 7: docs updated, regression passed, release ready`, `Record Phase 7 follow-up verification status`, plus repeated `vault auto backup` commits up to `2026-05-10 18:23:54 +0800`. - Uncommitted / partially completed work in `Knowledge`: current status has 9 deleted template files under `95-模板/`, deletions of old `Raw/projectalpha|projectbeta` and `Sessions/projectalpha|projectbeta` records, modified `99-系统记录/Logs/2026-05-10-codex-hook.log`, modified `99-系统记录/Raw/workplace/2026-05-10.jsonl`, modified `projects/workplace/progress.md`, and 4 untracked new sessi...

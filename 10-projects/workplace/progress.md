@@ -1,6 +1,6 @@
 ---
 created: 2026-05-10
-updated: 2026-05-10
+updated: 2026-05-11
 type: progress
 project: Workplace
 ---
@@ -8,6 +8,28 @@ project: Workplace
 # Workplace 变更日志
 
 <!-- 新条目追加到此行下方 -->
+
+## 2026-05-11 13:57 — 沉淀 Git/worktree/Codex/GitHub Desktop 开发管理手册
+
+> [!summary]- 概览
+> **分类**: playbook | **Agent**: codex
+> **影响文件**: `20-library/playbooks/git-worktree-codex-github-workflow.md`
+
+**变更摘要**: 新增 library playbook：git-worktree-codex-github-workflow.md，面向 Git 新手解释本项目如何使用 GitHub 远端、main/tag、worktree 分支隔离、GitHub Desktop 审查提交、Codex 开发边界和 obs-mem 记录流程。
+
+- [[10-projects/workplace/changes/2026-05-11--git-worktree-codex-github-workflow--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-11-git-worktree-codex-github-workflow|🗂 Session 记录]]
+
+## 2026-05-11 13:50 — 记录 GitHub 仓库接入与 v0.4 推送状态
+
+> [!summary]- 概览
+> **分类**: tooling | **Agent**: codex
+> **影响文件**: 无
+
+**变更摘要**: 已将当前 Agent Knowledge Base v0.4 基线接入 GitHub 仓库 dkxSec/AMK_managent：origin 指向 GitHub，main 跟踪 origin/main，v0.4.0 tag 已在远端可见。
+
+- [[10-projects/workplace/changes/2026-05-11--github-remote-v04-baseline--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-11-github-remote-v04-baseline|🗂 Session 记录]]
 
 ## 2026-05-10 21:33 — ::git-stage{cwd="/Users/dkx/Do
 

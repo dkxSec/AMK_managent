@@ -6,3 +6,5 @@
 node_modules/
 .codex/tmp/
 
+
+.worktrees/

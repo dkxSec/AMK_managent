@@ -9,6 +9,28 @@ project: Workplace
 
 <!-- 新条目追加到此行下方 -->
 
+## 2026-05-11 14:23 — 补充 Codex 本地模式与本地-only Git 说明
+
+> [!summary]- 概览
+> **分类**: playbook | **Agent**: codex
+> **影响文件**: `20-library/playbooks/git-worktree-codex-github-workflow.md`
+
+**变更摘要**: 在 Git/worktree/Codex/GitHub Desktop playbook 中补充 Codex 工作模式菜单说明：在本地处理、关联 Codex web、发送至云端、移交至工作树；同时补充不上传 GitHub 时，仍可在本地使用 Git 分支、tag、worktree、merge 和镜像备份。
+
+- [[10-projects/workplace/changes/2026-05-11--codex-local-mode-worktree-local-git--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-11-codex-local-mode-worktree-local-git|🗂 Session 记录]]
+
+## 2026-05-11 14:15 — 补充 worktree 新功能开发图文流程
+
+> [!summary]- 概览
+> **分类**: playbook | **Agent**: codex
+> **影响文件**: `20-library/playbooks/git-worktree-codex-github-workflow.md`
+
+**变更摘要**: 在 Git/worktree/Codex/GitHub Desktop playbook 中新增图文流程章节，说明新功能开发时如何先清理 main、创建 worktree、把 worktree 加入 GitHub Desktop、让 Codex 在指定 worktree 中开发、正确设置 OBS_MEM_VAULT、提交 push 并创建 PR。
+
+- [[10-projects/workplace/changes/2026-05-11--worktree-codex-desktop-illustrated-flow--workplace|📋 变更详情]]
+- [[99-系统记录/Sessions/workplace/2026-05-11-worktree-codex-desktop-illustrated-flow|🗂 Session 记录]]
+
 ## 2026-05-11 13:57 — 沉淀 Git/worktree/Codex/GitHub Desktop 开发管理手册
 
 > [!summary]- 概览
